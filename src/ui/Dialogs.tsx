@@ -46,6 +46,8 @@ export function SlotsDialog() {
   const [slots, setSlots] = useState<SlotInfo[] | null>(null);
   const current = useGallery((s) => s.slotId);
   const viewOnly = useUI((s) => s.viewOnly);
+  const tab = useUI((s) => s.galleriesTab);
+  const setTab = (t: 'mine' | 'presets') => useUI.getState().set({ galleriesTab: t });
   const refresh = async () => setSlots(await listSlots());
   useEffect(() => {
     void saveNow().then(refresh);
@@ -82,21 +84,39 @@ export function SlotsDialog() {
 
   return (
     <Dialog title="Galleries" wide>
-      <h3 className="presets-title first">Start from a preset</h3>
-      <div className="presets">
-        {PRESETS.map((p) => (
-          <button key={p.id} className="preset" onClick={() => void openPreset(p.id)}>
-            <b>{p.title}</b>
-            <span>{p.blurb}</span>
-          </button>
-        ))}
+      <div className="dialog-tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'mine'} className={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>
+          Your galleries{slots ? <span className="count">{slots.length}</span> : null}
+        </button>
+        <button role="tab" aria-selected={tab === 'presets'} className={tab === 'presets' ? 'on' : ''} onClick={() => setTab('presets')}>
+          Presets<span className="count">{PRESETS.length}</span>
+        </button>
       </div>
-      <h3 className="presets-title">Your galleries</h3>
+      {tab === 'presets' ? (
+        <>
+          <p className="muted small" style={{ marginTop: 0 }}>
+            Ready-made galleries of public-domain art from Wikimedia. Opening one makes your own copy, saved with your galleries, to visit or change.
+          </p>
+          <div className="presets">
+            {PRESETS.map((p) => (
+              <button key={p.id} className="preset" onClick={() => void openPreset(p.id)}>
+                <b>{p.title}</b>
+                <span>{p.blurb}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
       <p className="muted small" style={{ marginTop: 0 }}>
-        Galleries are saved automatically in this browser. Export one as JSON to back it up or share it. Opening a preset makes your own copy to change.
+        Galleries are saved automatically in this browser. Export one as JSON to back it up or share it.
       </p>
       {slots === null && <div className="status">Loading…</div>}
-      {slots?.length === 0 && <div className="status">No saved galleries yet.</div>}
+      {slots?.length === 0 && (
+        <div className="status">
+          No saved galleries yet. <button className="btn mini" onClick={() => setTab('presets')}>Browse the presets</button>
+        </div>
+      )}
       {slots?.map((s) => (
         <div key={s.id} className={`slot ${s.id === current ? 'cur' : ''}`}>
           <div className="meta">
@@ -125,6 +145,8 @@ export function SlotsDialog() {
           <Icon name="upload" /> Open a gallery file
           <input type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) { importFile(f); useUI.getState().set({ panel: 'none' }); } e.target.value = ''; }} />
         </label>
+      )}
+        </>
       )}
     </Dialog>
   );

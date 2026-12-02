@@ -68,6 +68,8 @@ interface UIState {
   recentArt: ArtRecord[];
   toasts: Toast[];
   pointerLocked: boolean;
+  /** Which tab the Galleries dialog shows. */
+  galleriesTab: 'mine' | 'presets';
   /** The walk-mode "click to look around" hint was dismissed by a click. */
   walkHintDismissed: boolean;
   /** Shaders are being compiled; the scene is not drawn yet. */
@@ -112,6 +114,7 @@ export const useUI = create<UIState>((set, get) => ({
   pointerLocked: false,
   preparing: true,
   walkHintDismissed: false,
+  galleriesTab: 'mine',
   plaque: null,
   setMode(mode) {
     set({ mode, selection: null, plaque: null, walkHintDismissed: false });

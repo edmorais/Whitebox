@@ -36,7 +36,7 @@ export function Welcome() {
         </ol>
         <div className="actions">
           <button className="btn" onClick={() => close(() => useUI.getState().set({ panel: 'help' }))}>All controls</button>
-          <button className="btn" onClick={() => close(() => useUI.getState().set({ panel: 'slots' }))}>Visit a preset gallery</button>
+          <button className="btn" onClick={() => close(() => useUI.getState().set({ panel: 'slots', galleriesTab: 'presets' }))}>Visit a preset gallery</button>
           <button className="btn primary" onClick={() => close()}>Start</button>
         </div>
       </div>
