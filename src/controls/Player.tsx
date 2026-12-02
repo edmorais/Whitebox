@@ -130,7 +130,11 @@ export function PlayerController() {
 
     if (ui.mode === 'build') {
       const speed = FLY * (Input.b.run.down ? 3 : 1);
-      player.pos.addScaledVector(fwd, my * speed * dt).addScaledVector(right, mx * speed * dt);
+      // Fly where the camera points: forward includes the pitch, so looking
+      // down and pressing W dives toward what you are looking at.
+      const cp = Math.cos(player.pitch);
+      const view = new THREE.Vector3(fwd.x * cp, Math.sin(player.pitch), fwd.z * cp);
+      player.pos.addScaledVector(view, my * speed * dt).addScaledVector(right, mx * speed * dt);
       player.pos.y += (panelOpen ? 0 : Input.lift) * speed * dt;
       if (Input.wheel && !Input.ctrl && !Input.shift) {
         const look = new THREE.Vector3();

@@ -85,7 +85,7 @@ export const useUI = create<UIState>((set, get) => ({
   mode: IS_TOUCH ? 'walk' : 'build',
   viewOnly: IS_TOUCH,
   device: IS_TOUCH ? 'touch' : 'mouse',
-  tool: { t: 'piece', kind: 'wall' },
+  tool: { t: 'select' },
   rot: 0,
   level: 0,
   step: 2,

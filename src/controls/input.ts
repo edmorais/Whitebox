@@ -11,12 +11,12 @@ const BIND = {
   back: ['KeyS', 'ArrowDown'],
   left: ['KeyA', 'ArrowLeft'],
   right: ['KeyD', 'ArrowRight'],
-  up: ['KeyE', 'Space'],
-  down: ['KeyQ', 'KeyC'],
+  up: ['KeyZ'],
+  down: ['KeyX'],
   run: ['ShiftLeft', 'ShiftRight'],
   jump: ['Space'],
   rotate: ['KeyR'],
-  erase: ['Delete', 'Backspace', 'KeyX'],
+  erase: ['Delete'],
   pick: ['KeyF'],
   levelUp: ['PageUp', 'BracketRight'],
   levelDown: ['PageDown', 'BracketLeft'],
@@ -104,7 +104,6 @@ export function installInput() {
     if (isTextTarget(e.target)) { Input.typing = true; return; }
     Input.typing = false;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab', 'PageUp', 'PageDown', 'F1'].includes(e.code)) e.preventDefault();
-    if (e.code === 'Backspace') e.preventDefault();
     if (!e.repeat) edge.add(e.code);
     held.add(e.code);
     Input.ctrl = e.ctrlKey || e.metaKey;

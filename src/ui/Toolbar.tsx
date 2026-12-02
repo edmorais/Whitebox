@@ -9,13 +9,13 @@ import { Icon } from './icons';
 
 type Tab = Category | 'lights' | 'art' | 'edit';
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'edit', label: 'Edit' },
   { id: 'structure', label: 'Structure' },
   { id: 'openings', label: 'Openings' },
   { id: 'levels', label: 'Levels' },
   { id: 'furniture', label: 'Furniture' },
   { id: 'lights', label: 'Lights' },
   { id: 'art', label: 'Art' },
-  { id: 'edit', label: 'Edit' },
 ];
 const FIXTURES: FixtureKind[] = ['downlight', 'panel', 'strip', 'pendant', 'sconce', 'picture'];
 export const FRAMES: { id: FrameStyle; label: string }[] = [
@@ -187,7 +187,7 @@ function EditOptions() {
       <span className="muted">
         {ui.tool.t === 'erase'
           ? 'Click anything to remove it. Removing a wall also removes the art and lights on it.'
-          : 'Click to select and edit. F copies the item under the cursor into your tool, X deletes it.'}
+          : 'Click to select and edit. F copies the item under the cursor into your tool, Delete removes it.'}
       </span>
     </div>
   );

@@ -146,7 +146,7 @@ export function Inspector() {
         >
           <Icon name="pick" /> {sel.type === 'painting' ? 'Move' : 'Copy style'}
         </button>
-        <button className="btn danger" onClick={() => eraseItems([sel])} title="Delete (X)"><Icon name="erase" /> Delete</button>
+        <button className="btn danger" onClick={() => eraseItems([sel])} title="Delete (Del)"><Icon name="erase" /> Delete</button>
       </div>
     </div>
   );

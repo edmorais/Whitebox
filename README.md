@@ -22,11 +22,11 @@ You build in a 120 × 120 × 120 m volume on a 1 m grid. You choose an outdoor s
 
 | Action | Keyboard and mouse | Gamepad |
 |---|---|---|
-| Move / fly | W A S D, E or Space up, Q down, Shift faster | Left stick, RT / LT |
+| Move / fly | W A S D (build mode flies where the camera points), Z up, X down, Shift faster | Left stick, RT / LT |
 | Look | Right-drag (build), click to capture the mouse (walk) | Right stick |
 | Place, select | Click; drag for rows and areas | Ⓐ at the centre dot |
 | Rotate | R | Ⓧ |
-| Delete | X or Del | Ⓑ |
+| Delete | Del | Ⓑ |
 | Copy item into tool | F or middle-click | |
 | Build level | PgUp / PgDn or Shift + wheel | D-pad ↑ ↓ |
 | Grid 1 m / 2 m | G | |

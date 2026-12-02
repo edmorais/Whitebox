@@ -127,8 +127,8 @@ export function HelpDialog() {
         <div>
           <h4>Build mode</h4>
           <dl className="keys">
-            <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Fly</dd>
-            <dt><kbd>E</kbd> / <kbd>Space</kbd>, <kbd>Q</kbd></dt><dd>Up, down</dd>
+            <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Fly where the camera points</dd>
+            <dt><kbd>Z</kbd>, <kbd>X</kbd></dt><dd>Straight up, straight down</dd>
             <dt><kbd>Shift</kbd></dt><dd>Fly faster</dd>
             <dt>Right-drag</dt><dd>Look around</dd>
             <dt>Wheel</dt><dd>Move forward and back</dd>
@@ -139,7 +139,7 @@ export function HelpDialog() {
             <dt><kbd>PgUp</kbd> <kbd>PgDn</kbd></dt><dd>Raise or lower the build level (also <kbd>Shift</kbd> + wheel)</dd>
             <dt><kbd>G</kbd></dt><dd>Switch between 1 m and 2 m grid</dd>
             <dt><kbd>F</kbd> / middle-click</dt><dd>Copy the item under the cursor into your tool</dd>
-            <dt><kbd>X</kbd> / <kbd>Del</kbd></dt><dd>Delete the item under the cursor</dd>
+            <dt><kbd>Del</kbd></dt><dd>Delete the item under the cursor</dd>
             <dt><kbd>1</kbd>–<kbd>0</kbd></dt><dd>Quick tools</dd>
             <dt><kbd>P</kbd></dt><dd>Art browser</dd>
             <dt><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></dt><dd>Undo, redo</dd>
