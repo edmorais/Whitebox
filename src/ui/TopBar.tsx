@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { ENV_IDS, docFromJSON, downloadJSON, ImportError } from '../core/serialize';
 import { useGallery } from '../state/gallery';
 import { onSaveState, openDoc, saveNow, saveState } from '../state/persist';
-import { useUI } from '../state/ui';
+import { useUI, type Quality } from '../state/ui';
+import { player } from '../controls/Player';
 import { ENVIRONMENTS } from '../world/Environment';
 import { Icon } from './icons';
 import { installApp } from '../pwa';
@@ -70,14 +71,6 @@ function usePopover(open: boolean, setOpen: (v: boolean) => void, root: RefObjec
   }, [open, setOpen, root, itemSel]);
 }
 
-const TIME_PRESETS: { label: string; t: number }[] = [
-  { label: 'Dawn', t: 6.4 },
-  { label: 'Noon', t: 12.5 },
-  { label: 'Golden hour', t: 17.4 },
-  { label: 'Dusk', t: 19.1 },
-  { label: 'Night', t: 22.5 },
-];
-
 /** Setting and time of day, collapsed into one button with a small panel. */
 function SceneMenu() {
   const env = useGallery((s) => s.doc.environment);
@@ -98,14 +91,6 @@ function SceneMenu() {
       </button>
       {open && (
         <div className="menu scene-pop panel" role="dialog" aria-label="Setting and time of day">
-          <div className="pop-label">Setting</div>
-          <div className="env-grid">
-            {ENV_IDS.map((id) => (
-              <button key={id} className={`env-opt ${id === env ? 'on' : ''}`} aria-pressed={id === env} onClick={() => useGallery.getState().setEnvironment(id)}>
-                {ENVIRONMENTS[id].label}
-              </button>
-            ))}
-          </div>
           <div className="pop-label">
             Time of day <span className="pop-clock">{fmtTime(time)}</span>
           </div>
@@ -119,9 +104,12 @@ function SceneMenu() {
               <Icon name={timeFlow ? 'pause' : 'play'} />
             </button>
           </div>
-          <div className="time-presets">
-            {TIME_PRESETS.map((p) => (
-              <button key={p.label} className="pill" onClick={() => useGallery.getState().setTime(p.t)}>{p.label}</button>
+          <div className="pop-label">Setting</div>
+          <div className="env-grid">
+            {ENV_IDS.map((id) => (
+              <button key={id} className={`env-opt ${id === env ? 'on' : ''}`} aria-pressed={id === env} onClick={() => useGallery.getState().setEnvironment(id)}>
+                {ENVIRONMENTS[id].label}
+              </button>
             ))}
           </div>
         </div>
@@ -130,11 +118,28 @@ function SceneMenu() {
   );
 }
 
+const QUALITY_HINT: Record<Quality, string> = {
+  low: 'Fastest: fewer lights, simple shadows, no post-processing',
+  medium: 'Balanced: glow and colour grading',
+  high: 'Best: ambient occlusion, more lights and sharper shadows',
+};
+
+/** Visitors in walk mode start where the camera is now. */
+function setSpawnHere() {
+  useGallery.getState().setSpawn({
+    pos: [player.pos.x, Math.max(1.62, player.pos.y), player.pos.z],
+    yaw: player.yaw,
+    pitch: Math.max(-0.4, Math.min(0.3, player.pitch)),
+  });
+  useUI.getState().toast('Visitors will start where you are now.');
+}
+
 /** The wordmark doubles as the app menu: galleries, export, import, credits. */
 function BrandMenu({ onImport }: { onImport: () => void }) {
   const [open, setOpen] = useState(false);
   const viewOnly = useUI((s) => s.viewOnly);
   const installable = useUI((s) => s.installable);
+  const quality = useUI((s) => s.quality);
   const root = useRef<HTMLDivElement>(null);
   const set = useUI((s) => s.set);
   usePopover(open, setOpen, root, '.menu button');
@@ -156,8 +161,21 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
       {open && (
         <div className="menu panel" role="menu">
           {item('folder', 'Galleries', () => set({ panel: 'slots' }), 'Yours and presets')}
-          {!viewOnly && item('download', 'Export gallery', () => downloadJSON(useGallery.getState().doc), 'JSON file')}
           {!viewOnly && item('upload', 'Import gallery', onImport, 'JSON file')}
+          {!viewOnly && item('download', 'Export gallery', () => downloadJSON(useGallery.getState().doc), 'JSON file')}
+          <div className="menu-sep" />
+          <div className="menu-row" role="group" aria-label="Graphics quality">
+            <Icon name="image" />
+            <span>Graphics</span>
+            <span className="seg">
+              {(['low', 'medium', 'high'] as Quality[]).map((q) => (
+                <button key={q} className={quality === q ? 'on' : ''} onClick={() => set({ quality: q })} title={QUALITY_HINT[q]}>
+                  {q[0].toUpperCase() + q.slice(1)}
+                </button>
+              ))}
+            </span>
+          </div>
+          {!viewOnly && item('spawn', 'Set visitor start point', setSpawnHere, 'Where you are now')}
           <div className="menu-sep" />
           {item('info', 'Art credits', () => set({ panel: 'credits' }))}
           {installable && item('download', 'Install app', () => void installApp(), 'Works offline')}
@@ -221,7 +239,7 @@ export function TopBar() {
             </div>
           </>
         )}
-        <button className="btn ghost icon" onClick={() => set({ panel: 'help' })} title="Controls and settings (H)"><Icon name="help" /></button>
+        <button className="btn ghost icon" onClick={() => set({ panel: 'help' })} title="Controls (H)"><Icon name="help" /></button>
       </div>
     </div>
   );

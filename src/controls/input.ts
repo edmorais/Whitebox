@@ -11,8 +11,8 @@ const BIND = {
   back: ['KeyS', 'ArrowDown'],
   left: ['KeyA', 'ArrowLeft'],
   right: ['KeyD', 'ArrowRight'],
-  up: ['KeyZ'],
-  down: ['KeyX'],
+  up: ['KeyX'],
+  down: ['KeyZ'],
   run: ['ShiftLeft', 'ShiftRight'],
   jump: ['Space'],
   rotate: ['KeyR'],
@@ -234,7 +234,8 @@ export function updateInput(dt: number) {
   const pressedKey = (a: keyof typeof BIND) => !Input.typing && BIND[a].some((c) => edge.has(c));
   let mx = (has('right') ? 1 : 0) - (has('left') ? 1 : 0);
   let my = (has('forward') ? 1 : 0) - (has('back') ? 1 : 0);
-  let lift = (has('up') ? 1 : 0) - (has('down') ? 1 : 0);
+  // Ctrl+Z is undo, so Ctrl suspends up/down.
+  let lift = Input.ctrl ? 0 : (has('up') ? 1 : 0) - (has('down') ? 1 : 0);
   const pad = readPad();
   let yaw = -mouseDX * MOUSE_RAD - touchDX * TOUCH_RAD;
   let pitch = -mouseDY * MOUSE_RAD - touchDY * TOUCH_RAD;

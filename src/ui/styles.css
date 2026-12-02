@@ -433,3 +433,12 @@ select.sel:hover { background-color: var(--bg-3); }
 }
 .menu.scene-pop .time-presets .pill:hover, .menu.scene-pop .time-presets .pill:focus-visible { background: var(--bg-3); color: var(--text); }
 .menu.scene-pop .time .btn.icon { display: inline-flex; width: 32px; height: 30px; padding: 0; justify-content: center; }
+/* Setting buttons: three to a row, compact. */
+.env-grid { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.env-grid .env-opt { height: 28px; padding: 0 6px; font-size: 11.5px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scene-menu .scene-pop { width: 300px; }
+/* A non-button row inside a menu (graphics quality). */
+.menu-row { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 10px; padding: 6px 6px 6px 10px; font-size: 13px; }
+.menu-row > svg { width: 16px; height: 16px; color: var(--text-2); }
+.menu .menu-row .seg button { display: inline-block; padding: 3px 8px; font-size: 11.5px; border-radius: 6px; grid-template-columns: none; }
+.menu { min-width: 310px; }

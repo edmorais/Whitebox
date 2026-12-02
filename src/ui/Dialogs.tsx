@@ -5,8 +5,7 @@ import { starterGallery } from '../core/starter';
 import { deleteSlot, listSlots, loadSlot, type SlotInfo } from '../core/storage';
 import { useGallery } from '../state/gallery';
 import { openDoc, saveNow } from '../state/persist';
-import { useUI, type Quality } from '../state/ui';
-import { player } from '../controls/Player';
+import { useUI } from '../state/ui';
 import { Icon } from './icons';
 import { PRESETS } from '../presets/galleries';
 import { importFile } from './TopBar';
@@ -153,26 +152,14 @@ export function SlotsDialog() {
 }
 
 export function HelpDialog() {
-  const quality = useUI((s) => s.quality);
   return (
-    <Dialog title="Controls and settings" wide>
-      <div className="row" style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 14 }}>
-        <span className="muted">Graphics quality</span>
-        <span className="seg">
-          {(['low', 'medium', 'high'] as Quality[]).map((q) => (
-            <button key={q} className={quality === q ? 'on' : ''} onClick={() => useUI.getState().set({ quality: q })}>
-              {q[0].toUpperCase() + q.slice(1)}
-            </button>
-          ))}
-        </span>
-        <span className="small muted">High adds ambient occlusion, more lights and sharper shadows.</span>
-      </div>
+    <Dialog title="Controls" wide>
       <div className="help-cols">
         <div>
           <h4>Build mode</h4>
           <dl className="keys">
             <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Fly where the camera points</dd>
-            <dt><kbd>Z</kbd>, <kbd>X</kbd></dt><dd>Straight up, straight down</dd>
+            <dt><kbd>X</kbd>, <kbd>Z</kbd></dt><dd>Straight up, straight down</dd>
             <dt><kbd>Shift</kbd></dt><dd>Fly faster</dd>
             <dt>Right-drag</dt><dd>Look around</dd>
             <dt>Wheel</dt><dd>Move forward and back</dd>
@@ -213,17 +200,6 @@ export function HelpDialog() {
           <h4 style={{ marginTop: 16 }}>Touch</h4>
           <p className="small muted" style={{ margin: 0 }}>Phones and tablets are for visiting: left thumb walks, drag elsewhere to look.</p>
         </div>
-      </div>
-      <div className="row" style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-        <button
-          className="btn"
-          onClick={() => {
-            useGallery.getState().setSpawn({ pos: [player.pos.x, Math.max(1.62, player.pos.y), player.pos.z], yaw: player.yaw, pitch: Math.max(-0.4, Math.min(0.3, player.pitch)) });
-            useUI.getState().toast('Visitors will start where you are standing now.');
-          }}
-        >
-          <Icon name="spawn" /> Set visitor start point here
-        </button>
       </div>
     </Dialog>
   );
