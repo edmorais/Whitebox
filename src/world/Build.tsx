@@ -399,7 +399,7 @@ function BuildGrid() {
   useFrame(() => {
     const k = 0.15 + 0.85 * skyState.day;
     grid.children.forEach((c, i) => {
-      ((c as THREE.LineSegments).material as THREE.LineBasicMaterial).opacity = (i === 0 ? 0.07 : 0.16) * k;
+      ((c as THREE.LineSegments).material as THREE.LineBasicMaterial).opacity = (i === 0 ? 0.045 : 0.1) * k;
     });
     (volume.material as THREE.LineBasicMaterial).opacity = 0.12 * k;
   });

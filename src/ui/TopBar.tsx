@@ -31,6 +31,18 @@ export function importFile(file: File) {
   );
 }
 
+/** A small framed-picture mark. */
+export function Logo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2.5" y="4" width="19" height="16" rx="1.5" fill="#f4f1ea" />
+      <rect x="5" y="6.5" width="14" height="11" fill="#2a2f3a" />
+      <path d="M5 17.5l4.5-5 3 3 2-2 4.5 4z" fill="#e8c26a" />
+      <circle cx="15.5" cy="9.5" r="1.4" fill="#e8c26a" />
+    </svg>
+  );
+}
+
 export function TopBar() {
   const name = useGallery((s) => s.doc.name);
   const env = useGallery((s) => s.doc.environment);
@@ -48,7 +60,10 @@ export function TopBar() {
   const night = time < 6.3 || time > 18.7;
   return (
     <div className="topbar panel">
-      <div className="brand">White<b>box</b></div>
+      <div className="brand">
+        <Logo />
+        <span>White<b>box</b></span>
+      </div>
       {!viewOnly && (
         <>
           <input

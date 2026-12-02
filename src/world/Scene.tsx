@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing';
+import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
@@ -56,8 +56,10 @@ function Effects() {
   if (quality === 'medium') {
     return (
       <EffectComposer multisampling={0} enableNormalPass={false}>
-        <Bloom mipmapBlur luminanceThreshold={1.05} intensity={0.55} radius={0.6} />
+        <Bloom mipmapBlur luminanceThreshold={1.9} luminanceSmoothing={0.3} intensity={0.6} radius={0.55} />
         <ToneMapping mode={ToneMappingMode.AGX} />
+        <HueSaturation saturation={0.12} />
+        <BrightnessContrast contrast={0.06} />
         <SMAA />
       </EffectComposer>
     );
@@ -65,8 +67,11 @@ function Effects() {
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
       <N8AO aoRadius={0.9} distanceFalloff={0.6} intensity={2.2} halfRes quality="medium" />
-      <Bloom mipmapBlur luminanceThreshold={1.05} intensity={0.55} radius={0.6} />
+      <Bloom mipmapBlur luminanceThreshold={1.9} luminanceSmoothing={0.3} intensity={0.6} radius={0.55} />
       <ToneMapping mode={ToneMappingMode.AGX} />
+      <HueSaturation saturation={0.12} />
+      <BrightnessContrast contrast={0.06} />
+      <Vignette offset={0.32} darkness={0.42} />
       <SMAA />
     </EffectComposer>
   );

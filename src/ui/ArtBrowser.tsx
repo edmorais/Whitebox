@@ -24,7 +24,9 @@ function ArtGrid({ items, onPick }: { items: ArtRecord[]; onPick: (a: ArtRecord)
           onClick={() => onPick(a)}
           title={`${a.title}${a.artist ? ' — ' + a.artist : ''}${a.date ? ', ' + a.date : ''}\n${sizeLabel(a)}${a.license ? ' · ' + a.license : ''}`}
         >
-          <div className="img" style={{ backgroundImage: `url("${a.thumb}")` }} />
+          <div className="img" style={{ backgroundImage: `url("${a.thumb}")` }}>
+            {(a.realW || a.realH) && <span className="size">{sizeLabel(a)}</span>}
+          </div>
           <div className="t">{a.title}</div>
           <div className="a">{[a.artist, a.date].filter(Boolean).join(', ') || ' '}</div>
         </button>

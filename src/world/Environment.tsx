@@ -10,12 +10,12 @@ import { buildBigCity, buildSmallCity } from './env/city';
 import { buildCoast, buildDesert, buildMeadow, type EnvBuild } from './env/nature';
 import { dayFactor, horizonColor, moonDirection, skyState, sunColor, sunDirection } from './env/sun';
 
-export const ENVIRONMENTS: Record<EnvId, { label: string; build: () => EnvBuild; haze: string; turbidity: number; rayleigh: number; mie: number }> = {
-  meadow: { label: 'Meadow', build: buildMeadow, haze: '#b9cde0', turbidity: 3, rayleigh: 1.4, mie: 0.004 },
-  coast: { label: 'Coast', build: buildCoast, haze: '#b4cfe2', turbidity: 2.5, rayleigh: 1.6, mie: 0.003 },
-  desert: { label: 'Desert', build: buildDesert, haze: '#e0cdb0', turbidity: 7, rayleigh: 1.0, mie: 0.006 },
-  smallCity: { label: 'Small city', build: buildSmallCity, haze: '#c3cbd3', turbidity: 4.5, rayleigh: 1.2, mie: 0.005 },
-  bigCity: { label: 'Big city', build: buildBigCity, haze: '#bcc2c8', turbidity: 7, rayleigh: 1.0, mie: 0.007 },
+export const ENVIRONMENTS: Record<EnvId, { label: string; build: () => EnvBuild; haze: string; turbidity: number; rayleigh: number; mie: number; glow: number }> = {
+  meadow: { label: 'Meadow', build: buildMeadow, haze: '#b9cde0', turbidity: 3, rayleigh: 1.4, mie: 0.004, glow: 0 },
+  coast: { label: 'Coast', build: buildCoast, haze: '#b4cfe2', turbidity: 2.5, rayleigh: 1.6, mie: 0.003, glow: 0.05 },
+  desert: { label: 'Desert', build: buildDesert, haze: '#e0cdb0', turbidity: 7, rayleigh: 1.0, mie: 0.006, glow: 0 },
+  smallCity: { label: 'Small city', build: buildSmallCity, haze: '#c3cbd3', turbidity: 4.5, rayleigh: 1.2, mie: 0.005, glow: 0.45 },
+  bigCity: { label: 'Big city', build: buildBigCity, haze: '#bcc2c8', turbidity: 7, rayleigh: 1.0, mie: 0.007, glow: 1 },
 };
 
 function makeSky(env: EnvId) {
@@ -26,7 +26,7 @@ function makeSky(env: EnvId) {
   u.turbidity.value = e.turbidity;
   u.rayleigh.value = e.rayleigh;
   u.mieCoefficient.value = e.mie;
-  u.mieDirectionalG.value = 0.8;
+  u.mieDirectionalG.value = 0.72;
   return sky;
 }
 
@@ -37,10 +37,10 @@ function nightDome() {
     depthWrite: false,
     transparent: true,
     blending: THREE.AdditiveBlending,
-    uniforms: { uNight: { value: 0 } },
+    uniforms: { uNight: { value: 0 }, uGlow: { value: 0 } },
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }',
     fragmentShader:
-      'varying vec3 vDir; uniform float uNight; void main(){ float h = clamp(vDir.y,0.0,1.0); vec3 c = mix(vec3(0.05,0.075,0.13), vec3(0.008,0.012,0.03), pow(h,0.5)); gl_FragColor = vec4(c*uNight,1.0); }',
+      'varying vec3 vDir; uniform float uNight; uniform float uGlow; void main(){ float h = clamp(vDir.y,0.0,1.0); vec3 c = mix(vec3(0.05,0.075,0.13), vec3(0.008,0.012,0.03), pow(h,0.5)); c += vec3(0.16,0.09,0.045) * uGlow * pow(1.0 - h, 6.0); gl_FragColor = vec4(c*uNight,1.0); }',
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(4000, 32, 16), m);
   mesh.renderOrder = -1;
@@ -168,6 +168,7 @@ export function Environment() {
     skyState.night = night;
     sky.material.uniforms.sunPosition.value.copy(sun);
     (dome.material as THREE.ShaderMaterial).uniforms.uNight.value = night;
+    (dome.material as THREE.ShaderMaterial).uniforms.uGlow.value = ENVIRONMENTS[env].glow;
     (starField.material as THREE.ShaderMaterial).uniforms.uNight.value = Math.max(0, night - 0.3) / 0.7;
 
     // Sun follows the camera so its shadow map covers what you look at.
@@ -192,13 +193,15 @@ export function Environment() {
 
     // Keep sky reflections modest: they light interiors from every side and
     // tint white walls blue. A neutral hemisphere light does the fill instead.
-    hemi.intensity = 0.07 + 0.3 * day;
-    hemi.color.set('#eef0f2').lerp(new THREE.Color('#5a6688'), night);
-    hemi.groundColor.set('#8a7a62').multiplyScalar(0.3 + 0.7 * day);
-    scene.environmentIntensity = 0.03 + 0.12 * day;
+    // City sky glow lifts the night a little and tints it warm.
+    const glow = ENVIRONMENTS[env].glow * night;
+    hemi.intensity = 0.07 + 0.42 * day + glow * 0.4;
+    hemi.color.set('#f1efe9').lerp(new THREE.Color('#5a6688'), night).lerp(new THREE.Color('#8a7b6a'), glow * 0.6);
+    hemi.groundColor.set('#8a7a62').multiplyScalar(0.3 + 0.7 * day).lerp(new THREE.Color('#7a5a3c'), glow * 0.8);
+    scene.environmentIntensity = 0.02 + 0.06 * day;
 
     if (scene.fog instanceof THREE.Fog) {
-      scene.fog.color.copy(horizonColor(sun, new THREE.Color(ENVIRONMENTS[env].haze)));
+      scene.fog.color.copy(horizonColor(sun, new THREE.Color(ENVIRONMENTS[env].haze))).lerp(new THREE.Color('#2e241d'), glow * 0.7);
       scene.fog.far = env === 'bigCity' ? 1700 : 2400;
     }
     gl.toneMappingExposure = 0.6 + night * 0.45;

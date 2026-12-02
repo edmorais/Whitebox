@@ -10,6 +10,7 @@ import { CreditsDialog, HelpDialog, SlotsDialog } from './ui/Dialogs';
 import { Crosshair, Plaque, Toasts, TouchStick, WalkHint } from './ui/Hud';
 import { Inspector } from './ui/Inspector';
 import { Toolbar } from './ui/Toolbar';
+import { Welcome } from './ui/Welcome';
 import { TopBar } from './ui/TopBar';
 import { HOTBAR } from './world/Build';
 import { Scene } from './world/Scene';
@@ -94,8 +95,10 @@ export default function App() {
           <div className="preparing" role="status">
             <div className="spinner" />
             Preparing the gallery…
+            <span className="sub">Compiling shaders. This takes a moment on the first visit.</span>
           </div>
         )}
+        {!preparing && !viewOnly && <Welcome />}
         <Toasts />
         {panel === 'slots' && <SlotsDialog />}
         {panel === 'help' && <HelpDialog />}

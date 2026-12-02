@@ -8,7 +8,7 @@ import { texture, type TexId } from './textures';
  * Every piece then shares one continuous texture: no stretching on trimmed walls
  * and no seams between neighbouring tiles.
  */
-export function triplanar<T extends THREE.MeshStandardMaterial>(mat: T, metresPerTile: number): T {
+export function triplanar<T extends THREE.Material>(mat: T, metresPerTile: number): T {
   const scale = { value: 1 / metresPerTile };
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTriScale = scale;
@@ -52,17 +52,19 @@ interface MatSpec {
   roughness: number;
   metalness: number;
   tile: number;
+  /** Strength of reflections at grazing angles; low for matte plaster and brick. */
+  specular: number;
 }
 
 export const MATERIALS: Record<MaterialId, MatSpec> = {
-  plaster: { label: 'Plaster', tex: 'plaster', roughness: 0.92, metalness: 0, tile: 2 },
-  concrete: { label: 'Concrete', tex: 'concrete', roughness: 0.85, metalness: 0, tile: 3 },
-  oak: { label: 'Oak', tex: 'oak', roughness: 0.55, metalness: 0, tile: 2 },
-  walnut: { label: 'Walnut', tex: 'walnut', roughness: 0.5, metalness: 0, tile: 2 },
-  marble: { label: 'Marble', tex: 'marble', roughness: 0.18, metalness: 0, tile: 2 },
-  brick: { label: 'Brick', tex: 'brick', roughness: 0.9, metalness: 0, tile: 2 },
-  terrazzo: { label: 'Terrazzo', tex: 'terrazzo', roughness: 0.3, metalness: 0, tile: 1.5 },
-  metal: { label: 'Metal', tex: 'metal', roughness: 0.38, metalness: 0.85, tile: 1 },
+  plaster: { label: 'Plaster', tex: 'plaster', roughness: 0.92, metalness: 0, tile: 2, specular: 0.2 },
+  concrete: { label: 'Concrete', tex: 'concrete', roughness: 0.85, metalness: 0, tile: 3, specular: 0.35 },
+  oak: { label: 'Oak', tex: 'oak', roughness: 0.55, metalness: 0, tile: 2, specular: 0.6 },
+  walnut: { label: 'Walnut', tex: 'walnut', roughness: 0.5, metalness: 0, tile: 2, specular: 0.6 },
+  marble: { label: 'Marble', tex: 'marble', roughness: 0.18, metalness: 0, tile: 2, specular: 1 },
+  brick: { label: 'Brick', tex: 'brick', roughness: 0.9, metalness: 0, tile: 2, specular: 0.25 },
+  terrazzo: { label: 'Terrazzo', tex: 'terrazzo', roughness: 0.3, metalness: 0, tile: 1.5, specular: 0.85 },
+  metal: { label: 'Metal', tex: 'metal', roughness: 0.38, metalness: 0.85, tile: 1, specular: 1 },
 };
 
 export const MATERIAL_ORDER: MaterialId[] = ['plaster', 'concrete', 'oak', 'walnut', 'marble', 'brick', 'terrazzo', 'metal'];
@@ -117,7 +119,7 @@ export function partMaterial(m: PartMat): THREE.Material {
   } else {
     const s = MATERIALS[m];
     mat = triplanar(
-      new THREE.MeshStandardMaterial({ map: texture(s.tex), roughness: s.roughness, metalness: s.metalness }),
+      new THREE.MeshPhysicalMaterial({ map: texture(s.tex), roughness: s.roughness, metalness: s.metalness, specularIntensity: s.specular }),
       s.tile,
     );
   }
@@ -125,12 +127,16 @@ export function partMaterial(m: PartMat): THREE.Material {
   return mat;
 }
 
-/** Ground material for an environment, world-mapped like the pieces. */
-export function groundMaterial(tex: TexId, tile: number, roughness = 0.95): THREE.MeshStandardMaterial {
+/**
+ * Ground material for an environment, world-mapped like the pieces. Matte
+ * (Lambert) on purpose: grass and sand have no gloss, and a physically based
+ * material shows a wet-looking sheen when you look toward a low sun.
+ */
+export function groundMaterial(tex: TexId, tile: number): THREE.MeshLambertMaterial {
   const key = 'ground:' + tex + tile;
   const hit = cache.get(key);
-  if (hit) return hit as THREE.MeshStandardMaterial;
-  const mat = triplanar(new THREE.MeshStandardMaterial({ map: texture(tex), roughness, vertexColors: true }), tile);
+  if (hit) return hit as THREE.MeshLambertMaterial;
+  const mat = triplanar(new THREE.MeshLambertMaterial({ map: texture(tex), vertexColors: true }), tile);
   mat.customProgramCacheKey = () => 'triplanar-ground';
   cache.set(key, mat);
   return mat;

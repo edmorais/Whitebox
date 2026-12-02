@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /** Ground height inside the building plot (just under the floor slabs). */
 export const PLOT_Y = -0.03;
@@ -85,20 +86,60 @@ export function instanced(
 }
 
 /** Icosphere with its vertices pushed around, for natural-looking foliage and rocks. */
-export function lumpy(radius: number, detail: number, amount: number, seed: number): THREE.BufferGeometry {
-  const g = new THREE.IcosahedronGeometry(radius, detail);
+export function lumpy(radius: number, detail: number, amount: number, seed: number, smooth = false): THREE.BufferGeometry {
+  const base = new THREE.IcosahedronGeometry(radius, detail);
+  base.deleteAttribute('uv');
+  base.deleteAttribute('normal');
+  // Weld shared corners so displaced vertices stay joined (and normals can be smooth).
+  const g = mergeVertices(base);
+  base.dispose();
   const p = g.attributes.position as THREE.BufferAttribute;
-  const seen = new Map<string, number>();
   let s = seed;
   const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < p.count; i++) {
-    const key = `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;
-    let k = seen.get(key);
-    if (k === undefined) seen.set(key, (k = 1 + (rand() - 0.5) * amount));
+    const k = 1 + (rand() - 0.5) * amount;
     p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k);
+  }
+  if (!smooth) {
+    const flat = g.toNonIndexed();
+    g.dispose();
+    flat.computeVertexNormals();
+    return flat;
   }
   g.computeVertexNormals();
   return g;
+}
+
+/** A soft, many-lobed tree crown about 1 unit across, smooth shaded. */
+function crownGeometry(): THREE.BufferGeometry {
+  const lobes: THREE.BufferGeometry[] = [];
+  const spots: [number, number, number, number][] = [
+    [0, 0.05, 0, 0.8], [0.42, -0.1, 0.18, 0.56], [-0.38, -0.05, 0.28, 0.54],
+    [0.1, -0.12, -0.45, 0.56], [-0.12, 0.38, -0.08, 0.52],
+  ];
+  spots.forEach(([x, y, z, r], i) => {
+    const l = lumpy(r, 1, 0.2, 11 + i * 7, true);
+    l.translate(x, y, z);
+    lobes.push(l);
+  });
+  const g = mergeGeometries(lobes)!;
+  lobes.forEach((l) => l.dispose());
+  return g;
+}
+
+/**
+ * Tree crowns as two instanced meshes: detailed ones near the plot (with
+ * shadows), and cheap blobs further away, where the detail cannot be seen.
+ */
+export function treeCrowns(items: { matrix: THREE.Matrix4; color: THREE.Color }[], material: THREE.Material, nearRadius = 260): THREE.Object3D[] {
+  const near: typeof items = [];
+  const far: typeof items = [];
+  const p = new THREE.Vector3();
+  for (const it of items) {
+    p.setFromMatrixPosition(it.matrix);
+    (Math.hypot(p.x, p.z) < nearRadius ? near : far).push(it);
+  }
+  return [instanced(treeGeo.crown, material, near), instanced(treeGeo.crownFar, material, far, false)];
 }
 
 /** Simple tree parts shared by several environments. */
@@ -108,10 +149,9 @@ export const treeGeo = {
     g.translate(0, 0.5, 0);
     return g;
   })(),
-  crown: (() => {
-    const g = lumpy(1, 1, 0.35, 7);
-    return g;
-  })(),
+  crown: crownGeometry(),
+  /** Cheap single-blob crown for distant trees. */
+  crownFar: lumpy(0.95, 1, 0.25, 5, true),
   cone: (() => {
     const g = new THREE.ConeGeometry(1, 1, 9);
     g.translate(0, 0.5, 0);
