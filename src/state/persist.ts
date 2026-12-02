@@ -10,7 +10,12 @@ import { useUI } from './ui';
 export function placeCamera(doc: GalleryDoc) {
   const walk = useUI.getState().mode === 'walk';
   if (walk && doc.spawn) teleport(doc.spawn.pos, doc.spawn.yaw, doc.spawn.pitch, true);
-  else if (doc.spawn) teleport([doc.spawn.pos[0], doc.spawn.pos[1] + 8, doc.spawn.pos[2] + 10], doc.spawn.yaw, -0.4);
+  else if (doc.spawn) {
+    // Build view: step back from the visitor start and rise, to see the whole building.
+    const { pos, yaw } = doc.spawn;
+    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+    teleport([pos[0] - fx * 16, pos[1] + 13, pos[2] - fz * 16], yaw, -0.42);
+  }
   else teleport([0, 12, 34], 0, -0.35);
 }
 
