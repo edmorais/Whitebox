@@ -1,0 +1,94 @@
+# Whitebox
+
+A browser sandbox for building your own art gallery and hanging real paintings from Wikimedia Commons.
+
+You build in a 120 × 120 × 120 m volume on a 1 m grid. You choose an outdoor setting and set the time of day. Then you walk through the result as a visitor.
+
+**Play:** https://edmorais.github.io/Whitebox/
+
+## Features
+
+- **Grid building.** Most parts are 2 × 2 m: floors, ceilings, walls, doorways, windows and glass walls. There are also stairs, ramps, railings, plinths, benches and columns. Half-height and 1 m parts allow finer detail. Walls snap to grid lines as thin panels, and corners join cleanly.
+- **Fast placing.** Drag to place a row of walls or fill an area with floor. Shift-drag draws walls around a whole room. You can stack walls 1–3 high and work on any level.
+- **Materials.** Choose plaster, concrete, oak, walnut, marble, brick, terrazzo or metal for each piece, and tint it any colour.
+- **Real paintings.** Search Wikidata's catalogue of paintings, browse movements and museum collections, or paste any Commons or Wikidata link. Paintings hang at their real size when Wikidata records it. Six frame styles are available.
+- **Lighting.** Downlights, ceiling panels, pendants, wall sconces, picture lights and 2 m LED strips. Strips snap to the nearest edge of any surface and wash the wall next to them. Each light has a colour temperature and a brightness.
+- **Five environments:** meadow, coast, desert, small city and big city. A moving sun and sky, stars at night and lit city windows follow the time-of-day slider.
+- **Walk mode.** Walk around the gallery at eye height, with collision, stairs and a museum label for the painting in front of you.
+- **Saving.** Galleries save automatically in your browser, and you can keep several. Export any gallery as JSON to back it up or share it, and import it again later.
+- **Input.** Mouse and keyboard, or a gamepad. Phones and tablets open in a view-only walking mode.
+
+## Controls
+
+| Action | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Move / fly | W A S D, E or Space up, Q down, Shift faster | Left stick, RT / LT |
+| Look | Right-drag (build), click to capture the mouse (walk) | Right stick |
+| Place, select | Click; drag for rows and areas | Ⓐ at the centre dot |
+| Rotate | R | Ⓧ |
+| Delete | X or Del | Ⓑ |
+| Copy item into tool | F or middle-click | |
+| Build level | PgUp / PgDn or Shift + wheel | D-pad ↑ ↓ |
+| Grid 1 m / 2 m | G | |
+| Quick tools | 1–0 | LB / RB |
+| Art browser | P | |
+| Build / walk | Tab or V | Ⓨ |
+| Undo / redo | Ctrl+Z / Ctrl+Y | View button |
+
+Press **H** in the game for the full list and the graphics quality setting.
+
+## Gallery file format
+
+An exported gallery is a JSON file with `"format": "whitebox-gallery"` and `"version": 1`:
+
+```json
+{
+  "format": "whitebox-gallery",
+  "version": 1,
+  "name": "First gallery",
+  "environment": "meadow",
+  "time": 15.5,
+  "pieces":    [{ "id": "…", "kind": "wall", "x": -8, "y": 0, "z": -6, "rot": 0, "mat": "plaster", "color": "#f4f1ea" }],
+  "paintings": [{ "id": "…", "qid": "Q45585", "file": "…", "title": "The Starry Night", "pos": [-7.9, 1.5, 2.8], "face": "px", "w": 0.921, "h": 0.737, "frame": "gilded" }],
+  "fixtures":  [{ "id": "…", "kind": "strip", "pos": [-7, 4, -5.85], "face": "ny", "axis": 0, "kelvin": 3500, "intensity": 1 }],
+  "spawn": { "pos": [0, 1.62, 13], "yaw": 0, "pitch": -0.05 }
+}
+```
+
+The coordinates are in metres. The build volume runs from −60 to 60 on X and Z, and from 0 to 120 on Y. The importer checks every value, clamps positions to the volume, and skips anything it does not recognise.
+
+## Development
+
+You need Node.js 20 or later.
+
+```sh
+npm install
+npm run dev        # http://localhost:5183
+npm run build      # type-check and build to dist/
+```
+
+The code uses React Three Fiber (three.js), TypeScript, Vite and Zustand.
+
+| Folder | Contents |
+|---|---|
+| `src/core` | The data model, piece catalogue, placement and snapping rules, the JSON format and browser storage. |
+| `src/world` | The 3D scene: structure (instanced), paintings, light fixtures, environments and build tools. |
+| `src/controls` | One input layer for keyboard, mouse, gamepad and touch, and the fly and walk camera. |
+| `src/wiki` | The Wikidata and Commons client. It sends one request at a time and backs off when rate-limited. |
+| `src/ui` | The interface overlay. |
+
+The game generates all its textures and landscapes in code. The only images it loads are the artworks.
+
+## Deployment
+
+The workflow in `.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`. To turn it on, go to **Settings → Pages** in the repository and set **Source** to **GitHub Actions**.
+
+## Credits
+
+- Artwork images come from [Wikimedia Commons](https://commons.wikimedia.org) and are used under their own free licences. Most are public domain. The in-game **Art credits** panel lists each work with its licence and a link to its source.
+- Artwork metadata comes from [Wikidata](https://www.wikidata.org) (CC0).
+- Whitebox is an independent project. It is not affiliated with the Wikimedia Foundation.
+
+## License
+
+The code is released under the [MIT License](LICENSE). This licence does not cover the artworks: each image keeps the licence shown on its Commons page.

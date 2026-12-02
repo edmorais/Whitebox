@@ -1,0 +1,98 @@
+import { Canvas, useFrame } from '@react-three/fiber';
+import { Suspense, useEffect } from 'react';
+import * as THREE from 'three';
+import { Input } from './controls/input';
+import { useGallery } from './state/gallery';
+import { saveNow } from './state/persist';
+import { useUI } from './state/ui';
+import { ArtBrowser } from './ui/ArtBrowser';
+import { CreditsDialog, HelpDialog, SlotsDialog } from './ui/Dialogs';
+import { Crosshair, Plaque, Toasts, TouchStick, WalkHint } from './ui/Hud';
+import { Inspector } from './ui/Inspector';
+import { Toolbar } from './ui/Toolbar';
+import { TopBar } from './ui/TopBar';
+import { HOTBAR } from './world/Build';
+import { Scene } from './world/Scene';
+
+/** Per-frame actions that work in every mode: switching mode, panels, the clock. */
+function GlobalActions() {
+  useFrame((_, dt) => {
+    const ui = useUI.getState();
+    if (Input.typing) return;
+    if (Input.b.mode.pressed && !ui.viewOnly) ui.setMode(ui.mode === 'build' ? 'walk' : 'build');
+    if (Input.b.help.pressed) ui.set({ panel: ui.panel === 'help' ? 'none' : 'help' });
+    if (Input.b.art.pressed && ui.mode === 'build' && !ui.viewOnly) ui.set({ panel: ui.panel === 'art' ? 'none' : 'art' });
+    if (Input.b.escape.pressed && ui.panel !== 'none') ui.set({ panel: 'none' });
+    if (ui.timeFlow) {
+      const g = useGallery.getState();
+      g.setTime((g.doc.time + dt * ui.timeFlow) % 24, false);
+    }
+  });
+  return null;
+}
+
+function useShortcuts() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+      const g = useGallery.getState();
+      const ui = useUI.getState();
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.code === 'KeyZ') { e.preventDefault(); if (e.shiftKey) g.redo(); else g.undo(); return; }
+      if (mod && e.code === 'KeyY') { e.preventDefault(); g.redo(); return; }
+      if (mod && e.code === 'KeyS') {
+        e.preventDefault();
+        void saveNow().then(() => ui.toast('Saved in this browser.'));
+        return;
+      }
+      if (!mod && !e.altKey && ui.mode === 'build' && !ui.viewOnly && /^Digit\d$/.test(e.code)) {
+        const n = Number(e.code.slice(5));
+        const tool = HOTBAR[(n + 9) % 10];
+        if (tool) ui.setTool(tool);
+      }
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
+}
+
+export default function App() {
+  const mode = useUI((s) => s.mode);
+  const panel = useUI((s) => s.panel);
+  const viewOnly = useUI((s) => s.viewOnly);
+  useShortcuts();
+  const building = mode === 'build' && !viewOnly;
+  return (
+    <div className="app">
+      <Canvas
+        shadows
+        camera={{ fov: 65, near: 0.05, far: 6000, position: [0, 14, 36] }}
+        gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
+        onCreated={({ gl }) => {
+          gl.toneMapping = THREE.AgXToneMapping;
+          gl.outputColorSpace = THREE.SRGBColorSpace;
+        }}
+      >
+        <Suspense fallback={null}>
+          <Scene />
+          <GlobalActions />
+        </Suspense>
+      </Canvas>
+      <div className="overlay">
+        <TopBar />
+        {building && <Toolbar />}
+        {building && panel === 'art' && <ArtBrowser />}
+        {building && panel !== 'art' && <Inspector />}
+        <Crosshair />
+        <WalkHint />
+        {mode === 'walk' && <Plaque />}
+        {viewOnly && <TouchStick />}
+        <Toasts />
+        {panel === 'slots' && <SlotsDialog />}
+        {panel === 'help' && <HelpDialog />}
+        {panel === 'credits' && <CreditsDialog />}
+      </div>
+    </div>
+  );
+}

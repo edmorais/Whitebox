@@ -1,0 +1,138 @@
+import { create } from 'zustand';
+import { PIECES } from '../core/catalog';
+import type { ArtRecord, FixtureKind, FrameStyle, ItemRef, MaterialId, PieceKind, Rot } from '../core/types';
+
+export type Tool =
+  | { t: 'select' }
+  | { t: 'erase' }
+  | { t: 'paint' }
+  | { t: 'piece'; kind: PieceKind }
+  | { t: 'fixture'; kind: FixtureKind }
+  | { t: 'painting'; art: ArtRecord };
+
+export type Mode = 'build' | 'walk';
+export type Quality = 'low' | 'medium' | 'high';
+export type Panel = 'none' | 'art' | 'slots' | 'help' | 'credits';
+export type Device = 'keyboard' | 'mouse' | 'gamepad' | 'touch';
+
+const IS_TOUCH = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
+
+function loadPref<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem('whitebox:' + key);
+    return v ? (JSON.parse(v) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+export function savePref(key: string, value: unknown) {
+  try {
+    localStorage.setItem('whitebox:' + key, JSON.stringify(value));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+const defaultMats = Object.fromEntries(Object.values(PIECES).map((d) => [d.kind, d.defaultMat])) as Record<PieceKind, MaterialId>;
+const defaultColors = Object.fromEntries(Object.values(PIECES).map((d) => [d.kind, d.defaultColor])) as Record<PieceKind, string>;
+
+interface Toast { id: number; text: string; tone: 'info' | 'error' }
+
+interface UIState {
+  mode: Mode;
+  /** Touch devices get a viewing-only experience. */
+  viewOnly: boolean;
+  device: Device;
+  tool: Tool;
+  rot: Rot;
+  level: number;
+  step: 1 | 2;
+  stack: number;
+  matByKind: Record<PieceKind, MaterialId>;
+  colorByKind: Record<PieceKind, string>;
+  frame: FrameStyle;
+  eyeLine: boolean;
+  /** Size multiplier applied to true-size paintings when hanging them. */
+  artScale: number;
+  kelvin: number;
+  intensity: number;
+  paintMat: MaterialId;
+  paintColor: string;
+  selection: ItemRef | null;
+  /** Item under the cursor (build mode). */
+  hover: ItemRef | null;
+  panel: Panel;
+  quality: Quality;
+  timeFlow: number;
+  recentArt: ArtRecord[];
+  toasts: Toast[];
+  pointerLocked: boolean;
+  /** Label of the painting the visitor is looking at in walk mode. */
+  plaque: string | null;
+  setMode(m: Mode): void;
+  setTool(t: Tool): void;
+  set(p: Partial<UIState>): void;
+  setPieceStyle(kind: PieceKind, mat?: MaterialId, color?: string): void;
+  rememberArt(a: ArtRecord): void;
+  toast(text: string, tone?: 'info' | 'error'): void;
+}
+
+let toastId = 0;
+
+export const useUI = create<UIState>((set, get) => ({
+  mode: IS_TOUCH ? 'walk' : 'build',
+  viewOnly: IS_TOUCH,
+  device: IS_TOUCH ? 'touch' : 'mouse',
+  tool: { t: 'piece', kind: 'wall' },
+  rot: 0,
+  level: 0,
+  step: 2,
+  stack: 1,
+  matByKind: { ...defaultMats, ...loadPref<Partial<Record<PieceKind, MaterialId>>>('mats', {}) },
+  colorByKind: { ...defaultColors, ...loadPref<Partial<Record<PieceKind, string>>>('colors', {}) },
+  frame: loadPref<FrameStyle>('frame', 'black'),
+  eyeLine: true,
+  artScale: 1,
+  kelvin: 3000,
+  intensity: 1,
+  paintMat: 'plaster',
+  paintColor: '#ffffff',
+  selection: null,
+  hover: null,
+  panel: 'none',
+  quality: loadPref<Quality>('quality', IS_TOUCH ? 'low' : 'high'),
+  timeFlow: 0,
+  recentArt: loadPref<ArtRecord[]>('recentArt', []),
+  toasts: [],
+  pointerLocked: false,
+  plaque: null,
+  setMode(mode) {
+    set({ mode, selection: null, plaque: null });
+  },
+  setTool(tool) {
+    set({ tool });
+  },
+  set(p) {
+    set(p);
+    if (p.quality) savePref('quality', p.quality);
+    if (p.frame) savePref('frame', p.frame);
+  },
+  setPieceStyle(kind, mat, color) {
+    const s = get();
+    const matByKind = mat ? { ...s.matByKind, [kind]: mat } : s.matByKind;
+    const colorByKind = color ? { ...s.colorByKind, [kind]: color } : s.colorByKind;
+    set({ matByKind, colorByKind });
+    savePref('mats', matByKind);
+    savePref('colors', colorByKind);
+  },
+  rememberArt(a) {
+    const list = [a, ...get().recentArt.filter((r) => r.file !== a.file)].slice(0, 40);
+    set({ recentArt: list });
+    savePref('recentArt', list);
+  },
+  toast(text, tone = 'info') {
+    const id = ++toastId;
+    set({ toasts: [...get().toasts, { id, text, tone }].slice(-4) });
+    setTimeout(() => set({ toasts: get().toasts.filter((t) => t.id !== id) }), tone === 'error' ? 6000 : 3200);
+  },
+}));

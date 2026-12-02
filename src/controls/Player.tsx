@@ -1,0 +1,185 @@
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect } from 'react';
+import * as THREE from 'three';
+import type { Part } from '../core/catalog';
+import { MAX_Y } from '../core/grid';
+import { wedgeHeightAt } from '../core/structure';
+import type { Vec3 } from '../core/types';
+import { useStructure } from '../state/structure';
+import { useUI } from '../state/ui';
+import { PLOT_Y } from '../world/env/terrain';
+import { Input, updateInput } from './input';
+
+const EYE = 1.62;
+const HEIGHT = 1.8;
+const RADIUS = 0.28;
+const STEP = 0.36;
+const GRAVITY = 22;
+const JUMP = 6.2;
+const WALK = 3.3;
+const RUN = 6.5;
+const FLY = 9;
+const LIMIT = 85;
+
+/** Camera and player state, shared with the build tools and the UI. */
+export const player = {
+  pos: new THREE.Vector3(0, 14, 36),
+  yaw: 0,
+  pitch: -0.35,
+  vy: 0,
+  grounded: false,
+  /** Set to teleport on the next frame. */
+  pending: null as null | { pos: Vec3; yaw: number; pitch: number; walk?: boolean },
+};
+
+export function teleport(pos: Vec3, yaw: number, pitch: number, walk = false) {
+  player.pending = { pos, yaw, pitch, walk };
+}
+
+const _q: Part[] = [];
+const _min: Vec3 = [0, 0, 0];
+const _max: Vec3 = [0, 0, 0];
+
+function solidsNear(x: number, z: number, y0: number, y1: number): Part[] {
+  const index = useStructure.getState().index;
+  _min[0] = x - 1; _min[1] = y0; _min[2] = z - 1;
+  _max[0] = x + 1; _max[1] = y1; _max[2] = z + 1;
+  _q.length = 0;
+  return index.query(_min, _max, _q);
+}
+
+/** Does the player's body (above step height) overlap a solid box? */
+function blocked(x: number, z: number, feet: number): boolean {
+  const y0 = feet + STEP, y1 = feet + HEIGHT;
+  for (const p of solidsNear(x, z, y0, y1)) {
+    if (!p.solid || p.shape === 'wedge') continue;
+    if (p.max[1] <= y0 || p.min[1] >= y1) continue;
+    if (x + RADIUS <= p.min[0] || x - RADIUS >= p.max[0]) continue;
+    if (z + RADIUS <= p.min[2] || z - RADIUS >= p.max[2]) continue;
+    return true;
+  }
+  return false;
+}
+
+/** Highest walkable surface under the player that is no more than a step above the feet. */
+export function groundAt(x: number, z: number, feet: number): number {
+  let g = PLOT_Y;
+  const r = RADIUS * 0.7;
+  for (const p of solidsNear(x, z, -1, feet + STEP + 0.01)) {
+    if (!p.solid) continue;
+    if (x + r <= p.min[0] || x - r >= p.max[0] || z + r <= p.min[2] || z - r >= p.max[2]) continue;
+    const top = p.shape === 'wedge' ? wedgeHeightAt(p, x, z) : p.max[1];
+    if (top <= feet + STEP && top > g) g = top;
+  }
+  return g;
+}
+
+function headBump(x: number, z: number, head: number, feet: number): boolean {
+  for (const p of solidsNear(x, z, feet, head + 0.1)) {
+    if (!p.solid || p.shape === 'wedge') continue;
+    if (p.min[1] < feet + STEP || p.min[1] > head) continue;
+    if (x + RADIUS <= p.min[0] || x - RADIUS >= p.max[0] || z + RADIUS <= p.min[2] || z - RADIUS >= p.max[2]) continue;
+    return true;
+  }
+  return false;
+}
+
+export function PlayerController() {
+  const { camera, gl } = useThree();
+  const mode = useUI((s) => s.mode);
+
+  // Entering walk mode: drop to the floor under the camera.
+  useEffect(() => {
+    if (mode === 'walk') {
+      const feet = groundAt(player.pos.x, player.pos.z, player.pos.y - EYE + 0.5);
+      player.pos.y = feet + EYE;
+      player.vy = 0;
+      player.pitch = Math.max(-0.6, Math.min(0.4, player.pitch));
+    } else if (document.pointerLockElement) {
+      document.exitPointerLock();
+    }
+  }, [mode]);
+
+  useEffect(() => {
+    const onLock = () => useUI.getState().set({ pointerLocked: document.pointerLockElement === gl.domElement });
+    document.addEventListener('pointerlockchange', onLock);
+    return () => document.removeEventListener('pointerlockchange', onLock);
+  }, [gl]);
+
+  useFrame((_, rawDt) => {
+    const dt = Math.min(rawDt, 0.05);
+    updateInput(dt);
+    const ui = useUI.getState();
+    if (player.pending) {
+      const p = player.pending;
+      player.pos.set(...p.pos);
+      player.yaw = p.yaw;
+      player.pitch = p.pitch;
+      player.vy = 0;
+      player.pending = null;
+    }
+    const panelOpen = ui.panel !== 'none' && ui.panel !== 'art';
+    if (!panelOpen) {
+      player.yaw += Input.look.yaw;
+      player.pitch = Math.max(-1.52, Math.min(1.52, player.pitch + Input.look.pitch));
+    }
+    const fwd = new THREE.Vector3(-Math.sin(player.yaw), 0, -Math.cos(player.yaw));
+    const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+    const mx = panelOpen ? 0 : Input.move.x;
+    const my = panelOpen ? 0 : Input.move.y;
+
+    if (ui.mode === 'build') {
+      const speed = FLY * (Input.b.run.down ? 3 : 1);
+      player.pos.addScaledVector(fwd, my * speed * dt).addScaledVector(right, mx * speed * dt);
+      player.pos.y += (panelOpen ? 0 : Input.lift) * speed * dt;
+      if (Input.wheel && !Input.ctrl && !Input.shift) {
+        const look = new THREE.Vector3();
+        camera.getWorldDirection(look);
+        player.pos.addScaledVector(look, -Input.wheel * 2.5);
+      }
+      player.pos.x = Math.max(-LIMIT * 2, Math.min(LIMIT * 2, player.pos.x));
+      player.pos.z = Math.max(-LIMIT * 2, Math.min(LIMIT * 2, player.pos.z));
+      player.pos.y = Math.max(0.4, Math.min(MAX_Y + 40, player.pos.y));
+    } else {
+      const speed = Input.b.run.down ? RUN : WALK;
+      let feet = player.pos.y - EYE;
+      const dx = (fwd.x * my + right.x * mx) * speed * dt;
+      const dz = (fwd.z * my + right.z * mx) * speed * dt;
+      // Move one axis at a time so the player slides along walls.
+      const nx = Math.max(-LIMIT, Math.min(LIMIT, player.pos.x + dx));
+      if (!blocked(nx, player.pos.z, feet)) player.pos.x = nx;
+      const nz = Math.max(-LIMIT, Math.min(LIMIT, player.pos.z + dz));
+      if (!blocked(player.pos.x, nz, feet)) player.pos.z = nz;
+
+      const ground = groundAt(player.pos.x, player.pos.z, feet);
+      if (player.grounded && Input.b.jump.pressed) {
+        player.vy = JUMP;
+        player.grounded = false;
+      }
+      if (player.vy <= 0 && feet <= ground + 0.05 && feet >= ground - STEP) {
+        // On the ground: follow steps and slopes smoothly.
+        feet = feet + (ground - feet) * Math.min(1, dt * 18);
+        if (Math.abs(ground - feet) < 0.01) feet = ground;
+        player.vy = 0;
+        player.grounded = true;
+      } else {
+        player.vy -= GRAVITY * dt;
+        feet += player.vy * dt;
+        if (player.vy > 0 && headBump(player.pos.x, player.pos.z, feet + HEIGHT, feet)) player.vy = 0;
+        const g2 = groundAt(player.pos.x, player.pos.z, feet + Math.max(0, -player.vy * dt));
+        if (feet <= g2) {
+          feet = g2;
+          player.vy = 0;
+          player.grounded = true;
+        } else player.grounded = false;
+      }
+      if (feet < PLOT_Y - 5) { feet = PLOT_Y; player.vy = 0; }
+      player.pos.y = feet + EYE;
+    }
+
+    camera.position.copy(player.pos);
+    camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+  });
+
+  return null;
+}

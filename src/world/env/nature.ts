@@ -1,0 +1,293 @@
+import * as THREE from 'three';
+import { addReflective, groundMaterial, reflective } from '../../render/materials';
+import { rng, waterNormals } from '../../render/textures';
+import { fbm, plotDistance, ridged, smoothstep } from './noise';
+import { PLOT_Y, instanced, lin, lumpy, makeTerrain, treeGeo } from './terrain';
+
+// Builders for the natural environments. Each returns a THREE.Group plus an
+// optional per-frame update (for animated water).
+
+export interface EnvBuild {
+  group: THREE.Group;
+  update?: (t: number, night: number) => void;
+  dispose: () => void;
+}
+
+const _q = new THREE.Quaternion();
+const _e = new THREE.Euler();
+const _p = new THREE.Vector3();
+const _s = new THREE.Vector3();
+
+function mat(pos: [number, number, number], scale: [number, number, number], yaw = 0, tilt = 0) {
+  _q.setFromEuler(_e.set(tilt, yaw, tilt * 0.5));
+  return new THREE.Matrix4().compose(_p.set(...pos), _q, _s.set(...scale));
+}
+
+const foliage = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.92 });
+const bark = new THREE.MeshStandardMaterial({ color: '#5a4636', roughness: 0.95 });
+const rockMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, flatShading: true });
+const rockGeo = lumpy(1, 1, 0.5, 3);
+
+function disposeGroup(g: THREE.Group, keep: THREE.Material[] = []) {
+  g.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.geometry && !Object.values(treeGeo).includes(m.geometry) && m.geometry !== rockGeo) m.geometry.dispose();
+    const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+    for (const x of mats) if (!keep.includes(x) && x !== foliage && x !== bark && x !== rockMat) x.dispose();
+  });
+}
+
+function terrainMesh(height: (x: number, z: number) => number, color: (x: number, z: number, h: number) => THREE.Color, tex: 'detail' | 'ripples', tile: number) {
+  const geo = makeTerrain(height, color);
+  const mesh = new THREE.Mesh(geo, groundMaterial(tex, tile));
+  mesh.receiveShadow = true;
+  mesh.name = 'terrain';
+  return mesh;
+}
+
+interface TreeOpts {
+  count: number;
+  rMin: number;
+  rMax: number;
+  seed: number;
+  height: (x: number, z: number) => number;
+  accept: (x: number, z: number, h: number) => boolean;
+  conifer: number;
+  greens: string[];
+  scale?: [number, number];
+}
+
+function forest(o: TreeOpts): THREE.Object3D[] {
+  const r = rng(o.seed);
+  const trunks: { matrix: THREE.Matrix4 }[] = [];
+  const crowns: { matrix: THREE.Matrix4; color: THREE.Color }[] = [];
+  const cones: { matrix: THREE.Matrix4; color: THREE.Color }[] = [];
+  const [s0, s1] = o.scale ?? [0.8, 1.5];
+  let tries = 0;
+  while (trunks.length < o.count && tries++ < o.count * 12) {
+    const ang = r() * Math.PI * 2;
+    const rad = o.rMin + Math.pow(r(), 0.9) * (o.rMax - o.rMin);
+    const x = Math.cos(ang) * rad, z = Math.sin(ang) * rad;
+    if (plotDistance(x, z) < 6) continue;
+    const h = o.height(x, z);
+    if (!o.accept(x, z, h)) continue;
+    // clumps
+    if (fbm(x / 70, z / 70, 2, o.seed) < -0.05) continue;
+    const s = s0 + r() * (s1 - s0);
+    const yaw = r() * 6.28;
+    const green = new THREE.Color(o.greens[Math.floor(r() * o.greens.length)]).multiplyScalar(0.85 + r() * 0.3);
+    if (r() < o.conifer) {
+      const H = 7 * s;
+      trunks.push({ matrix: mat([x, h - 0.2, z], [s * 0.8, H * 0.35, s * 0.8], yaw) });
+      cones.push({ matrix: mat([x, h + H * 0.2, z], [s * 1.9, H * 0.85, s * 1.9], yaw), color: green });
+    } else {
+      const H = 4.5 * s;
+      trunks.push({ matrix: mat([x, h - 0.2, z], [s, H * 0.6, s], yaw) });
+      crowns.push({ matrix: mat([x, h + H * 0.75, z], [2.6 * s, 2.3 * s, 2.6 * s], yaw), color: green });
+      if (r() < 0.6) crowns.push({ matrix: mat([x + 1.2 * s, h + H * 0.6, z + 0.6 * s], [1.7 * s, 1.5 * s, 1.7 * s], yaw), color: green.clone().multiplyScalar(0.92) });
+    }
+  }
+  return [
+    instanced(treeGeo.trunk, bark, trunks),
+    instanced(treeGeo.crown, foliage, crowns),
+    instanced(treeGeo.cone, foliage, cones),
+  ];
+}
+
+function rocks(count: number, seed: number, place: (r: () => number) => [number, number, number, number] | null, tint: string[]) {
+  const r = rng(seed);
+  const items: { matrix: THREE.Matrix4; color: THREE.Color }[] = [];
+  let tries = 0;
+  while (items.length < count && tries++ < count * 10) {
+    const pl = place(r);
+    if (!pl) continue;
+    const [x, y, z, s] = pl;
+    items.push({
+      matrix: mat([x, y + s * 0.2, z], [s * (0.8 + r() * 0.6), s * (0.5 + r() * 0.4), s * (0.8 + r() * 0.6)], r() * 6.28, (r() - 0.5) * 0.4),
+      color: new THREE.Color(tint[Math.floor(r() * tint.length)]),
+    });
+  }
+  return instanced(rockGeo, rockMat, items);
+}
+
+// ---------------------------------------------------------------------------
+
+export function buildMeadow(): EnvBuild {
+  const height = (x: number, z: number) => {
+    const d = plotDistance(x, z);
+    if (d <= 0) return PLOT_Y;
+    const r = Math.hypot(x, z);
+    const near = fbm(x / 45, z / 45, 3, 2) * 1.2 * smoothstep(0, 30, d);
+    const hills = (fbm(x / 230, z / 230, 4, 1) * 0.5 + 0.5) * 26 * smoothstep(10, 160, d);
+    const mtn = Math.pow(ridged(x / 520, z / 520, 5, 3), 2.2) * 330 * smoothstep(420, 1300, r);
+    return PLOT_Y + near + hills + mtn;
+  };
+  const color = (x: number, z: number, h: number) => {
+    const d = plotDistance(x, z);
+    if (d <= 0) return lin('#7fa356').lerp(lin('#8fb062'), fbm(x / 9, z / 9, 2, 4) * 0.5 + 0.5);
+    const n = fbm(x / 60, z / 60, 3, 5) * 0.5 + 0.5;
+    const c = lin('#5f8a3c').lerp(lin('#8a9c4a'), n);
+    if (h > 90) c.lerp(lin('#7d7a72'), smoothstep(90, 160, h));
+    if (h > 230) c.lerp(lin('#f2f4f6'), smoothstep(230, 280, h));
+    return c;
+  };
+  const group = new THREE.Group();
+  group.add(terrainMesh(height, color, 'detail', 3));
+  forest({
+    count: 1500, rMin: 85, rMax: 900, seed: 11, height,
+    accept: (_x, _z, h) => h < 110, conifer: 0.3,
+    greens: ['#4d7a35', '#5d8a3a', '#3f6b30', '#6b8f3e', '#35592b'],
+  }).forEach((o) => group.add(o));
+  group.add(rocks(140, 5, (r) => {
+    const a = r() * 6.28, rad = 80 + r() * 500;
+    const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+    return [x, height(x, z), z, 0.6 + r() * 2.2];
+  }, ['#9a958c', '#86827a', '#a9a49a']));
+  return { group, dispose: () => disposeGroup(group) };
+}
+
+// ---------------------------------------------------------------------------
+
+const WATER_Y = -0.6;
+
+function water(color: string): { mesh: THREE.Mesh; update: (t: number) => void } {
+  const n = waterNormals();
+  n.repeat.set(220, 220);
+  const m = new THREE.MeshPhysicalMaterial({
+    color, roughness: 0.16, metalness: 0, normalMap: n, normalScale: new THREE.Vector2(0.3, 0.3),
+    envMapIntensity: 1.6, specularIntensity: 0.7,
+  });
+  addReflective(m);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), m);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = WATER_Y;
+  mesh.receiveShadow = true;
+  return {
+    mesh,
+    update: (t) => {
+      n.offset.set(t * 0.004, t * 0.0025);
+    },
+  };
+}
+
+export function buildCoast(): EnvBuild {
+  const shore = (x: number) => -112 + fbm(x / 160, 0.5, 3, 8) * 26;
+  const height = (x: number, z: number) => {
+    const d = plotDistance(x, z);
+    if (d <= 0) return PLOT_Y;
+    const s = z - shore(x);
+    if (s < 0) return -0.95 + s * 0.05 - Math.max(0, -s - 30) * 0.08;
+    const beach = (1 - smoothstep(0, 32, s)) * 0.92;
+    const dunes = fbm(x / 25, z / 25, 3, 3) * 0.6 * smoothstep(4, 20, s) * (1 - smoothstep(30, 60, s));
+    const hills = (fbm(x / 260, z / 260, 4, 2) * 0.5 + 0.5) * 70 * smoothstep(90, 600, z);
+    const cliffs = Math.pow(ridged(x / 180, z / 180, 3, 6), 3) * 40 * smoothstep(250, 700, Math.abs(x)) * smoothstep(-60, 30, s);
+    return PLOT_Y - beach + dunes * smoothstep(0, 20, d) + hills + cliffs;
+  };
+  const color = (x: number, z: number, h: number) => {
+    const d = plotDistance(x, z);
+    if (d <= 0) return lin('#88a65c').lerp(lin('#97b46a'), fbm(x / 9, z / 9, 2, 4) * 0.5 + 0.5);
+    const s = z - shore(x);
+    if (s < 3) return lin('#9e8f6e');
+    const sand = lin('#d8c49c').lerp(lin('#e6d6b2'), fbm(x / 20, z / 20, 2, 1) * 0.5 + 0.5);
+    const grass = lin('#7c9a4e').lerp(lin('#a0a45c'), fbm(x / 50, z / 50, 2, 7) * 0.5 + 0.5);
+    const c = sand.lerp(grass, smoothstep(22, 40, s + fbm(x / 30, z / 30, 2, 9) * 10));
+    if (h > 25) c.lerp(lin('#8a8478'), smoothstep(25, 60, h) * 0.7);
+    return c;
+  };
+  const group = new THREE.Group();
+  group.add(terrainMesh(height, color, 'detail', 3));
+  const w = water('#0f4a5c');
+  group.add(w.mesh);
+  forest({
+    count: 700, rMin: 90, rMax: 800, seed: 21, height,
+    accept: (x, z, h) => z - shore(x) > 45 && h < 80, conifer: 0.55,
+    greens: ['#4f6e35', '#5b7a3c', '#3f5e2e'], scale: [0.9, 1.6],
+  }).forEach((o) => group.add(o));
+  group.add(rocks(220, 9, (r) => {
+    const x = (r() - 0.5) * 1400;
+    const s = r() * 14 - 6;
+    const z = shore(x) + s;
+    if (plotDistance(x, z) < 4) return null;
+    return [x, height(x, z), z, 0.8 + r() * 2.8];
+  }, ['#6f6a62', '#7d776d', '#5d5953']));
+  return {
+    group,
+    update: (t) => w.update(t),
+    dispose: () => {
+      reflective.delete(w.mesh.material as THREE.MeshPhysicalMaterial);
+      disposeGroup(group);
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+
+export function buildDesert(): EnvBuild {
+  const mesaField = (x: number, z: number) => fbm(x / 420, z / 420, 3, 9);
+  const height = (x: number, z: number) => {
+    const d = plotDistance(x, z);
+    if (d <= 0) return PLOT_Y;
+    const r = Math.hypot(x, z);
+    const dunes = Math.pow(ridged(x / 95 + z / 300, z / 70, 3, 4), 2) * 13 * smoothstep(0, 90, d);
+    const swell = fbm(x / 300, z / 300, 3, 5) * 10 * smoothstep(40, 200, d);
+    const m = mesaField(x, z);
+    const mesa = smoothstep(0.18, 0.24, m) * (85 + fbm(x / 90, z / 90, 2, 3) * 8) * smoothstep(280, 600, r);
+    return PLOT_Y + dunes + swell + mesa;
+  };
+  const color = (x: number, z: number, h: number) => {
+    const d = plotDistance(x, z);
+    if (d <= 0) return lin('#cfae7e').lerp(lin('#c6a474'), fbm(x / 8, z / 8, 2, 4) * 0.5 + 0.5);
+    const n = fbm(x / 70, z / 70, 3, 5) * 0.5 + 0.5;
+    const c = lin('#d8b07a').lerp(lin('#e4c08c'), n);
+    if (h > 18) {
+      const band = Math.sin(h * 0.45) * 0.5 + 0.5;
+      const rock = lin('#a45f3c').lerp(lin('#c98a5a'), band);
+      c.lerp(rock, smoothstep(18, 30, h));
+    }
+    return c;
+  };
+  const group = new THREE.Group();
+  group.add(terrainMesh(height, color, 'ripples', 2.5));
+
+  // Saguaro-style cacti: a trunk and up to two arms.
+  const r = rng(31);
+  const cactusMat = new THREE.MeshStandardMaterial({ color: '#58703f', roughness: 0.8 });
+  const stem = new THREE.CapsuleGeometry(0.25, 1, 4, 8);
+  stem.translate(0, 0.5, 0);
+  const parts: { matrix: THREE.Matrix4 }[] = [];
+  for (let i = 0; i < 260; i++) {
+    const a = r() * 6.28, rad = 80 + r() * 600;
+    const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+    const h = height(x, z);
+    if (h > 14) continue;
+    const s = 0.8 + r() * 0.9;
+    const H = 3 + r() * 3;
+    parts.push({ matrix: mat([x, h - 0.3, z], [s, H * s, s]) });
+    for (const side of [-1, 1]) {
+      if (r() < 0.35) continue;
+      const ay = h + (1.2 + r() * 1.5) * s;
+      const ax = x + side * 0.55 * s;
+      parts.push({ matrix: mat([ax, ay - 0.2, z], [s * 0.75, 0.25 * s, s * 0.75], 0, 0) });
+      parts.push({ matrix: mat([ax + side * 0.1 * s, ay, z], [s * 0.75, (1 + r()) * s, s * 0.75]) });
+    }
+  }
+  group.add(instanced(stem, cactusMat, parts));
+
+  // Dry shrubs.
+  const shrubs: { matrix: THREE.Matrix4; color: THREE.Color }[] = [];
+  for (let i = 0; i < 700; i++) {
+    const a = r() * 6.28, rad = 72 + r() * 500;
+    const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+    const h = height(x, z);
+    if (h > 16) continue;
+    const s = 0.4 + r() * 0.7;
+    shrubs.push({ matrix: mat([x, h + 0.1, z], [s, s * 0.6, s], r() * 6), color: new THREE.Color(r() < 0.5 ? '#7d7a4a' : '#8f8257') });
+  }
+  group.add(instanced(treeGeo.crown, foliage, shrubs));
+  group.add(rocks(260, 13, (rr) => {
+    const a = rr() * 6.28, rad = 75 + rr() * 700;
+    const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+    return [x, height(x, z), z, 0.5 + rr() * 3];
+  }, ['#a76c48', '#b88456', '#8e5a3d']));
+  return { group, dispose: () => disposeGroup(group) };
+}
