@@ -162,7 +162,7 @@ function applyLight(light: THREE.Light, f: Fixture) {
       light.target.position.copy(p).addScaledVector(n, 0.02).y -= 0.65 + (f.span ?? 0.6) * 0.3;
       light.angle = 0.85;
       light.penumbra = 0.75;
-      light.intensity = 36 * k;
+      light.intensity = 44 * k;
       light.distance = 7;
     } else if (f.kind === 'strip') {
       // Strips sit just inside an edge. A soft, wide spot set back from the
@@ -176,21 +176,21 @@ function applyLight(light: THREE.Light, f: Fixture) {
       light.target.position.copy(light.position).addScaledVector(n, 1).addScaledVector(toward, 0.85);
       light.angle = 1.05;
       light.penumbra = 1;
-      light.intensity = 26 * k;
+      light.intensity = 34 * k;
       light.distance = 7;
     } else if (f.kind === 'panel') {
       light.position.copy(p).addScaledVector(n, 0.04);
       light.target.position.copy(p).addScaledVector(n, 3);
       light.angle = 1.15;
       light.penumbra = 1;
-      light.intensity = 34 * k;
+      light.intensity = 42 * k;
       light.distance = 12;
     } else {
       light.position.copy(p).addScaledVector(n, 0.02);
       light.target.position.copy(p).addScaledVector(n, 3);
       light.angle = 0.72;
       light.penumbra = 0.6;
-      light.intensity = 100 * k;
+      light.intensity = 125 * k;
       light.distance = 16;
     }
     light.target.updateMatrixWorld();

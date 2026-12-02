@@ -14,6 +14,7 @@ You build in a 120 × 120 × 120 m volume on a 1 m grid. You choose an outdoor s
 - **Real paintings.** Search Wikidata's catalogue of paintings, browse movements and museum collections, or paste any Commons or Wikidata link. Paintings hang at their real size when Wikidata records it. Six frame styles are available.
 - **Lighting.** Downlights, ceiling panels, pendants, wall sconces, picture lights and 2 m LED strips. Strips snap to the nearest edge of any surface and wash the wall next to them. Each light has a colour temperature and a brightness.
 - **Five environments:** meadow, coast, desert, small city and big city. A moving sun and sky, stars at night and lit city windows follow the time-of-day slider.
+- **Living cities.** The big city mixes glass, office, limestone, art deco and brick towers: round towers, twin towers, setbacks and podiums with spires, beacons and lit crowns. The small city has brick and stucco walk-ups with shopfronts, cornices and water tanks. Both have parks, street trees, crossings, street lamps, parked cars and moving traffic.
 - **Walk mode.** Walk around the gallery at eye height, with collision, stairs and a museum label for the painting in front of you.
 - **Saving.** Galleries save automatically in your browser, and you can keep several. Export any gallery as JSON to back it up or share it, and import it again later.
 - **Input.** Mouse and keyboard, or a gamepad. Phones and tablets open in a view-only walking mode.

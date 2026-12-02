@@ -332,20 +332,24 @@ function Ghost({ preview }: { preview: Preview }) {
 // ---------------------------------------------------------------------------
 
 const boxEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
+const boxFill = new THREE.BoxGeometry(1, 1, 1);
 
 function BoxLines({ box, color }: { box: [Vec3, Vec3] | null; color: string }) {
   if (!box) return null;
   const [a, b] = box;
   const pad = 0.02;
+  const pos: [number, number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  const scale: [number, number, number] = [b[0] - a[0] + pad, b[1] - a[1] + pad, b[2] - a[2] + pad];
   return (
-    <lineSegments
-      geometry={boxEdges}
-      position={[(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]}
-      scale={[b[0] - a[0] + pad, b[1] - a[1] + pad, b[2] - a[2] + pad]}
-      renderOrder={10}
-    >
-      <lineBasicMaterial color={color} depthTest={false} transparent opacity={0.9} />
-    </lineSegments>
+    <group position={pos}>
+      <lineSegments geometry={boxEdges} scale={scale} renderOrder={10}>
+        <lineBasicMaterial color={color} depthTest={false} transparent opacity={0.95} />
+      </lineSegments>
+      {/* A faint tinted fill makes the highlight readable on high-DPI screens. */}
+      <mesh geometry={boxFill} scale={scale} renderOrder={9}>
+        <meshBasicMaterial color={color} transparent opacity={0.1} depthWrite={false} toneMapped={false} />
+      </mesh>
+    </group>
   );
 }
 
