@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Input } from './controls/input';
 import { useGallery } from './state/gallery';
 import { saveNow } from './state/persist';
+import { applyUpdate } from './pwa';
 import { useUI } from './state/ui';
 import { ArtBrowser } from './ui/ArtBrowser';
 import { CreditsDialog, HelpDialog, SlotsDialog } from './ui/Dialogs';
@@ -63,6 +64,7 @@ export default function App() {
   const panel = useUI((s) => s.panel);
   const viewOnly = useUI((s) => s.viewOnly);
   const preparing = useUI((s) => s.preparing);
+  const updateReady = useUI((s) => s.updateReady);
   useShortcuts();
   const building = mode === 'build' && !viewOnly;
   return (
@@ -99,6 +101,13 @@ export default function App() {
           </div>
         )}
         {!preparing && !viewOnly && <Welcome />}
+        {updateReady && (
+          <div className="update panel" role="status">
+            A new version of Whitebox is ready.
+            <button className="btn primary mini" onClick={() => void applyUpdate(saveNow)}>Reload</button>
+            <button className="btn ghost mini" onClick={() => useUI.getState().set({ updateReady: false })}>Later</button>
+          </div>
+        )}
         <Toasts />
         {panel === 'slots' && <SlotsDialog />}
         {panel === 'help' && <HelpDialog />}

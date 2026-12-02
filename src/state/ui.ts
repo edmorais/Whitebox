@@ -68,6 +68,10 @@ interface UIState {
   recentArt: ArtRecord[];
   toasts: Toast[];
   pointerLocked: boolean;
+  /** A new version of the app is waiting (PWA). */
+  updateReady: boolean;
+  /** The browser offered to install the app. */
+  installable: boolean;
   /** Which tab the Galleries dialog shows. */
   galleriesTab: 'mine' | 'presets';
   /** The walk-mode "click to look around" hint was dismissed by a click. */
@@ -115,6 +119,8 @@ export const useUI = create<UIState>((set, get) => ({
   preparing: true,
   walkHintDismissed: false,
   galleriesTab: 'mine',
+  updateReady: false,
+  installable: false,
   plaque: null,
   setMode(mode) {
     set({ mode, selection: null, plaque: null, walkHintDismissed: false });

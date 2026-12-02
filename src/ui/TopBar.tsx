@@ -6,6 +6,7 @@ import { onSaveState, openDoc, saveNow, saveState } from '../state/persist';
 import { useUI } from '../state/ui';
 import { ENVIRONMENTS } from '../world/Environment';
 import { Icon } from './icons';
+import { installApp } from '../pwa';
 import { newId } from '../core/grid';
 
 export const fmtTime = (t: number) => {
@@ -52,6 +53,7 @@ export function TopBar() {
   const mode = useUI((s) => s.mode);
   const viewOnly = useUI((s) => s.viewOnly);
   const timeFlow = useUI((s) => s.timeFlow);
+  const installable = useUI((s) => s.installable);
   const set = useUI((s) => s.set);
   const [save, setSave] = useState(saveState);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -114,6 +116,9 @@ export function TopBar() {
           <button className="btn" onClick={() => fileRef.current?.click()} title="Import a gallery from JSON"><Icon name="upload" /> <span className="hide-mid">Import</span></button>
           <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
         </>
+      )}
+      {installable && (
+        <button className="btn hide-narrow" onClick={() => void installApp()} title="Install Whitebox as an app"><Icon name="download" /> <span className="hide-mid">Install</span></button>
       )}
       <button className="btn ghost" onClick={() => set({ panel: 'credits' })} title="Art credits"><Icon name="info" /></button>
       <button className="btn ghost" onClick={() => set({ panel: 'help' })} title="Controls and settings (H)"><Icon name="help" /></button>

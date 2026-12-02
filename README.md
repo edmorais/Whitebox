@@ -20,6 +20,7 @@ You build in a 120 × 120 × 120 m volume on a 1 m grid. You choose an outdoor s
 - **Walk mode.** Walk around the gallery at eye height, with a gentle stride, collision, stairs and a museum label for the painting in front of you.
 - **Saving.** Galleries save automatically in your browser, and you can keep several. Export any gallery as JSON to back it up or share it, and import it again later.
 - **Input.** Mouse and keyboard, or a gamepad. Phones and tablets open in a view-only walking mode.
+- **Installable app.** Whitebox is a progressive web app: install it from the browser (or with the Install button in the top bar) and it runs in its own window and works offline. The app is cached on first visit, and artwork images are cached as you view them, so galleries you have visited still show their paintings offline.
 
 ## Controls
 
@@ -82,6 +83,8 @@ The code uses React Three Fiber (three.js), TypeScript, Vite and Zustand.
 | `src/presets` | The preset galleries, the kit that builds them, and `art.json`, made by `node scripts/fetch-art.mjs` from Wikidata and Commons. |
 
 The game generates all its textures and landscapes in code. The only images it loads are the artworks.
+
+The service worker and web manifest come from `vite-plugin-pwa` (configured in `vite.config.ts`); the app icons in `public/` are generated from `public/logo.svg` with `npx pwa-assets-generator`.
 
 ## Deployment
 

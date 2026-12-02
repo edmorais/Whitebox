@@ -343,3 +343,7 @@ select.sel:hover { background-color: var(--bg-3); }
 .dialog-tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
 .dialog-tabs .count { font-size: 11px; padding: 0 6px; border-radius: 99px; background: var(--bg-3); color: var(--text-2); }
 .dialog-tabs button.on .count { background: rgba(232,194,106,0.2); color: var(--accent); }
+
+/* PWA update notice. */
+.update { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; z-index: 5; }
+@media (max-width: 600px) { .update { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); } }
