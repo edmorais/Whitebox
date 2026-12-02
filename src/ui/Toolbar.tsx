@@ -6,6 +6,7 @@ import { MATERIALS, MATERIAL_ORDER, SWATCHES } from '../render/materials';
 import { useUI, type Tool } from '../state/ui';
 import { HOTBAR, sameTool } from '../world/Build';
 import { Icon } from './icons';
+import { setSpawnHere } from './TopBar';
 
 type Tab = Category | 'lights' | 'art' | 'edit';
 const TABS: { id: Tab; label: string }[] = [
@@ -228,6 +229,11 @@ export function Toolbar() {
             <ToolButton tool={{ t: 'pick' }} icon="pick" label="Picker" title="Click anything to make it your tool, in its style (F)" />
             <ToolButton tool={{ t: 'erase' }} icon="erase" label="Erase" />
             <ToolButton tool={{ t: 'paint' }} icon="paint" label="Paint" />
+            <span className="tools-spacer" />
+            <button className="tool action" onClick={setSpawnHere} title="Visitors in walk mode will start here, looking where you are looking">
+              <Icon name="spawn" />
+              <span>Visitor start</span>
+            </button>
           </>
         )}
         {shown !== 'lights' && shown !== 'edit' && shown !== 'art' &&

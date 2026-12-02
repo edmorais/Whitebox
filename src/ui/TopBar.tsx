@@ -125,7 +125,7 @@ const QUALITY_HINT: Record<Quality, string> = {
 };
 
 /** Visitors in walk mode start where the camera is now. */
-function setSpawnHere() {
+export function setSpawnHere() {
   useGallery.getState().setSpawn({
     pos: [player.pos.x, Math.max(1.62, player.pos.y), player.pos.z],
     yaw: player.yaw,
@@ -175,7 +175,6 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
               ))}
             </span>
           </div>
-          {!viewOnly && item('spawn', 'Set visitor start point', setSpawnHere, 'Where you are now')}
           <div className="menu-sep" />
           {item('info', 'Art credits', () => set({ panel: 'credits' }))}
           {installable && item('download', 'Install app', () => void installApp(), 'Works offline')}
