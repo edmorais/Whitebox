@@ -185,7 +185,9 @@ function EditOptions() {
   return (
     <div className="options">
       <span className="muted">
-        {ui.tool.t === 'erase'
+        {ui.tool.t === 'pick'
+          ? 'Click a piece, light or painting: your tool becomes that item, with the same material, colour, light or frame.'
+          : ui.tool.t === 'erase'
           ? 'Click anything to remove it. Removing a wall also removes the art and lights on it.'
           : 'Click to select and edit. F copies the item under the cursor into your tool, Delete removes it.'}
       </span>
@@ -223,6 +225,7 @@ export function Toolbar() {
         {shown === 'edit' && (
           <>
             <ToolButton tool={{ t: 'select' }} icon="select" label="Select" />
+            <ToolButton tool={{ t: 'pick' }} icon="pick" label="Picker" title="Click anything to make it your tool, in its style (F)" />
             <ToolButton tool={{ t: 'erase' }} icon="erase" label="Erase" />
             <ToolButton tool={{ t: 'paint' }} icon="paint" label="Paint" />
           </>

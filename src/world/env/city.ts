@@ -94,6 +94,8 @@ interface CityOpts {
   block: number;
   road: number;
   extent: number;
+  /** Extra ring of simpler blocks beyond the extent, out to the fog. */
+  far: number;
   seed: number;
   district: (dist: number, r: () => number) => District;
   trees: boolean;
@@ -104,6 +106,8 @@ interface Ctx {
   r: () => number;
   /** Spatial chunk the next building goes into, so far chunks can be culled. */
   chunk: string;
+  /** Far-away building: skip rooftop clutter and crowns. */
+  lite: boolean;
   wall: (id: FacadeId, tint?: THREE.Color) => Wall;
   roof: Batch;
   mech: Batch;
@@ -123,6 +127,7 @@ const STUCCO_TINTS = ['#ffffff', '#f6e7cf', '#f1d9c4', '#e6efe8', '#f2e2b9', '#e
 
 /** Rooftop clutter: plant rooms, vents, sometimes a water tank. */
 function rooftop(c: Ctx, x0: number, z0: number, x1: number, z1: number, y: number, tank: boolean) {
+  if (c.lite) return;
   const w = x1 - x0, d = z1 - z0;
   const mechWall: Wall = { batch: c.mech, tileW: 8, tileH: 8, uo: 0, vo: 0, tint: WHITE };
   // parapet
@@ -149,6 +154,7 @@ function rooftop(c: Ctx, x0: number, z0: number, x1: number, z1: number, y: numb
 
 /** Antenna, spire or crown on top of a tall tower. */
 function crownFor(c: Ctx, cx: number, cz: number, w: number, d: number, y: number) {
+  if (c.lite) return;
   const roll = c.r();
   const metalWall: Wall = { batch: c.metal, tileW: 4, tileH: 4, uo: 0, vo: 0, tint: WHITE };
   if (roll < 0.35) {
@@ -184,7 +190,7 @@ function building(c: Ctx, district: District, x0: number, z0: number, x1: number
 
   if (district === 'town' || district === 'outer') {
     const id = pick(r, HOMES);
-    const floors = district === 'town' ? 2 + Math.floor(r() * 3) + (r() < 0.12 ? 3 : 0) : 3 + Math.floor(r() * 6);
+    const floors = district === 'town' ? 2 + Math.floor(r() * 3) + (r() < 0.08 ? 2 : 0) : 2 + Math.floor(r() * 4);
     const tint = id === 'stucco' || id === 'residential' ? pick(r, STUCCO_TINTS) : undefined;
     const shopFront = r() < (district === 'town' ? 0.55 : 0.35);
     let y = base;
@@ -204,11 +210,11 @@ function building(c: Ctx, district: District, x0: number, z0: number, x1: number
 
   if (district === 'mid') {
     const id: FacadeId = r() < 0.65 ? pick(r, OFFICE) : pick<FacadeId>(r, [...GLASS, 'brickBrown', 'balcony']);
-    const floors = 8 + Math.floor(r() * 18);
+    const floors = 5 + Math.floor(r() * 9);
     let y = base;
     block(wallOf(r() < 0.5 ? 'shop' : 'lobby'), c.roof, x0, z0, x1, z1, y, y + GROUND);
     y += GROUND;
-    if (r() < 0.45 && floors > 12) {
+    if (r() < 0.45 && floors > 8) {
       // Setback: the upper third steps in.
       const lower = Math.floor(floors * (0.55 + r() * 0.2));
       block(wallOf(id), c.roof, x0, z0, x1, z1, y, y + lower * F);
@@ -226,7 +232,7 @@ function building(c: Ctx, district: District, x0: number, z0: number, x1: number
   // Downtown core.
   const style = pick<FacadeId>(r, [...GLASS, ...GLASS, 'ribbon', 'grid', 'deco', 'limestone']);
   const kind = r();
-  const floors = 22 + Math.floor(Math.pow(r(), 1.4) * 68);
+  const floors = 10 + Math.floor(Math.pow(r(), 1.8) * 34);
   const podium = 3 + Math.floor(r() * 4);
   let y = base;
   if (kind < 0.18 && w > 22 && d > 22) {
@@ -276,7 +282,7 @@ function building(c: Ctx, district: District, x0: number, z0: number, x1: number
     const tw = w * (r() < 0.5 ? k : 0.9), td = d * (r() < 0.5 ? 0.9 : k);
     const ox = cx + (r() - 0.5) * (w - tw) * 0.8, oz = cz + (r() - 0.5) * (d - td) * 0.8;
     block(wallOf(style), c.roof, ox - tw / 2, oz - td / 2, ox + tw / 2, oz + td / 2, y, y + floors * F);
-    if (floors > 45) crownFor(c, ox, oz, tw, td, y + floors * F);
+    if (floors > 30) crownFor(c, ox, oz, tw, td, y + floors * F);
     else rooftop(c, ox - tw / 2, oz - td / 2, ox + tw / 2, oz + td / 2, y + floors * F, false);
   }
 }
@@ -291,7 +297,7 @@ function buildCity(o: CityOpts): EnvBuild {
     new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(sx, sy, sz));
 
   // Asphalt everywhere, then raised blocks with sidewalks.
-  const ground = new THREE.Mesh(makeTerrain(() => PLOT_Y - 0.12, () => new THREE.Color(1, 1, 1), 2400, 60), groundMaterial('asphalt', 6));
+  const ground = new THREE.Mesh(makeTerrain(() => PLOT_Y - 0.12, () => new THREE.Color(1, 1, 1), 3200, 60), groundMaterial('asphalt', 6));
   ground.receiveShadow = true;
   group.add(ground);
   const paveMat = triplanar(new THREE.MeshStandardMaterial({ map: texture('paving'), roughness: 0.85, color: '#d8d4cc' }), 4);
@@ -303,13 +309,19 @@ function buildCity(o: CityOpts): EnvBuild {
 
   // Street grid, symmetric around the plot.
   const lines: number[] = [];
-  for (let p = 70 + o.road / 2; p < o.extent; p += o.block + o.road) lines.push(p, -p);
+  for (let p = 70 + o.road / 2; p < o.extent + o.far; p += o.block + o.road) lines.push(p, -p);
   lines.sort((a, b) => a - b);
+  // Blocks between the streets. The central interval is the plaza itself; it
+  // is kept so the blocks beside the plaza are built, and only the plaza
+  // square (central in both directions) stays open.
   const intervals: [number, number][] = [];
   for (let i = 0; i < lines.length - 1; i++) {
     const a = lines[i] + o.road / 2, b = lines[i + 1] - o.road / 2;
-    if (b - a > 10 && !(a < 0 && b > 0)) intervals.push([a, b]);
+    if (b - a > 10) intervals.push([a, b]);
   }
+  const isPlaza = (a: number, b: number) => a < 0 && b > 0;
+  // Street furniture only on streets inside the detailed city.
+  const nearLines = lines.filter((l) => Math.abs(l) < o.extent);
 
   // Facade batches.
   // Batches are split into 400 m chunks so the camera and the sun's shadow
@@ -335,6 +347,7 @@ function buildCity(o: CityOpts): EnvBuild {
   const ctx: Ctx = {
     r,
     chunk: '0,0',
+    lite: false,
     wall: (id, tint) => {
       const k = id + '|' + ctx.chunk;
       let entry = facadeBatches.get(k);
@@ -390,10 +403,13 @@ function buildCity(o: CityOpts): EnvBuild {
   const sw = 4;
   for (const [x0, x1] of intervals) {
     for (const [z0, z1] of intervals) {
+      if (isPlaza(x0, x1) && isPlaza(z0, z1)) continue;
       const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
       const dist = Math.hypot(cx, cz);
+      ctx.lite = Math.max(Math.abs(cx), Math.abs(cz)) > o.extent;
       const district = o.district(dist, r);
-      if (r() < o.parks && dist < o.extent * 0.8) {
+      // Never a park right beside the gallery: buildings should frame it.
+      if (r() < o.parks && dist < o.extent * 0.8 && dist > 200) {
         // Park: lawn inside a sidewalk ring, trees and a path cross.
         block(curbWall, sidewalks, x0, z0, x1, z1, PLOT_Y - 0.1, CURB);
         const g: Wall = { batch: grass, tileW: 4, tileH: 4, uo: 0, vo: 0, tint: WHITE };
@@ -410,7 +426,7 @@ function buildCity(o: CityOpts): EnvBuild {
         continue;
       }
       block(curbWall, sidewalks, x0, z0, x1, z1, PLOT_Y - 0.1, CURB);
-      const leaf = district === 'core' ? 34 : district === 'mid' ? 26 : district === 'outer' ? 18 : 15;
+      const leaf = ctx.lite ? 40 : district === 'core' ? 48 : district === 'mid' ? 38 : district === 'outer' ? 26 : 19;
       const lots: [number, number, number, number][] = [];
       split(x0 + sw, z0 + sw, x1 - sw, z1 - sw, leaf, 0, lots);
       for (const [a, b, c2, d] of lots) {
@@ -517,7 +533,7 @@ function buildCity(o: CityOpts): EnvBuild {
   }
   const nearLine = (t: number, pad: number) => lines.some((l) => Math.abs(l - t) < o.road / 2 + pad);
   const half = o.road / 2;
-  for (const c of lines) {
+  for (const c of nearLines) {
     for (const axis of [0, 1] as const) {
       const at = (along: number, across: number): [number, number] => (axis === 0 ? [c + across, along] : [along, c + across]);
       // Centre dashes.
@@ -688,17 +704,17 @@ function buildCity(o: CityOpts): EnvBuild {
 
 export function buildSmallCity(): EnvBuild {
   return buildCity({
-    block: 56, road: 12, extent: 640, seed: 401, trees: true, parks: 0.06,
+    block: 64, road: 12, extent: 640, far: 700, seed: 401, trees: true, parks: 0.08,
     district: (d, r) => (d > 380 && r() < 0.5 ? 'outer' : 'town'),
   });
 }
 
 export function buildBigCity(): EnvBuild {
   return buildCity({
-    block: 82, road: 20, extent: 980, seed: 501, trees: false, parks: 0.07,
+    block: 96, road: 20, extent: 980, far: 760, seed: 501, trees: false, parks: 0.08,
     district: (d, r) => {
       const n = d + (r() - 0.5) * 160;
-      return n < 420 ? 'core' : n < 700 ? 'mid' : 'outer';
+      return n < 340 ? 'core' : n < 640 ? 'mid' : 'outer';
     },
   });
 }

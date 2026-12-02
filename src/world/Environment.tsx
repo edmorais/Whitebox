@@ -195,9 +195,10 @@ export function Environment() {
     // tint white walls blue. A neutral hemisphere light does the fill instead.
     // City sky glow lifts the night a little and tints it warm.
     const glow = ENVIRONMENTS[env].glow * night;
-    hemi.intensity = 0.07 + 0.42 * day + glow * 0.4;
+    // A floor of fill light stands in for bounce light indoors after dark.
+    hemi.intensity = 0.15 + 0.36 * day + glow * 0.4;
     hemi.color.set('#f1efe9').lerp(new THREE.Color('#5a6688'), night).lerp(new THREE.Color('#8a7b6a'), glow * 0.6);
-    hemi.groundColor.set('#8a7a62').multiplyScalar(0.3 + 0.7 * day).lerp(new THREE.Color('#7a5a3c'), glow * 0.8);
+    hemi.groundColor.set('#d9cfbb').multiplyScalar(0.3 + 0.7 * day).lerp(new THREE.Color('#7a5a3c'), glow * 0.8);
     scene.environmentIntensity = 0.02 + 0.06 * day;
 
     if (scene.fog instanceof THREE.Fog) {

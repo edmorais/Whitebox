@@ -32,6 +32,9 @@ export const player = {
   pending: null as null | { pos: Vec3; yaw: number; pitch: number; walk?: boolean },
 };
 
+/** Walking bob state: phase along the stride and how much bob to apply. */
+const bob = { phase: 0, amount: 0 };
+
 export function teleport(pos: Vec3, yaw: number, pitch: number, walk = false) {
   player.pending = { pos, yaw, pitch, walk };
 }
@@ -84,6 +87,21 @@ function headBump(x: number, z: number, head: number, feet: number): boolean {
   return false;
 }
 
+/** Under a ceiling, or close to walls: the camera is inside the build. */
+export function isIndoors(p: THREE.Vector3): boolean {
+  const index = useStructure.getState().index;
+  const up = index.raycast([p.x, p.y, p.z], [0, 1, 0], 12);
+  if (up && up.normal[1] < -0.5) return true;
+  const r = 3;
+  for (const part of index.query([p.x - r, p.y - r, p.z - r], [p.x + r, p.y + r, p.z + r])) {
+    const dx = Math.max(part.min[0] - p.x, 0, p.x - part.max[0]);
+    const dy = Math.max(part.min[1] - p.y, 0, p.y - part.max[1]);
+    const dz = Math.max(part.min[2] - p.z, 0, p.z - part.max[2]);
+    if (dx * dx + dy * dy + dz * dz < r * r) return true;
+  }
+  return false;
+}
+
 export function PlayerController() {
   const { camera, gl } = useThree();
   const mode = useUI((s) => s.mode);
@@ -101,7 +119,12 @@ export function PlayerController() {
   }, [mode]);
 
   useEffect(() => {
-    const onLock = () => useUI.getState().set({ pointerLocked: document.pointerLockElement === gl.domElement });
+    const onLock = () => {
+      const locked = document.pointerLockElement === gl.domElement;
+      const ui = useUI.getState();
+      // Leaving the lock (Esc) brings the hint back; a click dismisses it again.
+      ui.set({ pointerLocked: locked, ...(locked ? {} : { walkHintDismissed: false }) });
+    };
     document.addEventListener('pointerlockchange', onLock);
     return () => document.removeEventListener('pointerlockchange', onLock);
   }, [gl]);
@@ -139,7 +162,9 @@ export function PlayerController() {
       if (Input.wheel && !Input.ctrl && !Input.shift) {
         const look = new THREE.Vector3();
         camera.getWorldDirection(look);
-        player.pos.addScaledVector(look, -Input.wheel * 2.5);
+        // Small steps inside buildings, big ones across open ground.
+        const step = isIndoors(player.pos) ? 0.5 : 2.5;
+        player.pos.addScaledVector(look, -Input.wheel * step);
       }
       player.pos.x = Math.max(-LIMIT * 2, Math.min(LIMIT * 2, player.pos.x));
       player.pos.z = Math.max(-LIMIT * 2, Math.min(LIMIT * 2, player.pos.z));
@@ -147,6 +172,7 @@ export function PlayerController() {
     } else {
       const speed = Input.b.run.down ? RUN : WALK;
       let feet = player.pos.y - EYE;
+      const px = player.pos.x, pz = player.pos.z;
       const dx = (fwd.x * my + right.x * mx) * speed * dt;
       const dz = (fwd.z * my + right.z * mx) * speed * dt;
       // Move one axis at a time so the player slides along walls.
@@ -179,10 +205,24 @@ export function PlayerController() {
       }
       if (feet < PLOT_Y - 5) { feet = PLOT_Y; player.vy = 0; }
       player.pos.y = feet + EYE;
+
+      // Stride: the phase advances with distance walked, so the bob matches the steps.
+      const moved = Math.hypot(player.pos.x - px, player.pos.z - pz);
+      const target = player.grounded && moved > 0.0005 ? Math.min(1, moved / dt / WALK) : 0;
+      bob.amount += (target - bob.amount) * Math.min(1, dt * 8);
+      bob.phase += moved * 2.3;
     }
 
     camera.position.copy(player.pos);
-    camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+    let roll = 0;
+    if (ui.mode === 'walk' && bob.amount > 0.001) {
+      // Two dips per stride (one per footfall), a slight sway and roll with each step.
+      const k = bob.amount;
+      camera.position.y += Math.sin(bob.phase * 2) * 0.038 * k - 0.012 * k;
+      camera.position.addScaledVector(right, Math.sin(bob.phase) * 0.018 * k);
+      roll = Math.sin(bob.phase) * 0.0045 * k;
+    }
+    camera.rotation.set(player.pitch, player.yaw, roll, 'YXZ');
   });
 
   return null;

@@ -15,7 +15,9 @@ You build in a 120 × 120 × 120 m volume on a 1 m grid. You choose an outdoor s
 - **Lighting.** Downlights, ceiling panels, pendants, wall sconces, picture lights and 2 m LED strips. Strips snap to the nearest edge of any surface and wash the wall next to them. Each light has a colour temperature and a brightness.
 - **Five environments:** meadow, coast, desert, small city and big city. A moving sun and sky, stars at night and lit city windows follow the time-of-day slider.
 - **Living cities.** The big city mixes glass, office, limestone, art deco and brick towers: round towers, twin towers, setbacks and podiums with spires, beacons and lit crowns. The small city has brick and stucco walk-ups with shopfronts, cornices and water tanks. Both have parks, street trees, crossings, street lamps, parked cars and moving traffic.
-- **Walk mode.** Walk around the gallery at eye height, with collision, stairs and a museum label for the painting in front of you.
+- **Preset galleries.** Five ready-made buildings to visit or remix, using height rather than a single floor: *Renaissance to Baroque* (a palazzo around an open cortile with a loggia), *Romanticism to Realism* (a tall hall with a ramp to a mezzanine), *Impressionism and After* (stepped terraces behind a glass front on the sea), *Japanese Prints* (three stacked timber pavilions) and *Women Artists* (an atrium tower with a roof terrace). Opening one makes your own copy.
+- **Picker and paint.** The Picker in the Edit tab turns your tool into whatever you click, in its style. *Copy style* in the inspector loads the Paint tool with a piece's material and colour.
+- **Walk mode.** Walk around the gallery at eye height, with a gentle stride, collision, stairs and a museum label for the painting in front of you.
 - **Saving.** Galleries save automatically in your browser, and you can keep several. Export any gallery as JSON to back it up or share it, and import it again later.
 - **Input.** Mouse and keyboard, or a gamepad. Phones and tablets open in a view-only walking mode.
 
@@ -24,11 +26,11 @@ You build in a 120 × 120 × 120 m volume on a 1 m grid. You choose an outdoor s
 | Action | Keyboard and mouse | Gamepad |
 |---|---|---|
 | Move / fly | W A S D (build mode flies where the camera points), Z up, X down, Shift faster | Left stick, RT / LT |
-| Look | Right-drag (build), click to capture the mouse (walk) | Right stick |
+| Look | Right-drag (build); click or left-drag (walk) | Right stick |
 | Place, select | Click; drag for rows and areas | Ⓐ at the centre dot |
 | Rotate | R | Ⓧ |
 | Delete | Del | Ⓑ |
-| Copy item into tool | F or middle-click | |
+| Picker (copy item into tool) | F or middle-click | |
 | Build level | PgUp / PgDn or Shift + wheel | D-pad ↑ ↓ |
 | Grid 1 m / 2 m | G | |
 | Quick tools | 1–0 | LB / RB |
@@ -77,6 +79,7 @@ The code uses React Three Fiber (three.js), TypeScript, Vite and Zustand.
 | `src/controls` | One input layer for keyboard, mouse, gamepad and touch, and the fly and walk camera. |
 | `src/wiki` | The Wikidata and Commons client. It sends one request at a time and backs off when rate-limited. |
 | `src/ui` | The interface overlay. |
+| `src/presets` | The preset galleries, the kit that builds them, and `art.json`, made by `node scripts/fetch-art.mjs` from Wikidata and Commons. |
 
 The game generates all its textures and landscapes in code. The only images it loads are the artworks.
 

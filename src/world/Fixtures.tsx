@@ -5,6 +5,7 @@ import { FACE_VEC, faceTangents, faceYaw } from '../core/grid';
 import type { Face, Fixture } from '../core/types';
 import { kelvinColor } from '../render/materials';
 import { useGallery } from '../state/gallery';
+import { useStructure } from '../state/structure';
 import { useUI, type Quality } from '../state/ui';
 
 export function faceRotation(f: Face): [number, number, number] {
@@ -177,7 +178,7 @@ function applyLight(light: THREE.Light, f: Fixture) {
       light.angle = 1.05;
       light.penumbra = 1;
       light.intensity = 34 * k;
-      light.distance = 7;
+      light.distance = 12;
     } else if (f.kind === 'panel') {
       light.position.copy(p).addScaledVector(n, 0.04);
       light.target.position.copy(p).addScaledVector(n, 3);
@@ -221,26 +222,34 @@ export function LightPool() {
   const all = useMemo(() => [...pool.spot, ...pool.point], [pool]);
   useEffect(() => () => all.forEach((l) => l.dispose()), [all]);
 
-  const state = useMemo(() => ({ t: 0, lastCam: new THREE.Vector3(1e9, 0, 0), lastRev: -1 }), [pool]);
+  const state = useMemo(() => ({ t: 0, lastCam: new THREE.Vector3(1e9, 0, 0), lastDir: new THREE.Vector3(), lastRev: -1 }), [pool]);
 
   useFrame((_, dt) => {
     state.t += dt;
     const rev = useGallery.getState().revision;
-    const moved = camera.position.distanceToSquared(state.lastCam) > 0.25;
+    const fwd = new THREE.Vector3();
+    camera.getWorldDirection(fwd);
+    const moved = camera.position.distanceToSquared(state.lastCam) > 0.25 || fwd.dot(state.lastDir) < 0.97;
     if (!(rev !== state.lastRev || (moved && state.t > 0.2))) return;
     state.t = 0;
     state.lastRev = rev;
     state.lastCam.copy(camera.position);
+    state.lastDir.copy(fwd);
     const fixtures = useGallery.getState().doc.fixtures;
-    const fwd = new THREE.Vector3();
-    camera.getWorldDirection(fwd);
+    // Light what you are looking at: rank fixtures by distance to the point at
+    // the centre of the screen, while still keeping the ones right next to you.
+    const c = camera.position;
+    const hit = useStructure.getState().index.raycast([c.x, c.y, c.z], [fwd.x, fwd.y, fwd.z], 40);
+    const focus = c.clone().addScaledVector(fwd, Math.max(2, Math.min(hit ? hit.dist : 12, 30)));
     const scored: Record<LightType, { f: Fixture; s: number }[]> = { spot: [], point: [] };
     const tmp = new THREE.Vector3();
     for (const f of fixtures) {
       tmp.set(f.pos[0] - camera.position.x, f.pos[1] - camera.position.y, f.pos[2] - camera.position.z);
       const d2 = tmp.lengthSq();
-      const behind = tmp.dot(fwd) < -2 ? 2.5 : 1;
-      scored[TYPE[f.kind]].push({ f, s: d2 * behind });
+      const d = Math.sqrt(d2) || 1;
+      const behind = tmp.dot(fwd) / d < -0.2 ? 4 : 1;
+      const df2 = (f.pos[0] - focus.x) ** 2 + (f.pos[1] - focus.y) ** 2 + (f.pos[2] - focus.z) ** 2;
+      scored[TYPE[f.kind]].push({ f, s: Math.min(df2, d2 * 2.5) * behind });
     }
     for (const t of ['spot', 'point'] as const) {
       const list = scored[t].sort((a, b) => a.s - b.s);

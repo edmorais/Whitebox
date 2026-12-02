@@ -63,7 +63,10 @@ export function buildParts(pieces: Piece[]): Part[] {
     };
     for (const j of joined) {
       const h = j.y1 - j.y0;
-      if (cur && j.y0 <= cur.y1) {
+      // Overlapping ends share one post. Ends that only touch (stacked walls)
+      // share it only if they look the same, so a two-tone facade keeps its bands.
+      const sameLook = cur && cur.owner.mat === j.piece.mat && cur.owner.color === j.piece.color;
+      if (cur && (j.y0 < cur.y1 || (j.y0 === cur.y1 && sameLook))) {
         cur.y1 = Math.max(cur.y1, j.y1);
         if (h > cur.tall) { cur.owner = j.piece; cur.tall = h; }
       } else {

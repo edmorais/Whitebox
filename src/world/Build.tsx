@@ -139,7 +139,7 @@ export function BuildController() {
     const any = nearest(hits.part, hits.painting, hits.fixture);
 
     // Hover highlight for select / erase / paint.
-    const hoverRef = tool.t === 'select' || tool.t === 'erase' ? refOf(any) : tool.t === 'paint' ? refOf(hits.part) : null;
+    const hoverRef = tool.t === 'select' || tool.t === 'erase' || tool.t === 'pick' ? refOf(any) : tool.t === 'paint' ? refOf(hits.part) : null;
     if (!sameRef(hoverRef, lastHover.current)) {
       lastHover.current = hoverRef;
       ui.set({ hover: hoverRef });
@@ -215,6 +215,9 @@ export function BuildController() {
         if (pressDown) ui.set({ selection: refOf(any) });
       } else if (tool.t === 'erase') {
         if (pressDown && hoverRef) eraseItems([hoverRef]);
+      } else if (tool.t === 'pick') {
+        // Picker: the tool becomes whatever was clicked, in its style.
+        if (pressDown && hoverRef) pickTool(hoverRef);
       } else if (tool.t === 'paint') {
         if (pressDown && hoverRef?.type === 'piece') {
           gallery.updatePieces([hoverRef.id], { mat: ui.paintMat, color: ui.paintColor });
@@ -365,7 +368,7 @@ function Highlights() {
     <>
       {selBox && <BoxLines box={selBox} color="#ffd166" />}
       {hoverBox && !sameRef(hover, selection) && (
-        <BoxLines box={hoverBox} color={tool === 'erase' ? '#ff6b5e' : tool === 'paint' ? '#7fd1ff' : '#ffffff'} />
+        <BoxLines box={hoverBox} color={tool === 'erase' ? '#ff6b5e' : tool === 'paint' ? '#7fd1ff' : tool === 'pick' ? '#c9a7ff' : '#ffffff'} />
       )}
     </>
   );

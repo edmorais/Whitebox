@@ -127,8 +127,8 @@ function marble() {
   return fromNoise(S, n, (v, i) => {
     const x = i % S;
     const vein = Math.abs(Math.sin((x / S) * Math.PI * 4 + v * 18 + n2[i] * 6));
-    const line = Math.pow(1 - vein, 14);
-    const k = 238 - line * 120 - (n2[i] - 0.5) * 16;
+    const line = Math.pow(1 - vein, 18);
+    const k = 238 - line * 70 - (n2[i] - 0.5) * 14;
     return [k, k - 1, k - 4];
   });
 }

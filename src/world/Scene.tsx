@@ -3,7 +3,7 @@ import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, T
 import { ToneMappingMode } from 'postprocessing';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { bindCanvas } from '../controls/input';
+import { Input, bindCanvas } from '../controls/input';
 import { PlayerController } from '../controls/Player';
 import { setMaxAnisotropy } from '../render/artTextures';
 import { useGallery } from '../state/gallery';
@@ -21,9 +21,11 @@ function WalkHelpers() {
   const n = useRef(0);
   useEffect(() => {
     const el = gl.domElement;
+    Input.leftLook = true;
     const click = (e: PointerEvent) => {
       const ui = useUI.getState();
-      if (ui.mode === 'walk' && e.pointerType === 'mouse' && !document.pointerLockElement) {
+      if (ui.mode === 'walk' && e.pointerType === 'mouse' && e.button === 0 && !ui.walkHintDismissed) ui.set({ walkHintDismissed: true });
+      if (ui.mode === 'walk' && e.pointerType === 'mouse' && e.button === 0 && !document.pointerLockElement) {
         try {
           const p = el.requestPointerLock() as unknown as Promise<void> | undefined;
           p?.catch?.(() => undefined);
@@ -33,7 +35,10 @@ function WalkHelpers() {
       }
     };
     el.addEventListener('pointerdown', click);
-    return () => el.removeEventListener('pointerdown', click);
+    return () => {
+      el.removeEventListener('pointerdown', click);
+      Input.leftLook = false;
+    };
   }, [gl]);
   useFrame(() => {
     if (++n.current % 8) return;

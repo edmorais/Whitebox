@@ -6,6 +6,7 @@ export type Tool =
   | { t: 'select' }
   | { t: 'erase' }
   | { t: 'paint' }
+  | { t: 'pick' }
   | { t: 'piece'; kind: PieceKind }
   | { t: 'fixture'; kind: FixtureKind }
   | { t: 'painting'; art: ArtRecord };
@@ -67,6 +68,8 @@ interface UIState {
   recentArt: ArtRecord[];
   toasts: Toast[];
   pointerLocked: boolean;
+  /** The walk-mode "click to look around" hint was dismissed by a click. */
+  walkHintDismissed: boolean;
   /** Shaders are being compiled; the scene is not drawn yet. */
   preparing: boolean;
   /** Label of the painting the visitor is looking at in walk mode. */
@@ -108,9 +111,10 @@ export const useUI = create<UIState>((set, get) => ({
   toasts: [],
   pointerLocked: false,
   preparing: true,
+  walkHintDismissed: false,
   plaque: null,
   setMode(mode) {
-    set({ mode, selection: null, plaque: null });
+    set({ mode, selection: null, plaque: null, walkHintDismissed: false });
   },
   setTool(tool) {
     set({ tool });

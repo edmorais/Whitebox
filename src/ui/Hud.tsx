@@ -48,9 +48,10 @@ export function WalkHint() {
   const mode = useUI((s) => s.mode);
   const locked = useUI((s) => s.pointerLocked);
   const panel = useUI((s) => s.panel);
+  const dismissed = useUI((s) => s.walkHintDismissed);
   const device = useDevice();
-  if (mode !== 'walk' || locked || device === 'touch' || device === 'gamepad' || panel !== 'none') return null;
-  return <div className="hint panel">Click to look around · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk · <kbd>Tab</kbd> to build</div>;
+  if (mode !== 'walk' || locked || dismissed || device === 'touch' || device === 'gamepad' || panel !== 'none') return null;
+  return <div className="hint panel">Click to look around (or drag) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk · <kbd>Tab</kbd> to build</div>;
 }
 
 export function TouchStick() {
@@ -89,6 +90,7 @@ export function StatusBar() {
   else if (tool.t === 'painting') label = 'Hang: ' + tool.art.title;
   else if (tool.t === 'erase') label = 'Erase';
   else if (tool.t === 'paint') label = 'Paint';
+  else if (tool.t === 'pick') label = 'Picker';
   return (
     <div className="statusbar panel hide-narrow">
       <span>{label}</span>

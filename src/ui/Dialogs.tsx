@@ -8,6 +8,7 @@ import { openDoc, saveNow } from '../state/persist';
 import { useUI, type Quality } from '../state/ui';
 import { player } from '../controls/Player';
 import { Icon } from './icons';
+import { PRESETS } from '../presets/galleries';
 import { importFile } from './TopBar';
 
 function Dialog({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
@@ -28,6 +29,17 @@ function Dialog({ title, children, wide }: { title: string; children: ReactNode;
       </div>
     </div>
   );
+}
+
+/** Open a fresh, editable copy of a preset gallery. */
+export async function openPreset(id: string) {
+  const preset = PRESETS.find((p) => p.id === id);
+  if (!preset) return;
+  await saveNow();
+  openDoc(preset.build(), newId('g'));
+  await saveNow();
+  useUI.getState().set({ panel: 'none' });
+  useUI.getState().toast(`Opened your own copy of “${preset.title}”.`);
 }
 
 export function SlotsDialog() {
@@ -69,9 +81,19 @@ export function SlotsDialog() {
   };
 
   return (
-    <Dialog title="Your galleries">
+    <Dialog title="Galleries" wide>
+      <h3 className="presets-title first">Start from a preset</h3>
+      <div className="presets">
+        {PRESETS.map((p) => (
+          <button key={p.id} className="preset" onClick={() => void openPreset(p.id)}>
+            <b>{p.title}</b>
+            <span>{p.blurb}</span>
+          </button>
+        ))}
+      </div>
+      <h3 className="presets-title">Your galleries</h3>
       <p className="muted small" style={{ marginTop: 0 }}>
-        Galleries are saved automatically in this browser. Export one as JSON to back it up or share it.
+        Galleries are saved automatically in this browser. Export one as JSON to back it up or share it. Opening a preset makes your own copy to change.
       </p>
       {slots === null && <div className="status">Loading…</div>}
       {slots?.length === 0 && <div className="status">No saved galleries yet.</div>}
@@ -138,7 +160,7 @@ export function HelpDialog() {
             <dt><kbd>R</kbd></dt><dd>Rotate</dd>
             <dt><kbd>PgUp</kbd> <kbd>PgDn</kbd></dt><dd>Raise or lower the build level (also <kbd>Shift</kbd> + wheel)</dd>
             <dt><kbd>G</kbd></dt><dd>Switch between 1 m and 2 m grid</dd>
-            <dt><kbd>F</kbd> / middle-click</dt><dd>Copy the item under the cursor into your tool</dd>
+            <dt><kbd>F</kbd> / middle-click</dt><dd>Picker: copy the item under the cursor into your tool</dd>
             <dt><kbd>Del</kbd></dt><dd>Delete the item under the cursor</dd>
             <dt><kbd>1</kbd>–<kbd>0</kbd></dt><dd>Quick tools</dd>
             <dt><kbd>P</kbd></dt><dd>Art browser</dd>
@@ -149,7 +171,7 @@ export function HelpDialog() {
         <div>
           <h4>Walk mode</h4>
           <dl className="keys">
-            <dt>Click</dt><dd>Capture the mouse to look around (<kbd>Esc</kbd> releases it)</dd>
+            <dt>Click / left-drag</dt><dd>Look around. A click captures the mouse (<kbd>Esc</kbd> releases it); dragging works too</dd>
             <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk</dd>
             <dt><kbd>Shift</kbd></dt><dd>Run</dd>
             <dt><kbd>Space</kbd></dt><dd>Jump</dd>

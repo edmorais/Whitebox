@@ -318,3 +318,17 @@ select.sel:hover { background-color: var(--bg-3); }
   select.sel { padding: 0 22px 0 8px; background-position: right 7px center; }
   .welcome { padding: 18px; }
 }
+
+/* Preset galleries in the Galleries dialog. */
+.presets-title { margin: 18px 0 8px; font: 500 16px var(--serif); }
+.presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.preset {
+  display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px 12px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: linear-gradient(180deg, rgba(232,194,106,0.08), rgba(255,255,255,0.02));
+}
+.preset:hover { border-color: rgba(232,194,106,0.5); }
+.preset b { font: 500 15px var(--serif); color: var(--text); }
+.preset span { font-size: 12px; color: var(--text-2); line-height: 1.35; }
+
+.presets-title.first { margin-top: 2px; }
+.dialog .slot-list { max-height: 40vh; overflow-y: auto; }

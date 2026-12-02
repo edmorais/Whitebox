@@ -137,12 +137,20 @@ export function Inspector() {
         <button
           className="btn"
           onClick={() => {
+            const ui = useUI.getState();
+            if (sel.type === 'piece') {
+              // Copy style: switch to the Paint tool loaded with this piece's look.
+              const p = doc.pieces.find((x) => x.id === sel.id);
+              if (p) ui.set({ tool: { t: 'paint' }, paintMat: p.mat, paintColor: p.color, selection: null });
+              ui.toast('Paint tool ready: click pieces to give them this style.');
+              return;
+            }
             pickTool(sel);
             // Moving a painting: take it off the wall and carry it.
             if (sel.type === 'painting') useGallery.getState().remove([sel]);
-            useUI.getState().set({ selection: null });
+            ui.set({ selection: null });
           }}
-          title={sel.type === 'painting' ? 'Take it down and hang it somewhere else' : 'Use this item as your tool (F)'}
+          title={sel.type === 'painting' ? 'Take it down and hang it somewhere else' : sel.type === 'piece' ? 'Paint other pieces in this style' : 'Place more lights like this one'}
         >
           <Icon name="pick" /> {sel.type === 'painting' ? 'Move' : 'Copy style'}
         </button>

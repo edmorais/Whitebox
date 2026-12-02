@@ -67,6 +67,8 @@ export const Input = {
   typing: false,
   /** Mouse look while the right button is held (build mode). */
   dragLook: false,
+  /** Walk mode: the left button looks around too (drag), as well as capturing the mouse. */
+  leftLook: false,
   touchActive: false,
   onDevice(f: (d: Device) => void) {
     listeners.add(f);
@@ -125,7 +127,7 @@ export function installInput() {
     Input.shift = e.shiftKey;
     Input.ctrl = e.ctrlKey || e.metaKey;
   });
-  addEventListener('mouseup', (e) => { if (e.button === 2) Input.dragLook = false; });
+  addEventListener('mouseup', (e) => { if (e.button === 2 || e.button === 0) Input.dragLook = false; });
   document.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch') { setDevice('touch'); Input.touchActive = true; }
     else if (e.pointerType === 'mouse') setDevice('mouse');
@@ -141,7 +143,7 @@ export function bindCanvas(cv: HTMLElement) {
   cv.style.touchAction = 'none';
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   cv.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button === 2) {
+    if (e.pointerType === 'mouse' && (e.button === 2 || (e.button === 0 && Input.leftLook))) {
       Input.dragLook = true;
       try { cv.setPointerCapture(e.pointerId); } catch { /* ignore */ }
     }
@@ -149,7 +151,7 @@ export function bindCanvas(cv: HTMLElement) {
   });
   cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') touchMove(e); });
   const end = (e: PointerEvent) => {
-    if (e.pointerType === 'mouse' && e.button === 2) Input.dragLook = false;
+    if (e.pointerType === 'mouse' && (e.button === 2 || e.button === 0)) Input.dragLook = false;
     if (e.pointerType === 'touch') touchEnd(e);
   };
   cv.addEventListener('pointerup', end);
