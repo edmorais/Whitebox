@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500&display=swap');
+/* Fonts are bundled (see main.tsx), so no third-party request can block the first paint. */
 
 :root {
   --bg: rgba(22, 22, 24, 0.82);
