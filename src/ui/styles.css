@@ -347,3 +347,55 @@ select.sel:hover { background-color: var(--bg-3); }
 /* PWA update notice. */
 .update { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 13px; z-index: 5; }
 @media (max-width: 600px) { .update { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); } }
+
+/* =====================================================================
+   Top bar: wordmark menu (left) · gallery name (centre) · controls (right)
+   ===================================================================== */
+.topbar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
+  gap: 8px; overflow: visible; padding: 5px 6px;
+}
+.tb-left { display: flex; align-items: center; min-width: 0; }
+.tb-center { display: flex; align-items: center; gap: 6px; justify-content: center; min-width: 0; }
+.tb-right { display: flex; align-items: center; gap: 6px; justify-content: flex-end; min-width: 0; }
+.tb-center .name-input { text-align: center; width: 260px; font-weight: 500; }
+.name-text { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.brand-menu { position: relative; }
+.brand {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px 0 8px;
+  border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text); cursor: pointer;
+  font-family: var(--serif); font-size: 17px;
+}
+.brand:hover, .brand.open { background: var(--bg-2); border-color: var(--line); }
+.brand .chev { width: 10px; height: 6px; color: var(--text-3); margin-left: 2px; transition: transform 0.15s; }
+.brand.open .chev { transform: rotate(180deg); }
+
+.menu {
+  position: absolute; top: calc(100% + 8px); left: 0; min-width: 240px; padding: 6px; z-index: 20;
+  display: flex; flex-direction: column; animation: rise 0.14s ease-out;
+}
+.menu button {
+  display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 10px; text-align: left;
+  border: 0; background: none; color: var(--text); padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px;
+}
+.menu button svg { width: 16px; height: 16px; color: var(--text-2); }
+.menu button:hover, .menu button:focus-visible { background: var(--bg-3); outline: none; }
+.menu .hint-text { color: var(--text-3); font-size: 11.5px; }
+.menu-sep { height: 1px; background: var(--line); margin: 5px 4px; }
+
+/* When the controls are too wide for a truly centred name, centre the
+   name in the space left between the menu and the controls instead. */
+@media (max-width: 1400px) {
+  .topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .tb-center .name-input { width: 100%; max-width: 240px; min-width: 90px; }
+}
+@media (max-width: 1100px) {
+  .tb-right .time input[type='range'] { width: 110px; }
+}
+@media (max-width: 600px) {
+  .brand { display: inline-flex !important; padding: 0 6px; }
+  .brand > span { display: none; }
+  .tb-center { display: none; }
+  .topbar { grid-template-columns: auto 1fr; }
+}
