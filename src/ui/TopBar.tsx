@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { ENV_IDS, docFromJSON, downloadJSON, ImportError } from '../core/serialize';
-import type { EnvId } from '../core/types';
 import { useGallery } from '../state/gallery';
 import { onSaveState, openDoc, saveNow, saveState } from '../state/persist';
 import { useUI } from '../state/ui';
@@ -10,8 +9,10 @@ import { installApp } from '../pwa';
 import { newId } from '../core/grid';
 
 export const fmtTime = (t: number) => {
-  const h = Math.floor(t) % 24;
-  const m = Math.floor((t - Math.floor(t)) * 60);
+  // Round to whole minutes first, so 17.4 reads 17:24 rather than 17:23.
+  const total = Math.round(t * 60) % (24 * 60);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 };
 
@@ -44,6 +45,91 @@ export function Logo() {
   );
 }
 
+/** Close a popover on outside clicks and Esc; arrow keys move between its buttons. */
+function usePopover(open: boolean, setOpen: (v: boolean) => void, root: RefObject<HTMLDivElement | null>, itemSel: string) {
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setOpen(false); root.current?.querySelector<HTMLButtonElement>(':scope > button')?.focus(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        const items = [...(root.current?.querySelectorAll<HTMLButtonElement>(itemSel) ?? [])];
+        const i = items.indexOf(document.activeElement as HTMLButtonElement);
+        if (i < 0 && document.activeElement?.tagName === 'INPUT') return;
+        e.preventDefault();
+        items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+      }
+    };
+    addEventListener('pointerdown', outside, true);
+    addEventListener('keydown', key, true);
+    root.current?.querySelector<HTMLButtonElement>(itemSel)?.focus();
+    return () => {
+      removeEventListener('pointerdown', outside, true);
+      removeEventListener('keydown', key, true);
+    };
+  }, [open, setOpen, root, itemSel]);
+}
+
+const TIME_PRESETS: { label: string; t: number }[] = [
+  { label: 'Dawn', t: 6.4 },
+  { label: 'Noon', t: 12.5 },
+  { label: 'Golden hour', t: 17.4 },
+  { label: 'Dusk', t: 19.1 },
+  { label: 'Night', t: 22.5 },
+];
+
+/** Setting and time of day, collapsed into one button with a small panel. */
+function SceneMenu() {
+  const env = useGallery((s) => s.doc.environment);
+  const time = useGallery((s) => s.doc.time);
+  const timeFlow = useUI((s) => s.timeFlow);
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  usePopover(open, setOpen, root, '.scene-pop .env-opt');
+  const night = time < 6.3 || time > 18.7;
+  return (
+    <div className="brand-menu scene-menu" ref={root}>
+      <button className={`btn scene-btn ${open ? 'open' : ''}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)} title="Setting and time of day">
+        <Icon name={night ? 'moon' : 'sun'} size={16} />
+        <span className="scene-env">{ENVIRONMENTS[env].label}</span>
+        <span className="scene-time">{fmtTime(time)}</span>
+        {timeFlow ? <span className="scene-live" title="The clock is running" /> : null}
+        <svg className="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+      </button>
+      {open && (
+        <div className="menu scene-pop panel" role="dialog" aria-label="Setting and time of day">
+          <div className="pop-label">Setting</div>
+          <div className="env-grid">
+            {ENV_IDS.map((id) => (
+              <button key={id} className={`env-opt ${id === env ? 'on' : ''}`} aria-pressed={id === env} onClick={() => useGallery.getState().setEnvironment(id)}>
+                {ENVIRONMENTS[id].label}
+              </button>
+            ))}
+          </div>
+          <div className="pop-label">
+            Time of day <span className="pop-clock">{fmtTime(time)}</span>
+          </div>
+          <div className="time">
+            <Icon name={night ? 'moon' : 'sun'} size={16} />
+            <input
+              type="range" min={0} max={24} step={0.05} value={time} aria-label="Time of day"
+              onChange={(e) => useGallery.getState().setTime(parseFloat(e.target.value))}
+            />
+            <button className="btn ghost icon" title={timeFlow ? 'Stop the clock' : 'Let time pass (1 hour every 10 s)'} onClick={() => useUI.getState().set({ timeFlow: timeFlow ? 0 : 0.1 })}>
+              <Icon name={timeFlow ? 'pause' : 'play'} />
+            </button>
+          </div>
+          <div className="time-presets">
+            {TIME_PRESETS.map((p) => (
+              <button key={p.label} className="pill" onClick={() => useGallery.getState().setTime(p.t)}>{p.label}</button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** The wordmark doubles as the app menu: galleries, export, import, credits. */
 function BrandMenu({ onImport }: { onImport: () => void }) {
   const [open, setOpen] = useState(false);
@@ -51,27 +137,7 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
   const installable = useUI((s) => s.installable);
   const root = useRef<HTMLDivElement>(null);
   const set = useUI((s) => s.set);
-
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setOpen(false); root.current?.querySelector<HTMLButtonElement>('.brand')?.focus(); }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        const items = [...(root.current?.querySelectorAll<HTMLButtonElement>('.menu button') ?? [])];
-        const i = items.indexOf(document.activeElement as HTMLButtonElement);
-        items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
-      }
-    };
-    addEventListener('pointerdown', outside, true);
-    addEventListener('keydown', key, true);
-    root.current?.querySelector<HTMLButtonElement>('.menu button')?.focus();
-    return () => {
-      removeEventListener('pointerdown', outside, true);
-      removeEventListener('keydown', key, true);
-    };
-  }, [open]);
+  usePopover(open, setOpen, root, '.menu button');
 
   const item = (icon: string, label: string, run: () => void, hint?: string) => (
     <button role="menuitem" onClick={() => { setOpen(false); run(); }}>
@@ -103,19 +169,15 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
 
 export function TopBar() {
   const name = useGallery((s) => s.doc.name);
-  const env = useGallery((s) => s.doc.environment);
-  const time = useGallery((s) => s.doc.time);
   const canUndo = useGallery((s) => s.past.length > 0);
   const canRedo = useGallery((s) => s.future.length > 0);
   const mode = useUI((s) => s.mode);
   const viewOnly = useUI((s) => s.viewOnly);
-  const timeFlow = useUI((s) => s.timeFlow);
   const set = useUI((s) => s.set);
   const [save, setSave] = useState(saveState);
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => onSaveState(() => setSave(saveState)), []);
 
-  const night = time < 6.3 || time > 18.7;
   return (
     <div className="topbar panel">
       <div className="tb-left">
@@ -149,22 +211,7 @@ export function TopBar() {
             <div className="sep hide-narrow" />
           </>
         )}
-        <select className="sel" value={env} aria-label="Environment" onChange={(e) => useGallery.getState().setEnvironment(e.target.value as EnvId)}>
-          {ENV_IDS.map((id) => (
-            <option key={id} value={id}>{ENVIRONMENTS[id].label}</option>
-          ))}
-        </select>
-        <div className="time" title="Time of day">
-          <Icon name={night ? 'moon' : 'sun'} size={16} />
-          <input
-            type="range" min={0} max={24} step={0.05} value={time} aria-label="Time of day"
-            onChange={(e) => useGallery.getState().setTime(parseFloat(e.target.value))}
-          />
-          <span className="clock">{fmtTime(time)}</span>
-          <button className="btn ghost icon" title={timeFlow ? 'Stop the clock' : 'Let time pass (1 hour every 10 s)'} onClick={() => set({ timeFlow: timeFlow ? 0 : 0.1 })}>
-            <Icon name={timeFlow ? 'pause' : 'play'} />
-          </button>
-        </div>
+        <SceneMenu />
         {!viewOnly && (
           <>
             <div className="sep" />

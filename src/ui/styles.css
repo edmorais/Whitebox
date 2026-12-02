@@ -399,3 +399,37 @@ select.sel:hover { background-color: var(--bg-3); }
   .tb-center { display: none; }
   .topbar { grid-template-columns: auto 1fr; }
 }
+
+/* Setting and time-of-day menu. */
+.scene-btn { gap: 7px; padding: 0 10px; }
+.scene-btn .scene-env { font-weight: 500; }
+.scene-btn .scene-time { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.scene-btn .chev { width: 10px; height: 6px; color: var(--text-3); transition: transform 0.15s; }
+.scene-btn.open { background: var(--bg-3); border-color: var(--line-2); }
+.scene-btn.open .chev { transform: rotate(180deg); }
+.scene-live { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.scene-menu .scene-pop { left: auto; right: 0; width: 336px; padding: 12px; gap: 8px; }
+.pop-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); font-weight: 600; display: flex; justify-content: space-between; margin-top: 2px; }
+.pop-clock { color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: 0; text-transform: none; font-size: 12.5px; }
+.env-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+.env-grid .env-opt {
+  display: block; height: 32px; padding: 0 10px; border-radius: 7px; text-align: left; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--text-2); font-size: 12.5px;
+}
+.env-grid .env-opt:hover, .env-grid .env-opt:focus-visible { background: var(--bg-3); color: var(--text); outline: none; }
+.env-grid .env-opt.on { border-color: rgba(232,194,106,0.6); background: rgba(232,194,106,0.14); color: var(--text); }
+.scene-pop .time { display: flex; align-items: center; gap: 8px; }
+.scene-pop .time input[type='range'] { flex: 1; width: auto; }
+.time-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.time-presets .pill { height: 26px; font-size: 11.5px; }
+@media (max-width: 600px) {
+  .scene-btn .scene-env { display: none; }
+  .scene-menu .scene-pop { position: fixed; top: 52px; left: 8px; right: 8px; width: auto; }
+}
+/* Buttons inside the scene panel are not menu rows. */
+.menu.scene-pop .time-presets .pill {
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; height: 26px; padding: 0 10px;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--text-2); border-radius: 99px; font-size: 11.5px;
+}
+.menu.scene-pop .time-presets .pill:hover, .menu.scene-pop .time-presets .pill:focus-visible { background: var(--bg-3); color: var(--text); }
+.menu.scene-pop .time .btn.icon { display: inline-flex; width: 32px; height: 30px; padding: 0; justify-content: center; }
