@@ -61,11 +61,13 @@ export default function App() {
   const mode = useUI((s) => s.mode);
   const panel = useUI((s) => s.panel);
   const viewOnly = useUI((s) => s.viewOnly);
+  const preparing = useUI((s) => s.preparing);
   useShortcuts();
   const building = mode === 'build' && !viewOnly;
   return (
     <div className="app">
       <Canvas
+        frameloop={preparing ? 'never' : 'always'}
         shadows
         camera={{ fov: 65, near: 0.05, far: 6000, position: [0, 14, 36] }}
         gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
@@ -88,6 +90,12 @@ export default function App() {
         <WalkHint />
         {mode === 'walk' && <Plaque />}
         {viewOnly && <TouchStick />}
+        {preparing && (
+          <div className="preparing" role="status">
+            <div className="spinner" />
+            Preparing the gallery…
+          </div>
+        )}
         <Toasts />
         {panel === 'slots' && <SlotsDialog />}
         {panel === 'help' && <HelpDialog />}

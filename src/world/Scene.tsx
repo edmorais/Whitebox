@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { bindCanvas } from '../controls/input';
 import { PlayerController } from '../controls/Player';
@@ -82,9 +82,45 @@ function RendererSetup() {
   }, [gl]);
   useEffect(() => {
     gl.shadowMap.enabled = true;
-    gl.shadowMap.type = quality === 'low' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
-    gl.setPixelRatio(Math.min(window.devicePixelRatio, quality === 'high' ? 2 : quality === 'medium' ? 1.5 : 1));
+    gl.shadowMap.type = THREE.PCFShadowMap;
+    gl.setPixelRatio(Math.min(window.devicePixelRatio, quality === 'high' ? 1.5 : quality === 'medium' ? 1.25 : 1));
   }, [gl, quality]);
+  return null;
+}
+
+/**
+ * Compile every shader in the background before drawing, instead of letting
+ * the first frame do it. On Windows, browsers compile through ANGLE/Direct3D,
+ * which can take seconds; with KHR_parallel_shader_compile this happens off
+ * the main thread, so the page stays responsive and shows a progress note.
+ * It runs again when the environment or the quality level changes.
+ */
+function ShaderWarmup() {
+  const { gl, scene, camera } = useThree();
+  const quality = useUI((s) => s.quality);
+  const env = useGallery((s) => s.doc.environment);
+  useLayoutEffect(() => {
+    let live = true;
+    // App pauses the render loop while `preparing` is true.
+    useUI.getState().set({ preparing: true });
+    if (import.meta.env.DEV) console.info('[whitebox] compiling shaders…');
+    // Let the browser paint the overlay first, then compile.
+    const t = setTimeout(async () => {
+      const t0 = performance.now();
+      try {
+        await gl.compileAsync(scene, camera);
+      } catch {
+        /* fall back to compiling on the first frame */
+      }
+      if (!live) return;
+      if (import.meta.env.DEV) console.info(`[whitebox] shaders ready in ${Math.round(performance.now() - t0)} ms`);
+      useUI.getState().set({ preparing: false });
+    }, 30);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [gl, scene, camera, quality, env]);
   return null;
 }
 
@@ -102,6 +138,7 @@ export function Scene() {
       <PlayerController />
       {mode === 'build' && !viewOnly ? <BuildController /> : <WalkHelpers />}
       <Effects />
+      <ShaderWarmup />
     </>
   );
 }

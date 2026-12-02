@@ -106,7 +106,7 @@ export function Environment() {
 
   // Shadow quality.
   useEffect(() => {
-    const size = quality === 'high' ? 4096 : quality === 'medium' ? 2048 : 1024;
+    const size = quality === 'low' ? 1024 : 2048;
     const range = quality === 'high' ? 70 : 55;
     sunLight.shadow.mapSize.set(size, size);
     const c = sunLight.shadow.camera as THREE.OrthographicCamera;
@@ -182,7 +182,7 @@ export function Environment() {
     sunLight.target.updateMatrixWorld();
     sunLight.color.copy(sunColor(sun));
     sunLight.intensity = 3.2 * Math.min(1, above * 4) * day;
-    sunLight.visible = sun.y > -0.02;
+    // Never toggle `visible` on lights: a changed light count recompiles every shader.
 
     const moon = moonDirection(t);
     moonLight.position.copy(focus).addScaledVector(moon, 250);

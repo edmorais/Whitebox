@@ -220,3 +220,13 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 4
   .topbar .btn { padding: 0 7px; }
   .help-cols { grid-template-columns: 1fr; }
 }
+
+/* --- shader warm-up note */
+.preparing {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  font: 500 15px var(--serif); pointer-events: none;
+}
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

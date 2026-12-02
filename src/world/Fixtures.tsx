@@ -1,14 +1,11 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { memo, useEffect, useMemo, type ReactElement } from 'react';
 import * as THREE from 'three';
-import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { FACE_VEC, faceTangents, faceYaw } from '../core/grid';
 import type { Face, Fixture } from '../core/types';
 import { kelvinColor } from '../render/materials';
 import { useGallery } from '../state/gallery';
 import { useUI, type Quality } from '../state/ui';
-
-RectAreaLightUniformsLib.init();
 
 export function faceRotation(f: Face): [number, number, number] {
   if (f === 'ny') return [Math.PI / 2, 0, 0];
@@ -136,17 +133,20 @@ export function Fixtures() {
 
 // ---------------------------------------------------------------------------
 // Light pool: a fixed number of real lights, given to the nearest fixtures.
-// Keeping the count fixed avoids shader recompiles as fixtures come and go.
+// Every light adds code to every lit shader, and on Windows browsers compile
+// shaders through ANGLE/Direct3D, which is slow. So the pool is small, uses
+// only spot and point lights (area lights cost several times more), and its
+// size never changes while you play, which would force a full recompile.
 
-const POOL: Record<Quality, { spot: number; point: number; rect: number }> = {
-  low: { spot: 6, point: 4, rect: 4 },
-  medium: { spot: 10, point: 7, rect: 8 },
-  high: { spot: 16, point: 10, rect: 14 },
+export const POOL: Record<Quality, { spot: number; point: number }> = {
+  low: { spot: 5, point: 2 },
+  medium: { spot: 9, point: 4 },
+  high: { spot: 14, point: 6 },
 };
 
-type LightType = 'spot' | 'point' | 'rect';
+type LightType = 'spot' | 'point';
 const TYPE: Record<Fixture['kind'], LightType> = {
-  downlight: 'spot', picture: 'spot', pendant: 'point', sconce: 'point', panel: 'rect', strip: 'rect',
+  downlight: 'spot', picture: 'spot', panel: 'spot', strip: 'spot', pendant: 'point', sconce: 'point',
 };
 
 const v = (a: [number, number, number]) => new THREE.Vector3(...a);
@@ -154,8 +154,7 @@ const v = (a: [number, number, number]) => new THREE.Vector3(...a);
 function applyLight(light: THREE.Light, f: Fixture) {
   const n = v(FACE_VEC[f.face]);
   const p = v(f.pos);
-  const color = kelvinColor(f.kelvin);
-  light.color.copy(color);
+  light.color.copy(kelvinColor(f.kelvin));
   const k = f.intensity;
   if (light instanceof THREE.SpotLight) {
     if (f.kind === 'picture') {
@@ -165,6 +164,27 @@ function applyLight(light: THREE.Light, f: Fixture) {
       light.penumbra = 0.75;
       light.intensity = 36 * k;
       light.distance = 7;
+    } else if (f.kind === 'strip') {
+      // Strips sit just inside an edge. A soft, wide spot set back from the
+      // edge and aimed ~40° toward it washes the neighbouring surface the way
+      // a cove light does.
+      const [t1, t2] = faceTangents(f.face);
+      const across = v(f.axis === 1 ? t1 : t2);
+      const c = p.dot(across);
+      const toward = across.clone().multiplyScalar(c - Math.round(c) >= 0 ? -1 : 1);
+      light.position.copy(p).addScaledVector(n, 0.05).addScaledVector(toward, -0.35);
+      light.target.position.copy(light.position).addScaledVector(n, 1).addScaledVector(toward, 0.85);
+      light.angle = 1.05;
+      light.penumbra = 1;
+      light.intensity = 26 * k;
+      light.distance = 7;
+    } else if (f.kind === 'panel') {
+      light.position.copy(p).addScaledVector(n, 0.04);
+      light.target.position.copy(p).addScaledVector(n, 3);
+      light.angle = 1.15;
+      light.penumbra = 1;
+      light.intensity = 34 * k;
+      light.distance = 12;
     } else {
       light.position.copy(p).addScaledVector(n, 0.02);
       light.target.position.copy(p).addScaledVector(n, 3);
@@ -184,37 +204,7 @@ function applyLight(light: THREE.Light, f: Fixture) {
       light.intensity = 16 * k;
       light.distance = 8;
     }
-  } else if (light instanceof THREE.RectAreaLight) {
-    const [t1, t2] = faceTangents(f.face);
-    const along = v(f.kind === 'strip' && f.axis === 1 ? t2 : t1);
-    let emit = n.clone();
-    let pos = p.clone().addScaledVector(n, 0.034);
-    if (f.kind === 'strip') {
-      // Strips sit just inside an edge. Aim them ~40° toward that edge and move
-      // the emitter off it a little, so they wash the neighbouring surface
-      // like a cove light instead of only grazing it.
-      const across = v(f.axis === 1 ? t1 : t2);
-      const c = p.dot(across);
-      const e = c - Math.round(c);
-      const toward = across.clone().multiplyScalar(e >= 0 ? -1 : 1);
-      emit = n.clone().add(toward.clone().multiplyScalar(0.85)).normalize();
-      pos = p.clone().addScaledVector(n, 0.03).addScaledVector(toward, -0.18);
-    }
-    const z = emit.clone().negate();
-    const y = new THREE.Vector3().crossVectors(z, along).normalize();
-    light.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(along, y, z));
-    light.position.copy(pos);
-    if (f.kind === 'strip') {
-      light.width = 2;
-      light.height = 0.05;
-      light.intensity = 120 * k;
-    } else {
-      light.width = 0.56;
-      light.height = 0.56;
-      light.intensity = 45 * k;
-    }
   }
-  light.visible = true;
 }
 
 export function LightPool() {
@@ -222,25 +212,16 @@ export function LightPool() {
   const { camera } = useThree();
   const pool = useMemo(() => {
     const n = POOL[quality];
-    const make = (t: LightType): THREE.Light => {
-      if (t === 'spot') {
-        const s = new THREE.SpotLight('#fff', 0, 10, 0.6, 0.5, 2);
-        return s;
-      }
-      if (t === 'point') return new THREE.PointLight('#fff', 0, 10, 2);
-      return new THREE.RectAreaLight('#fff', 0, 1, 1);
-    };
     return {
-      spot: Array.from({ length: n.spot }, () => make('spot')),
-      point: Array.from({ length: n.point }, () => make('point')),
-      rect: Array.from({ length: n.rect }, () => make('rect')),
+      spot: Array.from({ length: n.spot }, () => new THREE.SpotLight('#fff', 0, 10, 0.6, 0.5, 2)),
+      point: Array.from({ length: n.point }, () => new THREE.PointLight('#fff', 0, 10, 2)),
     };
   }, [quality]);
 
-  const all = useMemo(() => [...pool.spot, ...pool.point, ...pool.rect], [pool]);
+  const all = useMemo(() => [...pool.spot, ...pool.point], [pool]);
   useEffect(() => () => all.forEach((l) => l.dispose()), [all]);
 
-  const state = useMemo(() => ({ t: 0, lastCam: new THREE.Vector3(1e9, 0, 0), lastRev: -1, assigned: new Map<THREE.Light, string>() }), [pool]);
+  const state = useMemo(() => ({ t: 0, lastCam: new THREE.Vector3(1e9, 0, 0), lastRev: -1 }), [pool]);
 
   useFrame((_, dt) => {
     state.t += dt;
@@ -253,7 +234,7 @@ export function LightPool() {
     const fixtures = useGallery.getState().doc.fixtures;
     const fwd = new THREE.Vector3();
     camera.getWorldDirection(fwd);
-    const scored: Record<LightType, { f: Fixture; s: number }[]> = { spot: [], point: [], rect: [] };
+    const scored: Record<LightType, { f: Fixture; s: number }[]> = { spot: [], point: [] };
     const tmp = new THREE.Vector3();
     for (const f of fixtures) {
       tmp.set(f.pos[0] - camera.position.x, f.pos[1] - camera.position.y, f.pos[2] - camera.position.z);
@@ -261,16 +242,14 @@ export function LightPool() {
       const behind = tmp.dot(fwd) < -2 ? 2.5 : 1;
       scored[TYPE[f.kind]].push({ f, s: d2 * behind });
     }
-    for (const t of ['spot', 'point', 'rect'] as const) {
+    for (const t of ['spot', 'point'] as const) {
       const list = scored[t].sort((a, b) => a.s - b.s);
       pool[t].forEach((light, i) => {
         const item = list[i];
-        if (!item) {
-          light.intensity = 0;
-          light.visible = true;
-          return;
-        }
-        applyLight(light, item.f);
+        // Unused lights stay in the scene at zero intensity: hiding them
+        // would change the light count and recompile every shader.
+        if (!item) light.intensity = 0;
+        else applyLight(light, item.f);
       });
     }
   });
@@ -281,7 +260,7 @@ export function LightPool() {
         <primitive key={i} object={l} />
       ))}
       {pool.spot.map((l, i) => (
-        <primitive key={'t' + i} object={(l as THREE.SpotLight).target} />
+        <primitive key={'t' + i} object={l.target} />
       ))}
     </group>
   );

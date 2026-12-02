@@ -67,6 +67,8 @@ interface UIState {
   recentArt: ArtRecord[];
   toasts: Toast[];
   pointerLocked: boolean;
+  /** Shaders are being compiled; the scene is not drawn yet. */
+  preparing: boolean;
   /** Label of the painting the visitor is looking at in walk mode. */
   plaque: string | null;
   setMode(m: Mode): void;
@@ -105,6 +107,7 @@ export const useUI = create<UIState>((set, get) => ({
   recentArt: loadPref<ArtRecord[]>('recentArt', []),
   toasts: [],
   pointerLocked: false,
+  preparing: true,
   plaque: null,
   setMode(mode) {
     set({ mode, selection: null, plaque: null });
