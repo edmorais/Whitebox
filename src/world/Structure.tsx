@@ -1,4 +1,5 @@
 import { useFrame } from '@react-three/fiber';
+import * as sfx from '../audio/sfx';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { Part, Shape } from '../core/catalog';
@@ -151,6 +152,27 @@ class Vanisher {
   }
 }
 
+/** Each new piece knocks into place as it lands (a few at most, for a dragged area); erasing puffs. */
+function soundChanges(parts: Part[], fresh: string[], gone: Part[]) {
+  if (fresh.length) {
+    const freshSet = new Set(fresh);
+    const first = new Map<string, Part>();
+    for (const p of parts) if (freshSet.has(p.pieceId) && !first.has(p.pieceId) && p.mat !== 'trim') first.set(p.pieceId, p);
+    const picks = [...first.values()];
+    const step = Math.max(1, Math.floor(picks.length / 6));
+    picks.filter((_, i) => i % step === 0).slice(0, 6).forEach((p) => {
+      const delay = Math.max(0, (fx.born.get(p.pieceId) ?? 0) - performance.now()) + DROP_MS * 0.55;
+      const at: [number, number, number] = [(p.min[0] + p.max[0]) / 2, p.min[1], (p.min[2] + p.max[2]) / 2];
+      const size = (p.max[0] - p.min[0]) * (p.max[2] - p.min[2]);
+      setTimeout(() => sfx.place(p.mat, at, Math.min(4, size)), delay);
+    });
+  }
+  if (gone.length) {
+    const p = gone[0];
+    sfx.erase([(p.min[0] + p.max[0]) / 2, (p.min[1] + p.max[1]) / 2, (p.min[2] + p.max[2]) / 2]);
+  }
+}
+
 export function Structure() {
   const parts = useStructure((s) => s.parts);
   const prev = useRef<{ ids: Set<string>; parts: Part[] } | null>(null);
@@ -171,6 +193,7 @@ export function Structure() {
     if (fresh.length && fresh.length <= 400) fresh.forEach((id, i) => fx.born.set(id, now + Math.min(i * 12, 320)));
     const gone = before.parts.filter((p) => !ids.has(p.pieceId));
     if (gone.length && gone.length <= 3000) vanisher.add(gone, now);
+    soundChanges(parts, fresh, gone);
   }, [parts, vanisher]);
 
   const groups = useMemo(() => {

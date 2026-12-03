@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { uiToast } from '../audio/sfx';
 import { PIECES } from '../core/catalog';
 import { FIXTURE_LABEL } from '../core/placement';
 import { Input, onStick, stick } from '../controls/input';
@@ -8,6 +9,11 @@ import { Icon } from './icons';
 
 export function Toasts() {
   const toasts = useUI((s) => s.toasts);
+  const seen = useRef(0);
+  useEffect(() => {
+    const last = toasts[toasts.length - 1];
+    if (last && last.id > seen.current) { seen.current = last.id; uiToast(last.tone === 'error'); }
+  }, [toasts]);
   return (
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => (

@@ -255,6 +255,10 @@ kbd { display: inline-block; min-width: 20px; padding: 1px var(--s2); border-rad
 .menu-sep { height: 1px; background: var(--line); margin: 5px var(--s1); }
 .menu-row { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 10px; padding: var(--s2) var(--s2) var(--s2) 10px; font-size: var(--fs-base); }
 .menu-row > svg { width: 16px; height: 16px; color: var(--text-2); }
+.sound-row input[type='range'] { width: 120px; }
+.menu .sound-toggle { display: grid; place-items: center; width: 18px; padding: 0; background: none; border-radius: var(--r-xs); }
+.menu .sound-toggle:hover { background: none; color: var(--text); }
+.menu .sound-toggle svg { color: var(--text-2); }
 .menu .menu-row .seg button { display: inline-block; padding: 3px var(--s3); font-size: var(--fs-sm); border-radius: var(--r-sm); }
 
 /* Setting, time of day and look. */

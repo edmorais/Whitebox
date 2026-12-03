@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
+import { AudioDriver } from '../audio/AudioDriver';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing';
 import { EffectPass, ToneMappingMode } from 'postprocessing';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
@@ -215,6 +216,7 @@ export function Scene() {
       <Fixtures />
       <LightPool />
       <PlayerController />
+      <AudioDriver />
       {mode === 'build' && !viewOnly ? <BuildController /> : <WalkHelpers />}
       <Effects />
       <ShaderWarmup />

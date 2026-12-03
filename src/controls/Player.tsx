@@ -10,7 +10,7 @@ import { useUI } from '../state/ui';
 import { PLOT_Y } from '../world/env/terrain';
 import { Input, updateInput } from './input';
 
-const EYE = 1.62;
+export const EYE = 1.62;
 const HEIGHT = 1.8;
 const RADIUS = 0.28;
 const STEP = 0.36;
@@ -34,8 +34,8 @@ export const player = {
   glide: null as null | { from: THREE.Vector3; to: THREE.Vector3; yaw0: number; yaw1: number; pitch0: number; pitch1: number; t: number; dur: number },
 };
 
-/** Walking bob state: phase along the stride and how much bob to apply. */
-const bob = { phase: 0, amount: 0 };
+/** Walking bob state: phase along the stride and how much bob to apply. Footsteps fall at each multiple of π. */
+export const bob = { phase: 0, amount: 0 };
 
 export function teleport(pos: Vec3, yaw: number, pitch: number, walk = false) {
   player.glide = null;
@@ -99,6 +99,20 @@ export function groundAt(x: number, z: number, feet: number): number {
     if (top <= feet + STEP && top > g) g = top;
   }
   return g;
+}
+
+/** What the player is standing on: a piece's material, or null for the open ground. */
+export function surfaceAt(x: number, z: number, feet: number): Part['mat'] | null {
+  let best: Part | null = null;
+  let top = -Infinity;
+  const r = RADIUS * 0.7;
+  for (const p of solidsNear(x, z, feet - 0.3, feet + 0.1)) {
+    if (!p.solid) continue;
+    if (x + r <= p.min[0] || x - r >= p.max[0] || z + r <= p.min[2] || z - r >= p.max[2]) continue;
+    const h = p.shape === 'wedge' ? wedgeHeightAt(p, x, z) : p.max[1];
+    if (h <= feet + 0.1 && h > top) { top = h; best = p; }
+  }
+  return best && top > feet - 0.3 ? best.mat : null;
 }
 
 function headBump(x: number, z: number, head: number, feet: number): boolean {

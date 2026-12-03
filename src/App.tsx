@@ -1,4 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber';
+import { uiOpen } from './audio/sfx';
 import { Suspense, useEffect } from 'react';
 import * as THREE from 'three';
 import { Input } from './controls/input';
@@ -71,6 +72,7 @@ export default function App() {
   // Dialogs and the art drawer stay mounted briefly so they can animate out.
   const dialog = useLinger(panel === 'slots' || panel === 'help' || panel === 'credits' ? panel : 'none', 'none', 170);
   const drawer = usePresenceFlag(building && panel === 'art');
+  useEffect(() => { if (panel !== 'none') uiOpen(); }, [panel]);
   return (
     <div className="app">
       <Canvas

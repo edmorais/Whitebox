@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
+import * as sfx from '../audio/sfx';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { faceYaw } from '../core/grid';
@@ -49,6 +50,7 @@ export const PaintingMesh = memo(function PaintingMesh({ p, live = false }: { p:
   // Newly hung works swing a little on their hook, then come to rest.
   const swing = useRef<THREE.Group>(null);
   const hungAt = useRef(live && settled() && motionOn() ? performance.now() : -1);
+  useEffect(() => { if (live && settled()) sfx.hang(p.pos); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const { camera } = useThree();
   const [near, setNear] = useState(false);
   const frameCount = useRef(Math.floor(Math.random() * 20));

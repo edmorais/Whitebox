@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
+import * as sfx from '../audio/sfx';
 import { easeOutBack, motionOn, settled } from './fx';
 import { memo, useEffect, useMemo, useRef, type ReactElement } from 'react';
 import * as THREE from 'three';
@@ -57,6 +58,7 @@ function glow(kelvin: number, intensity: number) {
 export const FixtureMesh = memo(function FixtureMesh({ f, live = false }: { f: Fixture; live?: boolean }) {
   const pop = useRef<THREE.Group>(null);
   const addedAt = useRef(live && settled() && motionOn() ? performance.now() : -1);
+  useEffect(() => { if (live && settled()) sfx.lightOn(f.pos); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useFrame(() => {
     if (addedAt.current < 0 || !pop.current) return;
     const t = (performance.now() - addedAt.current) / 380;

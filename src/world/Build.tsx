@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
+import { snapTick } from '../audio/sfx';
 import { motionOn } from './fx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -319,7 +320,7 @@ function Ghost({ preview }: { preview: Preview }) {
   const lastKey = useRef('');
   const flash = useRef(0);
   if (key !== lastKey.current) {
-    if (lastKey.current && key && motionOn()) flash.current = 1;
+    if (lastKey.current && key) { if (motionOn()) flash.current = 1; snapTick(); }
     lastKey.current = key;
   }
   useFrame((state, dt) => {

@@ -64,6 +64,9 @@ interface UIState {
   hover: ItemRef | null;
   panel: Panel;
   quality: Quality;
+  /** Sound level 0..1, and whether sound is off. */
+  volume: number;
+  muted: boolean;
   /** This viewer's own look, overriding the gallery's; null follows the gallery. */
   lookOverride: LookId | null;
   timeFlow: number;
@@ -115,6 +118,8 @@ export const useUI = create<UIState>((set, get) => ({
   panel: 'none',
   quality: loadPref<Quality>('quality', IS_TOUCH ? 'low' : 'high'),
   lookOverride: loadPref<LookId | null>('lookOverride', null),
+  volume: loadPref<number>('volume', 0.7),
+  muted: loadPref<boolean>('muted', false),
   timeFlow: 0,
   recentArt: loadPref<ArtRecord[]>('recentArt', []),
   toasts: [],
@@ -140,6 +145,8 @@ export const useUI = create<UIState>((set, get) => ({
     if (p.quality) savePref('quality', p.quality);
     if (p.walkHintDismissed) savePref('walkHintSeen', true);
     if (p.lookOverride !== undefined) savePref('lookOverride', p.lookOverride);
+    if (p.volume !== undefined) savePref('volume', p.volume);
+    if (p.muted !== undefined) savePref('muted', p.muted);
     if (p.frame) savePref('frame', p.frame);
   },
   setPieceStyle(kind, mat, color) {

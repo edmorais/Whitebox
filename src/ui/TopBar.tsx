@@ -174,6 +174,8 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
   const viewOnly = useUI((s) => s.viewOnly);
   const installable = useUI((s) => s.installable);
   const quality = useUI((s) => s.quality);
+  const volume = useUI((s) => s.volume);
+  const muted = useUI((s) => s.muted);
   const root = useRef<HTMLDivElement>(null);
   const set = useUI((s) => s.set);
   usePopover(open, setOpen, root, '.menu button');
@@ -209,6 +211,16 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
                 </button>
               ))}
             </span>
+          </div>
+          <div className="menu-row sound-row" role="group" aria-label="Sound">
+            <button className="sound-toggle" onClick={() => set({ muted: !muted })} title={muted ? 'Turn sound on' : 'Mute'} aria-pressed={muted}>
+              <Icon name={muted || volume === 0 ? 'mute' : 'sound'} />
+            </button>
+            <span>Sound</span>
+            <input
+              type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} aria-label="Volume"
+              onChange={(e) => { const v = parseFloat(e.target.value); set({ volume: v, muted: v === 0 }); }}
+            />
           </div>
           <div className="menu-sep" />
           {item('info', 'Art credits', () => set({ panel: 'credits' }))}
