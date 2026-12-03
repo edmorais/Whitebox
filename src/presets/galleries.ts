@@ -708,13 +708,13 @@ export interface Preset {
 }
 
 export const PRESETS: Preset[] = [
-  { id: 'northern', title: 'Northern Renaissance', blurb: 'A stone nave in a snowy valley, lit from a clerestory, with the Ghent Altarpiece, Bruegel, Bosch and Dürer in two-storey aisles.', build: northernRenaissance },
-  { id: 'renaissance', title: 'Renaissance to Baroque', blurb: 'A palazzo around an open cortile. Van Eyck to Botticelli below, Caravaggio and Velázquez in the loggia above.', build: renaissanceBaroque },
+  { id: 'northern', title: 'Northern Renaissance', blurb: 'A stone nave with a bell tower among snowy pines, lit from a clerestory: the Ghent Altarpiece, Bruegel, Bosch and Dürer in two-storey aisles.', build: northernRenaissance },
+  { id: 'renaissance', title: 'Renaissance to Baroque', blurb: 'A corniced palazzo around a cortile of clipped hedges and citrus. Van Eyck to Botticelli below, Caravaggio and Velázquez in the loggia above.', build: renaissanceBaroque },
   { id: 'romantic', title: 'Romanticism to Realism', blurb: 'A tall green hall for The Raft of the Medusa, with a ramp to a mezzanine of landscapes.', build: romanticismRealism },
   { id: 'impressionism', title: 'Impressionism and After', blurb: 'Three terraces behind a glass front on the sea, from Monet to Kandinsky.', build: impressionismAfter },
-  { id: 'nouveau', title: 'Art Nouveau and Symbolism', blurb: 'A glass-and-iron winter garden by the sea: Klimt, Moreau and Böcklin on green screens, and Mucha seen from a bridge.', build: artNouveau },
-  { id: 'abstraction', title: 'Toward Abstraction', blurb: 'A white cube with a spiral of ramps around an open void, climbing from Kandinsky and Marc to Malevich\'s Black Square. Best in the Model look.', build: towardAbstraction },
+  { id: 'nouveau', title: 'Art Nouveau and Symbolism', blurb: 'A glass-and-iron winter garden by the sea, planted with trees: Klimt, Moreau and Böcklin on green screens, and Mucha seen from a bridge.', build: artNouveau },
+  { id: 'abstraction', title: 'Toward Abstraction', blurb: 'A white cube with a spiral of ramps around an open void and a single tree, climbing from Kandinsky and Marc to Malevich\'s Black Square. Best in the Model look.', build: towardAbstraction },
   { id: 'japan', title: 'Japanese Prints', blurb: 'Three stacked timber pavilions with deep eaves, for Hokusai, Hiroshige and Utamaro at true size.', build: japanesePrints },
   { id: 'inkgold', title: 'Ink and Gold', blurb: 'A courtyard house in the desert at dusk: Song and Yuan handscrolls up to 6 m long, great hanging scrolls, and Persian miniatures in a lapis tower on the roof.', build: inkAndGold },
-  { id: 'women', title: 'Women Artists', blurb: 'An atrium tower, one era per floor, from Artemisia Gentileschi to Hilma af Klint, with a roof terrace over the city.', build: womenArtists },
+  { id: 'women', title: 'Women Artists', blurb: 'An atrium tower with a tree at its heart, one era per floor, from Artemisia Gentileschi to Hilma af Klint, and a roof garden over the city.', build: womenArtists },
 ];
