@@ -230,13 +230,28 @@ export function Toolbar() {
   useEffect(() => setTab(tabOf(tool)), [tool]);
   useThumbs();
 
-  // A pill slides under the current tab.
+  // A pill slides under the current tab. It is re-measured whenever the row
+  // changes size (the toolbar grows with its tools, tabs wrap on narrow
+  // screens, the web font arrives), not only when the tab changes.
   const tabsRef = useRef<HTMLDivElement>(null);
-  const [ink, setInk] = useState<{ x: number; w: number } | null>(null);
+  const [ink, setInk] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   useLayoutEffect(() => {
-    const el = tabsRef.current?.querySelector<HTMLButtonElement>('button.on');
-    if (el) setInk({ x: el.offsetLeft, w: el.offsetWidth });
-  }, [shown]);
+    const row = tabsRef.current;
+    if (!row) return;
+    const measure = () => {
+      const el = row.querySelector<HTMLButtonElement>('button.on');
+      if (!el) return;
+      const next = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+      setInk((cur) => (cur && cur.x === next.x && cur.y === next.y && cur.w === next.w && cur.h === next.h ? cur : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(row);
+    row.querySelectorAll('button').forEach((b) => ro.observe(b));
+    let live = true;
+    void document.fonts?.ready.then(() => { if (live) measure(); });
+    return () => { live = false; ro.disconnect(); };
+  }, [shown, active]);
 
   // Hovering a piece shows a larger picture of it above the toolbar.
   const barRef = useRef<HTMLDivElement>(null);
@@ -270,7 +285,7 @@ export function Toolbar() {
         </div>
       )}
       <div className="tabs" ref={tabsRef}>
-        {ink && <span className="tab-ink" style={{ transform: `translateX(${ink.x}px)`, width: ink.w }} />}
+        {ink && <span className="tab-ink" style={{ transform: `translate(${ink.x}px, ${ink.y}px)`, width: ink.w, height: ink.h }} />}
         {TABS.map((t) => (
           <button
             key={t.id}

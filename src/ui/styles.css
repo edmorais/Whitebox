@@ -291,7 +291,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px var(--s2); border-rad
   position: absolute; left: 50%; bottom: var(--s4); transform: translateX(-50%);
   max-width: calc(100% - 24px); padding: var(--s3) 10px 10px; display: flex; flex-direction: column; gap: var(--s3);
 }
-.tabs { position: relative; display: flex; gap: var(--s1); flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: var(--s2); }
+.tabs { position: relative; display: flex; justify-content: center; gap: var(--s1); flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: var(--s2); }
 .tabs button {
   position: relative; z-index: 1; border: 0; background: transparent; color: var(--text-2); padding: var(--s1) 10px; border-radius: var(--r-sm);
   cursor: pointer; font-weight: 500; font-size: var(--fs-md); letter-spacing: 0.01em; transition: color var(--t-med);
@@ -300,11 +300,15 @@ kbd { display: inline-block; min-width: 20px; padding: 1px var(--s2); border-rad
 .tabs button.on { color: var(--text); }
 /* The pill that slides to the current tab. */
 .tab-ink {
-  position: absolute; left: 0; top: 0; height: calc(100% - var(--s2)); border-radius: var(--r-sm); background: var(--bg-3);
+  position: absolute; left: 0; top: 0; border-radius: var(--r-sm); background: var(--bg-3); pointer-events: none;
   box-shadow: inset 0 -2px 0 var(--accent); transition: transform var(--t-slow) var(--ease-spring), width var(--t-slow) var(--ease-spring);
 }
 
 .tools { display: flex; gap: var(--s1); overflow-x: auto; scrollbar-width: thin; padding: 2px 0 2px; }
+/* Centre a short row of tools under the centred tabs; auto margins (unlike
+   justify-content) still let a long row scroll from its first tile. */
+.tools > :first-child { margin-left: auto; }
+.tools > :last-child { margin-right: auto; }
 .tool {
   flex: none; width: 66px; height: 62px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1);
   border: 1px solid var(--line); background: var(--sheen); border-radius: var(--r-md); cursor: pointer; color: var(--text-2);
