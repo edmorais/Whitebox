@@ -71,7 +71,7 @@ export const PIECES: Record<PieceKind, PieceDef> = {
   vitrine: { kind: 'vitrine', label: 'Vitrine', hint: '2 × 1 m glass display case on a cabinet', category: 'furniture', placement: 'cell', cls: 'object', w: 2, d: 1, h: 1.45, defaultMat: 'walnut', defaultColor: '#ffffff' },
   desk: { kind: 'desk', label: 'Desk', hint: '2 × 1 m reception desk', category: 'furniture', placement: 'cell', cls: 'object', w: 2, d: 1, h: 1.1, defaultMat: 'oak', defaultColor: '#ffffff' },
   plant: { kind: 'plant', label: 'Potted plant', hint: '1 × 1 m pot with a leafy plant; its colour is the foliage', category: 'plants', placement: 'cell', cls: 'object', w: 1, d: 1, h: 1.5, defaultMat: 'terrazzo', defaultColor: '#5d8a45' },
-  hedge: { kind: 'hedge', label: 'Hedge', hint: '2 × 1 m planter with a clipped hedge', category: 'plants', placement: 'cell', cls: 'object', w: 2, d: 1, h: 1.2, defaultMat: 'concrete', defaultColor: '#4f7a3c' },
+  hedge: { kind: 'hedge', label: 'Hedge', hint: '2 × 1 m planter with a clipped hedge, 1 m tall', category: 'plants', placement: 'cell', cls: 'object', w: 2, d: 1, h: 1, defaultMat: 'concrete', defaultColor: '#4f7a3c' },
   tree: { kind: 'tree', label: 'Tree', hint: '2 × 2 m broadleaf tree, 5 m tall; you can walk under its crown', category: 'plants', placement: 'cell', cls: 'object', w: 2, d: 2, h: 5, defaultMat: 'concrete', defaultColor: '#5f8f45' },
   pine: { kind: 'pine', label: 'Pine', hint: '2 × 2 m conifer, 6 m tall', category: 'plants', placement: 'cell', cls: 'object', w: 2, d: 2, h: 6, defaultMat: 'concrete', defaultColor: '#3e6b3f' },
 };
@@ -310,8 +310,8 @@ export function partsFor(p: Piece, trim: EdgeTrim = { start: 0, end: 0 }): Part[
       break;
     }
     case 'hedge':
-      add(cellBox(p, def, 0.02, 1.98, -sink, 0.5, 0.05, 0.95), p.mat, '#ffffff');
-      add(cellBox(p, def, 0.08, 1.92, 0.5, 1.2, 0.1, 0.9), 'leaf', p.color, 'box', false);
+      add(cellBox(p, def, 0.02, 1.98, -sink, 0.35, 0.05, 0.95), p.mat, '#ffffff');
+      add(cellBox(p, def, 0.08, 1.92, 0.35, 1.0, 0.1, 0.9), 'leaf', p.color, 'box', false);
       break;
     case 'tree': {
       // Only the trunk is solid: visitors can walk under the crown.

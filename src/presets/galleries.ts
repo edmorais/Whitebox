@@ -17,6 +17,15 @@ function band(b: Builder, x0: number, z0: number, x1: number, z1: number, y: num
   b.wall(x1, z0, x1, z1, y, 1, style, open.e);
 }
 
+
+const leaf = (color: string) => ({ mat: 'concrete' as MaterialId, color });
+const pot = (mat: MaterialId = 'terrazzo', color = '#5d8a45') => ({ mat, color });
+
+/** Trees (or pines) at each of the given cells. */
+function grove(b: Builder, kind: 'tree' | 'pine', y: number, cells: [number, number][], color: string) {
+  for (const [x, z] of cells) b.piece(kind, x, y, z, 0, leaf(color));
+}
+
 // ---------------------------------------------------------------------------
 // 1. Renaissance to Baroque: a palazzo around an open cortile, with a loggia.
 
@@ -53,9 +62,11 @@ export function renaissanceBaroque(): GalleryDoc {
   b.railing(-12, -2, -12, 6, 4);
   b.railing(-8, -2, -8, 6, 4);
   b.railing(-12, -2, -8, -2, 4);
-  // Benches in the cortile.
+  // The cortile: a parterre of clipped hedges, benches, and citrus in pots.
   b.piece('bench', -1, 0, -2, 0, S('walnut'));
   b.piece('bench', -1, 0, 1, 0, S('walnut'));
+  for (const [x, z] of [[-5, -3], [3, -3], [-5, 2], [3, 2]]) b.piece('hedge', x, 0, z, 0, pot('terrazzo', '#4e7a3c'));
+  for (const [x, z] of [[-6, -4], [5, -4], [-6, 3], [5, 3]]) b.piece('plant', x, 0, z, 0, pot('brick', '#5f8c46'));
 
   // Renaissance, ground floor.
   b.row(['garden', 'primavera', 'sistine'], face('z', Z1, -1, 0), -13, 13, 'gilded');
@@ -82,6 +93,14 @@ export function renaissanceBaroque(): GalleryDoc {
   b.downlights(6, -4, 14, 4, 8, 4, { kelvin: 2800 });
   b.downlights(-14, -4, -10, 4, 8, 4, { kelvin: 2800 });
   b.wash(face('z', Z0, 1, 4), X0, X1, 8);
+  // A deep cornice crowns the palazzo, and cypresses flank the gate.
+  const cornice = S('marble', '#ece3d1');
+  for (let x = -15; x <= 14; x++) { b.piece('floorSmall', x, 8.2, -13, 0, cornice); b.piece('floorSmall', x, 8.2, 12, 0, cornice); }
+  for (let z = -12; z <= 11; z++) { b.piece('floorSmall', -15, 8.2, z, 0, cornice); b.piece('floorSmall', 14, 8.2, z, 0, cornice); }
+  grove(b, 'pine', 0, [[-7, -18], [5, -18], [-11, -18], [9, -18]], '#334f36');
+  // A desk inside the entrance, sofas facing the north walls on both floors.
+  b.piece('desk', -5, 0, -9, 0, S('walnut'));
+  for (const y of [0, 4]) { b.piece('sofa', -9, y, 8, 2, S('walnut', '#7a2a24')); b.piece('sofa', 5, y, 8, 2, S('walnut', '#7a2a24')); }
   b.spawn([0, 1.62, -20], Math.PI, 0.04);
   return b.doc;
 }
@@ -125,8 +144,19 @@ export function romanticismRealism(): GalleryDoc {
   b.wash(face('z', Z1, -1, 0), X0, 2, 8, { intensity: 1.2 });
   b.downlights(2, -14, X1, Z1, 3.8, 4, { kelvin: 2900, intensity: 0.8 });
   b.wash(face('x', X1, -1, 4), Z0 + 2, Z1, 8);
-  b.piece('bench', -4, 0, -6, 1, S('oak'));
-  b.piece('bench', -4, 0, 4, 1, S('oak'));
+  // Sofas face the history paintings on the tall west wall.
+  b.piece('sofa', -4, 0, -6, 1, S('walnut', '#3f4f3a'));
+  b.piece('sofa', -4, 0, 4, 1, S('walnut', '#3f4f3a'));
+  // Pilasters articulate the long walls, and a porch on columns covers the doorway.
+  for (let z = -14; z <= 14; z += 4) { b.column(-9, z, 0, 4, S('plaster', '#6b8a7c')); b.column(8, z, 0, 4, S('plaster', '#6b8a7c')); }
+  b.floor(2, -20, 8, -16, 4, S('plaster', '#5a786b'));
+  for (const x of [2, 7]) b.column(x, -20, 0, 2, S('marble', '#e8e2d6'));
+  // A hedged path from the meadow, and oaks around the hall, as in Constable.
+  for (let z = -30; z <= -22; z += 2) { b.piece('hedge', 1, 0, z, 1, pot('concrete', '#557a3e')); b.piece('hedge', 10, 0, z, 1, pot('concrete', '#557a3e')); }
+  grove(b, 'tree', 0, [[-16, -10], [-19, 4], [14, -6], [16, 10], [-13, 22], [6, 24], [-22, -22]], '#5b8a3f');
+  b.piece('plant', -7, 0, 14, 0, pot());
+  b.piece('plant', 6, 4, 14, 0, pot());
+  b.piece('plant', 6, 4, -11, 0, pot());
   b.spawn([6, 1.62, -24], Math.PI, 0.04);
   return b.doc;
 }
@@ -175,9 +205,18 @@ export function impressionismAfter(): GalleryDoc {
   b.wash(face('x', X1, -1, 0), Z0, Z1, 8);
   b.wash(face('z', Z1, -1, 4), X0, X1, 8);
   b.downlights(X0, Z0, X1, Z1, 8, 6, { kelvin: 4000, intensity: 0.8 });
-  b.piece('bench', -1, 0, -6, 0, S('oak'));
-  b.piece('bench', -8, 2, 3, 0, S('oak'));
-  b.piece('bench', 6, 4, 11, 0, S('oak'));
+  // Sofas face the sea on the lowest terrace and the big canvases above.
+  b.piece('sofa', -9, 0, -5, 0, S('oak', '#3d5d7a'));
+  b.piece('sofa', 6, 0, -5, 0, S('oak', '#3d5d7a'));
+  b.piece('sofa', 6, 2, 4, 2, S('oak', '#3d5d7a'));
+  b.piece('sofa', -6, 4, 11, 2, S('oak', '#3d5d7a'));
+  b.piece('sofa', 4, 4, 11, 2, S('oak', '#3d5d7a'));
+  for (const [x, y, z] of [[-11, 0, -7], [10, 0, -7], [-11, 2, 6], [10, 4, 14]]) b.piece('plant', x, y, z, 0, pot());
+  // The roof reaches out past the glass as a canopy on slender columns.
+  b.ceiling(X0, -12, X1, Z0, 8, S('plaster'), [], 4);
+  for (const x of [-12, -5, 4, 11]) b.column(x, -12, 0, 4, S('metal', '#e4e4e4'));
+  // Pines along the shore.
+  grove(b, 'pine', 0, [[-18, -6], [16, -4], [-19, 8], [17, 10], [-14, 22], [10, 22]], '#3f6a45');
   b.spawn([0, 1.62, -18], Math.PI, 0.05);
   return b.doc;
 }
@@ -243,6 +282,12 @@ export function japanesePrints(): GalleryDoc {
   b.fixture('pendant', [1, 12, 1], 'ny', { drop: 1, kelvin: 2300 });
   b.wash(face('z', 8, -1, 0), -8, 8, 3.8, { kelvin: 2700, intensity: 0.45 });
   b.wash(face('z', 6, -1, 4), -6, 6, 7.8, { kelvin: 2700, intensity: 0.45 });
+  // A garden: maples in autumn colour, pines, and clipped hedges by the path.
+  b.piece('tree', -15, 0, -6, 0, leaf('#a8432f'));
+  b.piece('tree', 13, 0, 2, 0, leaf('#c9683a'));
+  b.piece('tree', -13, 0, 12, 0, leaf('#b5513a'));
+  grove(b, 'pine', 0, [[-19, -15], [15, -16], [-21, 4], [18, 12], [-5, 19], [5, 21]], '#36583a');
+  for (let z = -26; z <= -14; z += 2) { b.piece('hedge', -5, 0, z, 1, pot('concrete', '#4a6f3d')); b.piece('hedge', 4, 0, z, 1, pot('concrete', '#4a6f3d')); }
   b.spawn([0, 1.62, -18], Math.PI, 0.1);
   return b.doc;
 }
@@ -251,7 +296,7 @@ export function japanesePrints(): GalleryDoc {
 // 5. Women artists: an atrium tower, one era per floor, with a roof terrace.
 
 export function womenArtists(): GalleryDoc {
-  const b = new Builder('Women Artists', 'bigCity', 19.4);
+  const b = new Builder('Women Artists', 'bigCity', 15.6);
   const X0 = -12, X1 = 12, Z0 = -12, Z1 = 12;
   const atrium: [number, number, number, number] = [-4, -4, 4, 4];
   const colours = [S('plaster', '#8a5468'), S('plaster', '#8fa08a'), S('plaster', '#f2efe8')];
@@ -294,9 +339,19 @@ export function womenArtists(): GalleryDoc {
   b.railing(X0, Z1, X1, Z1, 12);
   b.railing(X0, Z0, X0, Z1, 12);
   b.railing(X1, Z0, X1, Z1, 12);
-  b.piece('bench', -1, 12, 7, 0, S('oak'));
+  // A tree rising through the atrium, sofas on every floor, a desk at the door.
+  b.piece('tree', -1, 0, -1, 0, leaf('#5f8f45'));
+  for (const y of [0, 4, 8]) { b.piece('sofa', -6, y, 7, 2, S('walnut', '#8a5468')); b.piece('sofa', 3, y, 7, 2, S('walnut', '#8a5468')); }
+  b.piece('desk', 4, 0, -10, 0, S('oak'));
+  // An entrance canopy on columns.
+  b.floor(-4, -16, 4, Z0, 4, colours[0]);
+  for (const x of [-4, 3]) b.column(x, -16, 0, 2, S('metal', '#d9d6d0'));
+  // The roof garden.
+  grove(b, 'tree', 12, [[-10, 8], [7, 8], [7, -6]], '#5f8f45');
+  for (const x of [-6, -4, -2, 0, 2, 4]) b.piece('hedge', x, 12, 10, 0, pot('concrete', '#4f7a3c'));
+  b.piece('bench', -1, 12, 6, 0, S('oak'));
   b.piece('bench', 6, 12, -9, 0, S('oak'));
-  b.piece('plinth', 7, 12, 7, 0, S('plaster'));
+  for (const [x, z] of [[-11, -7], [10, 1], [-11, 3]]) b.piece('plant', x, 12, z, 0, pot());
 
   // 1500s–1700s on the ground floor, with Bonheur's huge Horse Fair.
   b.row(['judith', 'bonheur', 'sofonisba'], face('z', Z1, -1, 0), -11.6, 11.6, 'gilded');
@@ -367,8 +422,11 @@ export function towardAbstraction(): GalleryDoc {
   }
   b.railing(-4, -12, -4, -8, 4);
   b.railing(4, 8, 4, 12, 8);
-  b.piece('bench', -1, 0, -2, 0, S('oak'));
-  b.piece('bench', -1, 0, 1, 0, S('oak'));
+  // One tree in the void, under the open sky; black sofas facing the big canvases.
+  b.piece('tree', -1, 0, -1, 0, leaf('#6a9a52'));
+  b.piece('sofa', -5, 0, 4, 2, S('metal', '#1d1d1f'));
+  b.piece('sofa', 3, 0, 4, 2, S('metal', '#1d1d1f'));
+  b.piece('desk', -10, 0, 3, 1, S('plaster', '#f7f6f2'));
 
   // Ground floor: the big canvases.
   b.row(['kcomp8', 'kimpro', 'kyrb'], face('z', Z1, -1, 0), -11.4, 11.4, 'none');
@@ -392,6 +450,9 @@ export function towardAbstraction(): GalleryDoc {
     b.wash(face('x', X1, -1, y), Z0, Z1, top, { kelvin: 4000 });
     b.wash(face('x', X0, 1, y), Z0, Z1, top, { kelvin: 4000 });
   }
+  // A plaza of trees in hedged planters.
+  grove(b, 'tree', 0, [[-26, -16], [-26, 10], [20, -16], [20, 10], [-6, 20], [4, 20]], '#5f8f45');
+  for (const z of [-10, -8, 0, 2]) b.piece('hedge', -16, 0, z, 1, pot('concrete', '#4f7a3c'));
   b.spawn([-20, 1.62, -2], -Math.PI / 2, 0.04);
   return b.doc;
 }
@@ -449,7 +510,8 @@ export function inkAndGold(): GalleryDoc {
   b.piece('door4', -10, 4, 6, 0, lapis);
   b.floor(X0, 6, -6, Z1, 8, S('terrazzo', '#cdb894'), [], 4);
   // The garden.
-  for (const [x, z] of [[-5, -5], [4, -5], [-5, 4], [4, 4]]) b.piece('plinth', x, 0, z, 0, S('terrazzo', '#cbb48f'));
+  // Fruit trees in the corners of the garden.
+  grove(b, 'tree', 0, [[-5, -5], [3, -5], [-5, 3], [3, 3]], '#6f8f45');
   b.piece('bench', -5, 0, -1, 1, S('walnut'));
   b.piece('bench', 4, 0, -1, 1, S('walnut'));
 
@@ -471,6 +533,9 @@ export function inkAndGold(): GalleryDoc {
   b.wash(face('x', X0, 1, 0), Z0, Z1, 3.85, { kelvin: 3200, intensity: 1.15 });
   b.wash(face('x', X1, -1, 0), Z0, Z1, 3.85, { kelvin: 3200, intensity: 1.15 });
   b.fixture('pendant', [-10, 8, 10], 'ny', { drop: 1.4, kelvin: 2600, intensity: 0.9 });
+  // Plants on the roof terrace, and a few trees outside the walls.
+  for (const [x, z] of [[12, -13], [12, 12], [-3, 12], [3, -13]]) b.piece('plant', x, 4, z, 0, pot('terrazzo', '#6b8f45'));
+  grove(b, 'tree', 0, [[-32, -12], [20, -22], [-26, 6], [22, 10]], '#7a8f48');
   b.spawn([0, 1.62, -22], Math.PI, 0.05);
   return b.doc;
 }
@@ -534,6 +599,31 @@ export function northernRenaissance(): GalleryDoc {
   b.wash(face('x', X1, -1, 4), Z0, Z1, 7.85, { kelvin: 2900, intensity: 0.9 });
   b.wash(face('x', X0, 1, 4), -10, Z1, 7.85, { kelvin: 2900, intensity: 0.9 });
   for (const z of [-12, -4, 4, 12]) b.fixture('pendant', [0, 12, z], 'ny', { drop: 4, kelvin: 2700, intensity: 1.2 });
+  // Architecture: buttresses along the aisles, a bell tower with an open
+  // belfry at the south-west corner, and a porch on columns at the door.
+  for (let z = -18; z <= 18; z += 4) { b.column(-14, z, 0, 4, stone); b.column(13, z, 0, 4, stone); }
+  for (const y of [0, 4, 8, 12]) {
+    const belfry: Record<number, PieceKind | 'none'> = y === 12 ? { [-22]: 'window4', [-20]: 'window4' } : {};
+    b.wall(-22, -20, -18, -20, y, 1, stone, belfry, {}, 4);
+    b.wall(-22, -16, -18, -16, y, 1, stone, belfry, {}, 4);
+    b.wall(-22, -20, -22, -16, y, 1, stone, belfry, {}, 4);
+    b.wall(-18, -20, -18, -16, y, 1, stone, belfry, {}, 4);
+  }
+  b.floor(-22, -20, -18, -16, 16, S('walnut'), [], 4);
+  b.floor(-21, -19, -19, -17, 17, S('walnut'));
+  b.floor(-4, -24, 4, -20, 4, stone);
+  for (const x of [-4, 3]) b.column(x, -24, 0, 2, S('marble', '#e4ddcf'));
+  // A hedged approach through the snow, and pines around the church.
+  for (let z = -34; z <= -26; z += 2) { b.piece('hedge', -6, 0, z, 1, pot('concrete', '#4a6f3d')); b.piece('hedge', 5, 0, z, 1, pot('concrete', '#4a6f3d')); }
+  grove(b, 'pine', 0, [[-28, -14], [-30, -2], [-27, 10], [-29, 22], [22, -16], [24, -4], [21, 8], [23, 20], [-12, 26], [-2, 29], [9, 26]], '#3b6340');
+  // Inside: a desk by the door, sofas in the aisles, plants by the altarpiece.
+  b.piece('desk', 2, 0, -18, 0, S('oak'));
+  b.piece('sofa', 9, 0, -7, 3, S('walnut', '#5b2a2e'));
+  b.piece('sofa', 9, 0, 7, 3, S('walnut', '#5b2a2e'));
+  b.piece('sofa', -10, 0, 1, 1, S('walnut', '#5b2a2e'));
+  b.piece('sofa', -10, 0, 11, 1, S('walnut', '#5b2a2e'));
+  b.piece('plant', -5, 0, 17, 0, pot('terrazzo'));
+  b.piece('plant', 4, 0, 17, 0, pot('terrazzo'));
   b.spawn([0, 1.62, -28], Math.PI, 0.06);
   return b.doc;
 }
@@ -543,7 +633,7 @@ export function northernRenaissance(): GalleryDoc {
 //    with green screens under a skylight and a bridge between balconies.
 
 export function artNouveau(): GalleryDoc {
-  const b = new Builder('Art Nouveau and Symbolism', 'coast', 17.6);
+  const b = new Builder('Art Nouveau and Symbolism', 'coast', 16.8);
   const green = S('plaster', '#2f4a3e');
   const iron = S('metal', '#3b4a42');
   const X0 = -16, X1 = 16, Z0 = -10, Z1 = 10;
@@ -578,8 +668,15 @@ export function artNouveau(): GalleryDoc {
   // Freestanding green screens down the middle.
   b.wall(-10, 0, -2, 0, 0, 2, green);
   b.wall(2, 0, 8, 0, 0, 2, green);
-  b.piece('bench', -1, 0, -4, 0, S('walnut'));
-  b.piece('bench', -1, 0, 3, 0, S('walnut'));
+  // A true winter garden: trees under the glass, potted plants under the balconies.
+  grove(b, 'tree', 0, [[-14, -4], [-14, 2], [9, -4], [9, 2]], '#4f8a4a');
+  for (const x of [-12, -6, 0, 6]) b.piece('plant', x, 0, 8, 0, pot('terrazzo', '#5a9150'));
+  for (const x of [4, 10]) b.piece('plant', x, 0, -8, 0, pot('terrazzo', '#5a9150'));
+  // Sofas face the screens from both sides.
+  b.piece('sofa', -7, 0, -4, 2, S('walnut', '#2f5a48'));
+  b.piece('sofa', 3, 0, -4, 2, S('walnut', '#2f5a48'));
+  b.piece('sofa', -7, 0, 3, 0, S('walnut', '#2f5a48'));
+  b.piece('sofa', 3, 0, 3, 0, S('walnut', '#2f5a48'));
 
   // The screens.
   b.hang('kiss', face('z', 0, 1, 0), -6, 'gilded');
@@ -596,6 +693,9 @@ export function artNouveau(): GalleryDoc {
   b.wash(face('x', X0, 1, 0), -6, Z1, 3.85, { kelvin: 2800 });
   b.wash(face('x', X1, -1, 4), -6, 6, 7.85, { kelvin: 2800 });
   for (const x of [-12, -4, 4]) for (const z of [-4, 4]) b.fixture('pendant', [x, 8, z], 'ny', { drop: 2.4, kelvin: 2700, intensity: 1.1 });
+  // A garden around the glasshouse.
+  grove(b, 'tree', 0, [[-24, -6], [-24, 6], [22, -6], [22, 6]], '#5b8a3f');
+  for (let x = -12; x <= 10; x += 2) if (x < -3 || x > 1) b.piece('hedge', x, 0, -14, 0, pot('concrete', '#4f7a3c'));
   b.spawn([0, 1.62, -18], Math.PI, 0.05);
   return b.doc;
 }
