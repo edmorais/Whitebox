@@ -19,6 +19,8 @@ const JUMP = 6.2;
 const WALK = 3.3;
 const RUN = 6.5;
 const FLY = 9;
+/** Photo mode moves the camera at this fraction of normal speed, for fine framing. */
+const PHOTO_SLOW = 0.12;
 const LIMIT = 85;
 
 /** Camera and player state, shared with the build tools and the UI. */
@@ -203,25 +205,24 @@ export function PlayerController() {
     const mx = panelOpen ? 0 : Input.move.x;
     const my = panelOpen ? 0 : Input.move.y;
 
-    if (ui.photo) {
-      // Photo mode: the camera stays where it is (looking around still frames
-      // the shot), and the wheel zooms the lens instead of moving.
-      player.vy = 0;
-      bob.amount += (0 - bob.amount) * Math.min(1, dt * 8);
-      if (Input.wheel && !panelOpen) {
-        const mm = Math.round(ui.photoMm * Math.pow(1.08, -Input.wheel));
-        const next = Math.max(16, Math.min(135, mm === ui.photoMm ? ui.photoMm - Math.sign(Input.wheel) : mm));
-        if (next !== ui.photoMm) ui.set({ photoMm: next });
-      }
-    } else if (ui.mode === 'build') {
-      const speed = FLY * (Input.b.run.down ? 3 : 1);
+    // Photo mode: the movement keys nudge the camera in fine steps for framing,
+    // and the wheel zooms the lens instead of moving.
+    const photo = ui.photo;
+    if (photo && Input.wheel && !panelOpen) {
+      const mm = Math.round(ui.photoMm * Math.pow(1.08, -Input.wheel));
+      const next = Math.max(16, Math.min(135, mm === ui.photoMm ? ui.photoMm - Math.sign(Input.wheel) : mm));
+      if (next !== ui.photoMm) ui.set({ photoMm: next });
+    }
+
+    if (ui.mode === 'build') {
+      const speed = FLY * (Input.b.run.down ? 3 : 1) * (photo ? PHOTO_SLOW : 1);
       // Fly where the camera points: forward includes the pitch, so looking
       // down and pressing W dives toward what you are looking at.
       const cp = Math.cos(player.pitch);
       const view = new THREE.Vector3(fwd.x * cp, Math.sin(player.pitch), fwd.z * cp);
       player.pos.addScaledVector(view, my * speed * dt).addScaledVector(right, mx * speed * dt);
       player.pos.y += (panelOpen ? 0 : Input.lift) * speed * dt;
-      if (Input.wheel && !Input.ctrl && !Input.shift) {
+      if (!photo && Input.wheel && !Input.ctrl && !Input.shift) {
         const look = new THREE.Vector3();
         camera.getWorldDirection(look);
         // Small steps inside buildings, big ones across open ground.
@@ -232,7 +233,7 @@ export function PlayerController() {
       player.pos.z = Math.max(-LIMIT * 2, Math.min(LIMIT * 2, player.pos.z));
       player.pos.y = Math.max(0.4, Math.min(MAX_Y + 40, player.pos.y));
     } else {
-      const speed = Input.b.run.down ? RUN : WALK;
+      const speed = (Input.b.run.down ? RUN : WALK) * (photo ? PHOTO_SLOW * 2 : 1);
       let feet = player.pos.y - EYE;
       const px = player.pos.x, pz = player.pos.z;
       const dx = (fwd.x * my + right.x * mx) * speed * dt;
@@ -244,7 +245,7 @@ export function PlayerController() {
       if (!blocked(player.pos.x, nz, feet)) player.pos.z = nz;
 
       const ground = groundAt(player.pos.x, player.pos.z, feet);
-      if (player.grounded && Input.b.jump.pressed) {
+      if (player.grounded && Input.b.jump.pressed && !photo) {
         player.vy = JUMP;
         player.grounded = false;
       }
@@ -270,9 +271,10 @@ export function PlayerController() {
 
       // Stride: the phase advances with distance walked, so the bob matches the steps.
       const moved = Math.hypot(player.pos.x - px, player.pos.z - pz);
-      const target = player.grounded && moved > 0.0005 ? Math.min(1, moved / dt / WALK) : 0;
+      // No stride (and no footsteps) while nudging the camera for a photo.
+      const target = player.grounded && moved > 0.0005 && !photo ? Math.min(1, moved / dt / WALK) : 0;
       bob.amount += (target - bob.amount) * Math.min(1, dt * 8);
-      bob.phase += moved * 2.3;
+      if (!photo) bob.phase += moved * 2.3;
     }
 
     camera.position.copy(player.pos);
