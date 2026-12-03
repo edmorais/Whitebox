@@ -5,7 +5,7 @@ import { EYE, bob, isIndoors, player, surfaceAt } from '../controls/Player';
 import { useGallery } from '../state/gallery';
 import { useUI } from '../state/ui';
 import { dayFactor, sunDirection } from '../world/env/sun';
-import { Ambience } from './ambience';
+import { Ambience, Murmur } from './ambience';
 import { setIndoor, setListener, setVolume } from './engine';
 import { step, surfaceOf, uiClick, type Surface } from './sfx';
 import type { EnvId } from '../core/types';
@@ -23,6 +23,7 @@ export function AudioDriver() {
   const { camera } = useThree();
   const st = useMemo(() => ({ fwd: new THREE.Vector3(), n: 0, indoor: 0, lastStep: 0, airborne: false }), []);
   const amb = useMemo(() => new Ambience(), []);
+  const murmur = useMemo(() => new Murmur(), []);
   const volume = useUI((s) => s.volume);
   const muted = useUI((s) => s.muted);
   useEffect(() => setVolume(volume, muted), [volume, muted]);
@@ -52,8 +53,9 @@ export function AudioDriver() {
       setIndoor(st.indoor);
     }
 
-    // Footsteps: one at each footfall of the walking bob.
     const ui = useUI.getState();
+    murmur.update(ui.murmur && ui.mode === 'walk' && st.indoor > 0.5);
+    // Footsteps: one at each footfall of the walking bob.
     if (ui.mode !== 'walk') { st.lastStep = Math.floor(bob.phase / Math.PI); return; }
     const feet = player.pos.y - EYE;
     const surface = (): Surface => {

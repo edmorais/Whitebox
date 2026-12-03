@@ -191,6 +191,9 @@ export function HelpDialog() {
             <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk</dd>
             <dt><kbd>Shift</kbd></dt><dd>Run</dd>
             <dt><kbd>Space</kbd></dt><dd>Jump</dd>
+            <dt><kbd>T</kbd></dt><dd>Start or end the guided tour</dd>
+            <dt><kbd>Q</kbd> / <kbd>E</kbd></dt><dd>Previous, next work on the tour (<kbd>Space</kbd> pauses)</dd>
+            <dt><kbd>C</kbd></dt><dd>Photo mode (<kbd>Enter</kbd> takes the picture)</dd>
             <dt><kbd>Tab</kbd> / <kbd>V</kbd></dt><dd>Switch between Build and Walk</dd>
           </dl>
           <h4 style={{ marginTop: 16 }}>Gamepad</h4>

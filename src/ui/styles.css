@@ -262,6 +262,8 @@ kbd { display: inline-block; min-width: 20px; padding: 1px var(--s2); border-rad
   /* A plain gilt fill to the current level, not the clock's day colours. */
   --track: linear-gradient(90deg, var(--accent) 0 var(--fill, 70%), rgba(255, 255, 255, 0.18) var(--fill, 70%));
 }
+.pop-check { display: flex; align-items: center; gap: var(--s3); font-size: var(--fs-md); color: var(--text-2); cursor: pointer; padding: 2px 2px 0; }
+.pop-check input { accent-color: var(--accent); width: 15px; height: 15px; }
 .scene-pop .sound-row .pop-clock { width: 34px; text-align: right; color: var(--text-2); }
 .menu.scene-pop .sound-row .btn.icon { display: inline-flex; width: var(--h-lg); height: var(--h-md); padding: 0; justify-content: center; }
 .menu .menu-row .seg button { display: inline-block; padding: 3px var(--s3); font-size: var(--fs-sm); border-radius: var(--r-sm); }
@@ -398,6 +400,7 @@ kbd { display: inline-block; min-width: 20px; padding: 1px var(--s2); border-rad
 .inspector .row > .lbl { width: 64px; color: var(--text-3); font-size: 12px; flex: none; }
 .inspector .thumb { width: 100%; max-height: 160px; object-fit: contain; border-radius: var(--r-sm); background: #111; }
 .inspector input[type='range'] { flex: 1; min-width: 60px; }
+.inspector .note-field { height: auto; min-height: 64px; padding: var(--s2) 10px; resize: vertical; line-height: 1.45; font-size: var(--fs-md); }
 
 /* ==================================================================== dialogs */
 .scrim {
@@ -538,6 +541,55 @@ kbd { display: inline-block; min-width: 20px; padding: 1px var(--s2); border-rad
 .welcome li span { color: var(--text-2); font-size: var(--fs-md); }
 .welcome .actions { display: flex; gap: var(--s3); justify-content: flex-end; margin-top: var(--s1); }
 .welcome-wrap .scrim, .scrim:has(.welcome) { background: rgba(0, 0, 0, 0.3); }
+
+/* ============================================================ visitor experience */
+.plaque.leaving { animation: plaque-out 220ms var(--ease-in) both; }
+@keyframes plaque-out { to { opacity: 0; transform: translate(-50%, 6px); } }
+.plaque-meta { margin-top: 4px !important; font-size: var(--fs-sm) !important; }
+.plaque-note { margin-top: 8px !important; padding-top: 8px; border-top: 1px solid rgba(29, 27, 24, 0.15); font-size: var(--fs-md) !important; color: #2f2b26 !important; line-height: 1.45; }
+
+/* Title card: the gallery's name, the first time you walk it. */
+.title-card {
+  position: absolute; left: 50%; top: 22%; transform: translateX(-50%); width: min(620px, calc(100% - 32px));
+  text-align: center; pointer-events: none !important; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.5);
+  animation: title-card 5.6s var(--ease-out) both;
+}
+.title-card .title-kicker { display: block; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: 0.22em; opacity: 0.85; }
+.title-card h1 { margin: 6px 0 8px; font: 700 clamp(30px, 5vw, 52px)/1.05 var(--display); letter-spacing: -0.015em; }
+.title-card p { margin: 0; font-size: var(--fs-lg); opacity: 0.92; }
+.title-card .title-hint { margin-top: 14px; font-size: var(--fs-md); opacity: 0.75; }
+@keyframes title-card {
+  0% { opacity: 0; transform: translate(-50%, 10px); }
+  12% { opacity: 1; transform: translate(-50%, 0); }
+  78% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -6px); }
+}
+
+/* Guided tour. */
+.tour-btn {
+  position: absolute; right: var(--s4); bottom: var(--s4); display: inline-flex; align-items: center; gap: var(--s2);
+  height: 38px; padding: 0 14px; border-radius: var(--r-pill); cursor: pointer; color: var(--text); font-weight: 500;
+  animation: toast-in var(--t-slow) var(--ease-spring) both; transition: border-color var(--t-fast), transform var(--t-med) var(--ease-spring);
+}
+.tour-btn:hover { border-color: var(--accent-line); transform: translateY(-2px); }
+.tour-btn svg { color: var(--accent); }
+.tour-panel {
+  position: absolute; left: 50%; bottom: var(--s4); transform: translateX(-50%); width: min(520px, calc(100% - 24px));
+  padding: var(--s3) var(--s4) var(--s4); overflow: hidden; animation: rise-up var(--t-slow) var(--ease-spring) both;
+}
+.tour-head { display: flex; justify-content: space-between; font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: var(--track-label); color: var(--text-3); font-weight: 600; }
+.tour-count { font-variant-numeric: tabular-nums; color: var(--accent); }
+.tour-label { padding: var(--s2) 0 var(--s3); animation: fade-in 400ms var(--ease-out) both; }
+.tour-label h3 { margin: 0 0 2px; font: 600 var(--fs-xl)/1.2 var(--display); letter-spacing: var(--track-display); }
+.tour-label p { margin: 0; color: var(--text-2); }
+.tour-label .tour-note { margin-top: var(--s3); color: var(--text); line-height: 1.5; font-size: var(--fs-md); }
+.tour-ctl { display: flex; align-items: center; gap: var(--s2); }
+.tour-progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); opacity: 0.7; transform-origin: left; animation: life linear both; }
+.overlay.in-photo > .tour-btn, .overlay.in-photo > .tour-panel, .overlay.in-photo > .title-card { display: none !important; }
+@media (max-width: 600px) {
+  .tour-btn { right: var(--s3); bottom: calc(var(--s3) + env(safe-area-inset-bottom)); }
+  .tour-panel { bottom: max(8px, env(safe-area-inset-bottom)); }
+}
 
 /* ================================================================= photo mode */
 /* Everything but the photo controls steps aside. */

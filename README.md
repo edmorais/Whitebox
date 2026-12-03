@@ -20,7 +20,9 @@ You build in a 120 × 120 × 120 m volume on a 1 m grid. You choose an outdoor s
 - **Picker and paint.** The Picker in the Edit tab turns your tool into whatever you click, in its style. *Copy style* in the inspector loads the Paint tool with a piece's material and colour.
 - **Photo mode.** Press C or the camera button: the interface steps aside for a framing overlay (screen, 16:9, 4:5, 1:1 or a postcard with the gallery's name). Choose a focal length, click to focus with real depth of field, change the look and the time of day, then take the picture at up to twice screen resolution. Save it as a PNG, or share it from a phone.
 - **Sound.** Everything you hear is synthesised in the browser, with no audio files. Pieces knock into place by material (wood, stone, glass, metal), footsteps change with the floor and the ground outside (grass, sand, snow, pavement), and each setting has its own ambience by day and night: wind, waves, birds, crickets, traffic. Rooms add reverb and muffle the outdoors. Volume and mute are in the setting and time menu.
-- **Walk mode.** Walk around the gallery at eye height, with a gentle stride, collision, stairs and a museum label for the painting in front of you.
+- **Walk mode.** Walk around the gallery at eye height, with a gentle stride, collision and stairs. The gallery's name fades in the first time you walk it. A museum label eases in when you stop in front of a painting, with the curator's note if there is one.
+- **Guided tour.** Press T or *Guided tour* and the camera glides from work to work, framing each one, with its label and note. It moves on by itself every few seconds, or step with Q and E; walking away ends it. Curators can number the stops and leave works out in the inspector; the rest follow the hanging, room by room and floor by floor.
+- **Visitors' murmur.** An optional soft murmur of other visitors indoors, in the setting and time menu.
 - **Saving.** Galleries save automatically in your browser, and you can keep several. Export any gallery as JSON to back it up or share it, and import it again later.
 - **Input.** Mouse and keyboard, or a gamepad. Phones and tablets open in a view-only walking mode.
 - **Installable app.** Whitebox is a progressive web app: install it from the browser (or with the Install button in the top bar) and it runs in its own window and works offline. The app is cached on first visit, and artwork images are cached as you view them, so galleries you have visited still show their paintings offline.
@@ -39,6 +41,8 @@ You build in a 120 × 120 × 120 m volume on a 1 m grid. You choose an outdoor s
 | Grid 1 m / 2 m | G | |
 | Quick tools | 1–0 | LB / RB |
 | Art browser | P | |
+| Guided tour: start / end, previous / next, pause | T, Q / E, Space | |
+| Photo mode, take picture | C, Enter | |
 | Build / walk | Tab or V | Ⓨ |
 | Undo / redo | Ctrl+Z / Ctrl+Y | View button |
 
@@ -56,13 +60,13 @@ An exported gallery is a JSON file with `"format": "whitebox-gallery"` and `"ver
   "environment": "meadow",
   "time": 15.5,
   "pieces":    [{ "id": "…", "kind": "wall", "x": -8, "y": 0, "z": -6, "rot": 0, "mat": "plaster", "color": "#f4f1ea" }],
-  "paintings": [{ "id": "…", "qid": "Q45585", "file": "…", "title": "The Starry Night", "pos": [-7.9, 1.5, 2.8], "face": "px", "w": 0.921, "h": 0.737, "frame": "gilded" }],
+  "paintings": [{ "id": "…", "qid": "Q45585", "file": "…", "title": "The Starry Night", "pos": [-7.9, 1.5, 2.8], "face": "px", "w": 0.921, "h": 0.737, "frame": "gilded", "note": "…", "tour": 1 }],
   "fixtures":  [{ "id": "…", "kind": "strip", "pos": [-7, 4, -5.85], "face": "ny", "axis": 0, "kelvin": 3500, "intensity": 1 }],
   "spawn": { "pos": [0, 1.62, 13], "yaw": 0, "pitch": -0.05 }
 }
 ```
 
-The coordinates are in metres. The build volume runs from −60 to 60 on X and Z, and from 0 to 120 on Y. The importer checks every value, clamps positions to the volume, and skips anything it does not recognise.
+The coordinates are in metres. The build volume runs from −60 to 60 on X and Z, and from 0 to 120 on Y. The importer checks every value, clamps positions to the volume, and skips anything it does not recognise. A painting's optional `note` (up to 600 characters) shows on its label and in the tour; `tour` sets its stop number, and 0 leaves it out.
 
 ## Development
 

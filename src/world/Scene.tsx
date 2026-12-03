@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
+import { TourController } from './TourController';
 import { AudioDriver } from '../audio/AudioDriver';
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing';
 import { EffectPass, ToneMappingMode } from 'postprocessing';
@@ -55,7 +56,7 @@ function WalkHelpers() {
     let text: string | null = null;
     if (hits.painting && (!hits.part || hits.painting.dist <= hits.part.dist + 0.1)) {
       const p = useGallery.getState().doc.paintings.find((x) => x.id === hits.painting!.paintingId);
-      if (p) text = JSON.stringify({ title: p.title, artist: p.artist ?? '', date: p.date ?? '', license: p.license ?? '', w: p.realW, h: p.realH });
+      if (p) text = JSON.stringify({ title: p.title, artist: p.artist ?? '', date: p.date ?? '', license: p.license ?? '', w: p.realW, h: p.realH, note: p.note ?? '' });
     }
     if (useUI.getState().plaque !== text) useUI.getState().set({ plaque: text });
   });
@@ -253,6 +254,7 @@ export function Scene() {
       <AudioDriver />
       {mode === 'build' && !viewOnly && !photo ? <BuildController /> : <WalkHelpers />}
       <PhotoController />
+      <TourController />
       <Effects />
       <ShaderWarmup />
     </>

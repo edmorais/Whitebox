@@ -107,6 +107,8 @@ export function docFromJSON(text: string): { doc: GalleryDoc; skipped: number } 
       w,
       h,
       frame: oneOf(p.frame, FRAMES, 'black'),
+      note: typeof p.note === 'string' && p.note.trim() ? p.note.slice(0, 600) : undefined,
+      tour: typeof p.tour === 'number' && Number.isFinite(p.tour) ? Math.max(0, Math.min(999, Math.round(p.tour))) : undefined,
     });
   }
   const fixtures: Fixture[] = [];

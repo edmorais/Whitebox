@@ -103,6 +103,10 @@ export interface Painting extends ArtRecord {
   w: number;
   h: number;
   frame: FrameStyle;
+  /** A curator's note, shown on the label and in the tour. */
+  note?: string;
+  /** Place in the guided tour: 1, 2, 3… in order; 0 leaves it out; missing follows the hanging. */
+  tour?: number;
 }
 
 export type FixtureKind = 'downlight' | 'panel' | 'pendant' | 'sconce' | 'picture' | 'strip';

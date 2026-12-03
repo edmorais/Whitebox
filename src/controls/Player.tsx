@@ -245,7 +245,7 @@ export function PlayerController() {
       if (!blocked(player.pos.x, nz, feet)) player.pos.z = nz;
 
       const ground = groundAt(player.pos.x, player.pos.z, feet);
-      if (player.grounded && Input.b.jump.pressed && !photo) {
+      if (player.grounded && Input.b.jump.pressed && !photo && !ui.tour) {
         player.vy = JUMP;
         player.grounded = false;
       }

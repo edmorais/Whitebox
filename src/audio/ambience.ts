@@ -181,3 +181,32 @@ export class Ambience {
     s.events(dayK);
   }
 }
+
+/** A soft murmur of other visitors: two voice-band noises with a speech-like flutter. */
+export class Murmur {
+  private out: GainNode | null = null;
+
+  update(on: boolean) {
+    const g = audio();
+    if (!g || g.ctx.state !== 'running') return;
+    if (!this.out) {
+      if (!on) return;
+      const { ctx } = g;
+      this.out = ctx.createGain();
+      this.out.gain.value = 0;
+      this.out.connect(g.bus.sfx); // through the room's reverb
+      const low = loop(this.out, 'pink', 'bandpass', 420, 0.9, 0.5, 0.22, 0.31, 90);
+      const high = loop(this.out, 'pink', 'bandpass', 1250, 1.6, 0.22, 0.12, 0.53, 220);
+      // Syllable-rate flutter, at rates that never line up.
+      for (const [r, depth, layer] of [[3.7, 0.12, low], [5.3, 0.08, high]] as const) {
+        const o = ctx.createOscillator();
+        o.frequency.value = r;
+        const d = ctx.createGain();
+        d.gain.value = depth;
+        o.connect(d).connect(layer.gain.gain);
+        o.start();
+      }
+    }
+    this.out.gain.setTargetAtTime(on ? 0.1 : 0, g.ctx.currentTime, 0.9);
+  }
+}

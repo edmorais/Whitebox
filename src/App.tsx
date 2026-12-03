@@ -1,4 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber';
+import { tourControls } from './world/TourController';
 import { PhotoMode, takePhoto } from './ui/PhotoMode';
 import { uiOpen } from './audio/sfx';
 import { Suspense, useEffect } from 'react';
@@ -10,7 +11,7 @@ import { applyUpdate } from './pwa';
 import { useUI } from './state/ui';
 import { ArtBrowser } from './ui/ArtBrowser';
 import { CreditsDialog, HelpDialog, SlotsDialog } from './ui/Dialogs';
-import { Crosshair, Plaque, Preparing, Toasts, TouchStick, WalkHint } from './ui/Hud';
+import { Crosshair, Plaque, Preparing, TitleCard, Toasts, TouchStick, TourButton, TourPanel, WalkHint } from './ui/Hud';
 import { ClosingContext, useLinger, usePresence as usePresenceFlag } from './ui/motion';
 import { Inspector } from './ui/Inspector';
 import { Toolbar } from './ui/Toolbar';
@@ -35,6 +36,14 @@ function GlobalActions() {
       else ui.set({ photo: false, photoFocus: null });
     }
     if (ui.photo && Input.b.shutter.pressed && !ui.photoShot) takePhoto();
+    // Guided tour: T starts or ends it, Q and E step back and on, Space pauses.
+    if (!ui.photo && ui.panel === 'none' && Input.b.tour.pressed) { if (ui.tour) tourControls.stop(); else tourControls.start(); }
+    if (ui.tour) {
+      if (Input.b.tourNext.pressed) tourControls.step(1);
+      if (Input.b.tourPrev.pressed) tourControls.step(-1);
+      if (Input.b.jump.pressed) tourControls.togglePlay();
+      if (Input.b.escape.pressed && ui.panel === 'none') tourControls.stop();
+    }
     if (ui.timeFlow) {
       const g = useGallery.getState();
       g.setTime((g.doc.time + dt * ui.timeFlow) % 24, false);
@@ -111,6 +120,9 @@ export default function App() {
         <Crosshair />
         <WalkHint />
         {mode === 'walk' && <Plaque />}
+        <TitleCard />
+        <TourButton />
+        <TourPanel />
         {viewOnly && <TouchStick />}
         {preparing && <Preparing />}
         {!preparing && !viewOnly && <Welcome />}

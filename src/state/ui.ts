@@ -67,6 +67,10 @@ interface UIState {
   quality: Quality;
   /** Photo mode: the interface hides behind a framing overlay and a camera panel. */
   photo: boolean;
+  /** The guided tour: the stop on screen and whether it moves on by itself. */
+  tour: { i: number; playing: boolean } | null;
+  /** A soft murmur of other visitors indoors while walking. */
+  murmur: boolean;
   photoFrame: PhotoFrame;
   /** Focal length, in millimetres on a full-frame camera. */
   photoMm: number;
@@ -132,6 +136,8 @@ export const useUI = create<UIState>((set, get) => ({
   quality: loadPref<Quality>('quality', IS_TOUCH ? 'low' : 'high'),
   lookOverride: loadPref<LookId | null>('lookOverride', null),
   photo: false,
+  tour: null,
+  murmur: loadPref<boolean>('murmur', false),
   photoFrame: loadPref<PhotoFrame>('photoFrame', '16:9'),
   photoMm: 35,
   photoAperture: 0.5,
@@ -155,7 +161,7 @@ export const useUI = create<UIState>((set, get) => ({
     // Leaving walk mode counts as having seen the hint.
     const seen = get().walkHintDismissed || get().mode === 'walk';
     if (seen) savePref('walkHintSeen', true);
-    set({ mode, selection: null, plaque: null, walkHintDismissed: seen });
+    set({ mode, selection: null, plaque: null, walkHintDismissed: seen, tour: null });
   },
   setTool(tool) {
     set({ tool });
@@ -166,6 +172,7 @@ export const useUI = create<UIState>((set, get) => ({
     if (p.walkHintDismissed) savePref('walkHintSeen', true);
     if (p.lookOverride !== undefined) savePref('lookOverride', p.lookOverride);
     if (p.photoFrame) savePref('photoFrame', p.photoFrame);
+    if (p.murmur !== undefined) savePref('murmur', p.murmur);
     if (p.volume !== undefined) savePref('volume', p.volume);
     if (p.muted !== undefined) savePref('muted', p.muted);
     if (p.frame) savePref('frame', p.frame);

@@ -84,6 +84,7 @@ function SceneMenu() {
   const viewOnly = useUI((s) => s.viewOnly);
   const volume = useUI((s) => s.volume);
   const muted = useUI((s) => s.muted);
+  const murmur = useUI((s) => s.murmur);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   usePopover(open, setOpen, root, '.scene-pop .env-opt, .scene-pop .look-opt');
@@ -162,6 +163,10 @@ function SceneMenu() {
             />
             <span className="pop-clock">{muted ? 'Off' : `${Math.round(volume * 100)}%`}</span>
           </div>
+          <label className="pop-check" title="A soft murmur of other visitors indoors while you walk">
+            <input type="checkbox" checked={murmur} onChange={(e) => useUI.getState().set({ murmur: e.target.checked })} />
+            Murmur of other visitors
+          </label>
         </div>
       )}
     </div>

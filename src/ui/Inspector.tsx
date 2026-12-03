@@ -22,6 +22,7 @@ function PaintingInspector({ p }: { p: Painting }) {
     update({ w: ww, h }, 'size' + p.id);
   };
   const real = p.realW || p.realH ? displaySize(p) : null;
+  const count = useGallery((s) => s.doc.paintings.length);
   return (
     <>
       <img className="thumb" src={p.thumb} alt="" />
@@ -45,6 +46,21 @@ function PaintingInspector({ p }: { p: Painting }) {
         <input type="range" min={0.3} max={8} step={0.05} value={p.pos[1]} onChange={(e) => update({ pos: [p.pos[0], +e.target.value, p.pos[2]] }, 'y' + p.id)} />
         <span className="chip">{p.pos[1].toFixed(2)} m</span>
       </div>
+      <div className="row" title="Where this work comes in the guided tour">
+        <span className="lbl">Tour</span>
+        <select
+          className="sel" value={p.tour === 0 ? 'off' : p.tour ? String(p.tour) : 'auto'}
+          onChange={(e) => { const v = e.target.value; update({ tour: v === 'auto' ? undefined : v === 'off' ? 0 : +v }); }}
+        >
+          <option value="auto">Follows the hanging</option>
+          <option value="off">Left out</option>
+          {Array.from({ length: Math.min(99, count) }, (_, i) => <option key={i} value={i + 1}>Stop {i + 1}</option>)}
+        </select>
+      </div>
+      <textarea
+        className="field note-field" rows={3} maxLength={600} placeholder="A note for the label and the guided tour"
+        value={p.note ?? ''} onChange={(e) => update({ note: e.target.value || undefined }, 'note' + p.id)}
+      />
       <div className="row">
         {real && (
           <button className="btn mini" onClick={() => setSize(real.w)} title="Back to the size recorded on Wikidata">True size</button>
