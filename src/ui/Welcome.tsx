@@ -27,7 +27,7 @@ export function Welcome() {
   return (
     <div className="scrim" onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="welcome panel" role="dialog" aria-label="Welcome">
-        <h1>Welcome to White<b>box</b></h1>
+        <h1>Welcome to <b>Whitebox</b></h1>
         <p>Build a gallery on a 120 m grid, hang real paintings from Wikimedia Commons, then walk through it.</p>
         <ol>
           <li><span className="n">1</span><div><b>Build</b><span>Pick a part in the toolbar and click, or drag for a row. Shift-drag draws a whole room. Right-drag to look, WASD to fly.</span></div></li>

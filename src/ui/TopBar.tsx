@@ -37,14 +37,13 @@ export function importFile(file: File) {
   );
 }
 
-/** A small framed-picture mark. */
+/** The mark: an open white box (a gallery room) with a gilt picture on its far wall. */
 export function Logo() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="2.5" y="4" width="19" height="16" rx="1.5" fill="#f4f1ea" />
-      <rect x="5" y="6.5" width="14" height="11" fill="#2a2f3a" />
-      <path d="M5 17.5l4.5-5 3 3 2-2 4.5 4z" fill="#e8c26a" />
-      <circle cx="15.5" cy="9.5" r="1.4" fill="#e8c26a" />
+    <svg viewBox="0 0 30 28" aria-hidden="true">
+      <path d="M15 2L28 8.5V20.5L15 27L2 20.5V8.5Z" fill="none" stroke="#f2efe8" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M2 8.5L15 15L28 8.5M15 15V27" fill="none" stroke="#f2efe8" strokeWidth="1.8" strokeLinejoin="round" opacity="0.45" />
+      <path d="M5.5 11.2l6 3v6l-6-3z" fill="#e8c26a" />
     </svg>
   );
 }
@@ -207,7 +206,7 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
     <div className="brand-menu" ref={root}>
       <button className={`brand ${open ? 'open' : ''}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} title="Menu">
         <Logo />
-        <span>White<b>box</b></span>
+        <span>Whitebox</span>
         <svg className="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
       </button>
       {pop.mounted && (

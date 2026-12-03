@@ -67,17 +67,36 @@ function postcard(photo: HTMLCanvasElement): HTMLCanvasElement {
   const base = h + pad * 2;
   g.fillStyle = '#2a2520';
   g.textBaseline = 'alphabetic';
-  g.font = `italic 500 ${Math.round(capH * 0.36)}px Fraunces, Georgia, serif`;
+  g.font = `700 ${Math.round(capH * 0.32)}px Syne, 'DM Sans', sans-serif`;
   g.fillText(doc.name, pad, base + capH * 0.42);
   g.fillStyle = '#6f675c';
-  g.font = `400 ${Math.round(capH * 0.2)}px Inter, system-ui, sans-serif`;
+  g.font = `400 ${Math.round(capH * 0.2)}px 'DM Sans', system-ui, sans-serif`;
   const env = ENVIRONMENTS[doc.environment].label;
   g.fillText(`${env} · ${fmtTime(doc.time)} · ${LOOK_META[look].label}`, pad, base + capH * 0.78);
   g.textAlign = 'right';
-  g.font = `500 ${Math.round(capH * 0.24)}px Fraunces, Georgia, serif`;
+  g.font = `700 ${Math.round(capH * 0.2)}px Syne, 'DM Sans', sans-serif`;
   g.fillStyle = '#2a2520';
-  const brand = 'Whitebox';
-  g.fillText(brand, w + pad, base + capH * 0.78);
+  (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${Math.round(capH * 0.016)}px`;
+  const brand = 'WHITEBOX';
+  const right = w + pad;
+  const baseline = base + capH * 0.78;
+  g.fillText(brand, right, baseline);
+  // The cube mark, drawn just left of the wordmark.
+  const bw = g.measureText(brand).width;
+  const s = (capH * 0.24) / 28;
+  g.save();
+  g.translate(right - bw - 30 * s - capH * 0.08, baseline - 26 * s);
+  g.scale(s, s);
+  g.lineJoin = 'round';
+  g.lineWidth = 2;
+  g.strokeStyle = '#2a2520';
+  g.stroke(new Path2D('M15 2L28 8.5V20.5L15 27L2 20.5V8.5Z'));
+  g.globalAlpha = 0.45;
+  g.stroke(new Path2D('M2 8.5L15 15L28 8.5M15 15V27'));
+  g.globalAlpha = 1;
+  g.fillStyle = '#c99a3e';
+  g.fill(new Path2D('M5.5 11.2l6 3v6l-6-3z'));
+  g.restore();
   return c;
 }
 

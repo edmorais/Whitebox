@@ -6,10 +6,20 @@ import { installInput } from './controls/input';
 import './state/structure';
 import { startPersistence } from './state/persist';
 import { startPWA } from './pwa';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/fraunces/500.css';
+// Interface: DM Sans. Display and wordmark: Syne. Latin and Latin Extended
+// only, which covers accented artwork titles while keeping the offline cache small.
+import '@fontsource/dm-sans/latin-400.css';
+import '@fontsource/dm-sans/latin-ext-400.css';
+import '@fontsource/dm-sans/latin-400-italic.css';
+import '@fontsource/dm-sans/latin-ext-400-italic.css';
+import '@fontsource/dm-sans/latin-500.css';
+import '@fontsource/dm-sans/latin-ext-500.css';
+import '@fontsource/dm-sans/latin-600.css';
+import '@fontsource/dm-sans/latin-ext-600.css';
+import '@fontsource/syne/latin-600.css';
+import '@fontsource/syne/latin-ext-600.css';
+import '@fontsource/syne/latin-700.css';
+import '@fontsource/syne/latin-ext-700.css';
 import './ui/styles.css';
 
 installInput();
