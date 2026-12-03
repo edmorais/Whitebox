@@ -3,7 +3,7 @@ import { useGallery } from '../state/gallery';
 import { ENVIRONMENTS } from '../world/Environment';
 import { LOOK_META } from '../render/looks';
 import { tourRoute } from '../world/tour';
-import { TOUR_DWELL, tourControls } from '../world/TourController';
+import { TOUR_DWELL, resumeStop, tourControls } from '../world/TourController';
 import { fmtTime } from './TopBar';
 import { uiToast } from '../audio/sfx';
 import { PIECES } from '../core/catalog';
@@ -126,11 +126,15 @@ export function TitleCard() {
 export function TourButton() {
   const mode = useUI((s) => s.mode);
   const touring = useUI((s) => !!s.tour);
-  const any = useGallery((s) => s.doc.paintings.some((p) => p.tour !== 0));
+  const doc = useGallery((s) => s.doc);
+  const slot = useGallery((s) => s.slotId);
+  const stops = useUI((s) => s.tourStops);
+  const resume = useMemo(() => resumeStop(doc, slot, stops), [doc, slot, stops]);
+  const any = doc.paintings.some((p) => p.tour !== 0);
   if (mode !== 'walk' || touring || !any) return null;
   return (
-    <button className="tour-btn panel" onClick={() => tourControls.start()} title="Guided tour (T)">
-      <Icon name="tour" size={16} /> Guided tour
+    <button className="tour-btn panel" onClick={() => tourControls.start()} title={resume ? `Resume the guided tour at stop ${resume + 1} (T)` : 'Guided tour (T)'}>
+      <Icon name="tour" size={16} /> {resume ? 'Resume tour' : 'Guided tour'}
     </button>
   );
 }

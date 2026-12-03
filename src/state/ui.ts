@@ -69,6 +69,8 @@ interface UIState {
   photo: boolean;
   /** The guided tour: the stop on screen and whether it moves on by itself. */
   tour: { i: number; playing: boolean } | null;
+  /** Where each gallery's tour was left (gallery slot → painting id), to resume it there. */
+  tourStops: Record<string, string>;
   /** A soft murmur of other visitors indoors while walking. */
   murmur: boolean;
   photoFrame: PhotoFrame;
@@ -137,6 +139,7 @@ export const useUI = create<UIState>((set, get) => ({
   lookOverride: loadPref<LookId | null>('lookOverride', null),
   photo: false,
   tour: null,
+  tourStops: {},
   murmur: loadPref<boolean>('murmur', false),
   photoFrame: loadPref<PhotoFrame>('photoFrame', '16:9'),
   photoMm: 35,

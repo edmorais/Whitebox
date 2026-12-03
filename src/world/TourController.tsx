@@ -5,6 +5,7 @@ import { glideTo, player } from '../controls/Player';
 import { useGallery } from '../state/gallery';
 import { useUI } from '../state/ui';
 import { tourRoute, viewpoint } from './tour';
+import type { GalleryDoc } from '../core/types';
 
 /** How long the tour lingers at each work when it plays by itself. */
 export const TOUR_DWELL = 11;
@@ -23,6 +24,9 @@ export function TourController() {
     if (!p) { useUI.getState().set({ tour: null }); return; }
     if (st.current.last === tour.i) return;
     st.current.last = tour.i;
+    // Remember the stop, so leaving and starting again picks up here.
+    const ui = useUI.getState(), slot = useGallery.getState().slotId;
+    if (ui.tourStops[slot] !== p.id) ui.set({ tourStops: { ...ui.tourStops, [slot]: p.id } });
     const v = viewpoint(p);
     glideTo(v.pos, v.yaw, v.pitch, 1.8);
     st.current.arrivedAt = performance.now() / 1000 + 1.8;
@@ -44,13 +48,25 @@ export function TourController() {
   return null;
 }
 
+/**
+ * Where a new tour starts: the stop the visitor left it at, or the beginning
+ * if there is none or the last tour got to the end.
+ */
+export function resumeStop(doc: GalleryDoc, slot: string, stops: Record<string, string>) {
+  const route = tourRoute(doc);
+  const i = route.findIndex((p) => p.id === stops[slot]);
+  return i > 0 && i < route.length - 1 ? i : 0;
+}
+
 /** Tour controls shared by the keyboard and the on-screen panel. */
 export const tourControls = {
   start() {
     const ui = useUI.getState();
     if (!useGallery.getState().doc.paintings.some((p) => p.tour !== 0)) { ui.toast('This gallery has no works to tour yet.'); return; }
+    const g = useGallery.getState();
+    const i = resumeStop(g.doc, g.slotId, ui.tourStops);
     if (ui.mode !== 'walk') ui.setMode('walk');
-    useUI.getState().set({ tour: { i: 0, playing: true }, panel: 'none', photo: false });
+    useUI.getState().set({ tour: { i, playing: true }, panel: 'none', photo: false });
   },
   stop() { useUI.getState().set({ tour: null }); },
   step(delta: number) {
