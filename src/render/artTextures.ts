@@ -42,7 +42,9 @@ function acquire(url: string): Entry {
     () =>
       new Promise<THREE.Texture | null>((resolve) => {
         loader.load(
-          url,
+          // thumb.wikimedia.org can refuse thumbnail paths that upload.wikimedia.org serves;
+          // galleries saved earlier still carry the old host.
+          url.replace(/^https:\/\/thumb\.wikimedia\.org\//, 'https://upload.wikimedia.org/'),
           (t) => {
             t.colorSpace = THREE.SRGBColorSpace;
             t.anisotropy = maxAniso;

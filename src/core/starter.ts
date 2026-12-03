@@ -6,7 +6,8 @@ import { PIECES } from './catalog';
 
 // A small first gallery so a new player has something to walk around and edit.
 
-const T = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/';
+// upload.wikimedia.org serves these hand-built thumbnail paths; thumb.wikimedia.org can refuse them.
+const T = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
 const art = (o: Omit<ArtRecord, 'thumb' | 'full' | 'pageUrl' | 'license'> & { path: string }): ArtRecord => {
   const name = o.path.split('/').pop()!;
   return {
