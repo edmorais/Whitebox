@@ -176,10 +176,11 @@
   "realW": 3.849,
   "realH": 2.055,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/The_Garden_of_Earthly_Delights_by_Bosch_High_Resolution_2.jpg/500px-The_Garden_of_Earthly_Delights_by_Bosch_High_Resolution_2.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/The_Garden_of_Earthly_Delights_by_Bosch_High_Resolution_2.jpg/1280px-The_Garden_of_Earthly_Delights_by_Bosch_High_Resolution_2.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/The_Garden_of_Earthly_Delights_by_Bosch_High_Resolution_2.jpg/3840px-The_Garden_of_Earthly_Delights_by_Bosch_High_Resolution_2.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:The_Garden_of_Earthly_Delights_by_Bosch_High_Resolution_2.jpg",
   "aspect": 1.7734,
-  "license": "Public domain"
+  "license": "Public domain",
+  "fullWidth": 3840
  },
  "descent": {
   "qid": "Q2667782",
@@ -190,10 +191,11 @@
   "realW": 6.22,
   "realH": 4.21,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Peter_Paul_Rubens_-_Descent_from_the_Cross_-_WGA20212.jpg/500px-Peter_Paul_Rubens_-_Descent_from_the_Cross_-_WGA20212.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Peter_Paul_Rubens_-_Descent_from_the_Cross_-_WGA20212.jpg/1280px-Peter_Paul_Rubens_-_Descent_from_the_Cross_-_WGA20212.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Peter_Paul_Rubens_-_Descent_from_the_Cross_-_WGA20212.jpg/3840px-Peter_Paul_Rubens_-_Descent_from_the_Cross_-_WGA20212.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_-_Descent_from_the_Cross_-_WGA20212.jpg",
   "aspect": 1.7079,
-  "license": "Public domain"
+  "license": "Public domain",
+  "fullWidth": 3840
  },
  "caravjudith": {
   "qid": "Q2470123",
@@ -232,10 +234,11 @@
   "realW": null,
   "realH": null,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Peter_Paul_Rubens_115.jpg/500px-Peter_Paul_Rubens_115.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Peter_Paul_Rubens_115.jpg/1280px-Peter_Paul_Rubens_115.jpg",
+  "full": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Peter_Paul_Rubens_115.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_115.jpg",
   "aspect": 1.9189,
-  "license": "Public domain"
+  "license": "Public domain",
+  "fullWidth": 3051
  },
  "swing": {
   "qid": "Q2629559",
@@ -582,10 +585,11 @@
   "realW": 3.746,
   "realH": 1.391,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Gauguin_-_Where_Do_We_Come_From%3F_What_Are_We%3F_Where_Are_We_Going%3F_%281897-98%29.jpg/500px-Gauguin_-_Where_Do_We_Come_From%3F_What_Are_We%3F_Where_Are_We_Going%3F_%281897-98%29.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Gauguin_-_Where_Do_We_Come_From%3F_What_Are_We%3F_Where_Are_We_Going%3F_%281897-98%29.jpg/1280px-Gauguin_-_Where_Do_We_Come_From%3F_What_Are_We%3F_Where_Are_We_Going%3F_%281897-98%29.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Gauguin_-_Where_Do_We_Come_From%3F_What_Are_We%3F_Where_Are_We_Going%3F_%281897-98%29.jpg/3840px-Gauguin_-_Where_Do_We_Come_From%3F_What_Are_We%3F_Where_Are_We_Going%3F_%281897-98%29.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:Gauguin_-_Where_Do_We_Come_From%3F_What_Are_We%3F_Where_Are_We_Going%3F_(1897-98).jpg",
   "aspect": 2.7177,
-  "license": "Public domain"
+  "license": "Public domain",
+  "fullWidth": 3840
  },
  "scream": {
   "qid": "Q18891156",
@@ -819,10 +823,11 @@
   "realW": null,
   "realH": null,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg/500px-Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg/1280px-Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg/3840px-Takiyasha_the_Witch_and_the_Skeleton_Spectre%2C_by_Utagawa_Kuniyoshi.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:Takiyasha_the_Witch_and_the_Skeleton_Spectre,_by_Utagawa_Kuniyoshi.jpg",
   "aspect": 2.011,
-  "license": "Public domain"
+  "license": "Public domain",
+  "fullWidth": 3840
  },
  "judith": {
   "qid": "Q3769169",
@@ -959,10 +964,11 @@
   "realW": 5.067,
   "realH": 2.445,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Rosa_Bonheur%2C_The_Horse_Fair%2C_1852%E2%80%9355.jpg/500px-Rosa_Bonheur%2C_The_Horse_Fair%2C_1852%E2%80%9355.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Rosa_Bonheur%2C_The_Horse_Fair%2C_1852%E2%80%9355.jpg/1280px-Rosa_Bonheur%2C_The_Horse_Fair%2C_1852%E2%80%9355.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Rosa_Bonheur%2C_The_Horse_Fair%2C_1852%E2%80%9355.jpg/3840px-Rosa_Bonheur%2C_The_Horse_Fair%2C_1852%E2%80%9355.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:Rosa_Bonheur,_The_Horse_Fair,_1852%E2%80%9355.jpg",
   "aspect": 2.1115,
-  "license": "Public domain"
+  "license": "Public domain",
+  "fullWidth": 3840
  },
  "cassatt": {
   "qid": "Q3172226",
@@ -1309,23 +1315,109 @@
   "realW": 5.28,
   "realH": 0.248,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Alongtheriver_QingMing.jpg/500px-Alongtheriver_QingMing.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Alongtheriver_QingMing.jpg/1280px-Alongtheriver_QingMing.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Alongtheriver_QingMing.jpg/3840px-Alongtheriver_QingMing.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:Alongtheriver_QingMing.jpg",
   "aspect": 21.3411,
+  "license": "Public domain",
+  "fullWidth": 3840
+ },
+ "hanxizai": {
+  "qid": "Q7194972",
+  "title": "The Night Revels of Han Xizai",
+  "artist": "Gu Hongzhong",
+  "date": "960s",
+  "file": "Gu Hongzhong's Night Revels 1 edit.jpg",
+  "realW": 3.355,
+  "realH": 0.287,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Gu_Hongzhong%27s_Night_Revels_1_edit.jpg/500px-Gu_Hongzhong%27s_Night_Revels_1_edit.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Gu_Hongzhong%27s_Night_Revels_1_edit.jpg/3840px-Gu_Hongzhong%27s_Night_Revels_1_edit.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:Gu_Hongzhong%27s_Night_Revels_1_edit.jpg",
+  "aspect": 11.9192,
+  "license": "Public domain",
+  "fullWidth": 3840
+ },
+ "qiaohua": {
+  "qid": "Q59168132",
+  "title": "Autumn colors on the Qiao and Hua mountains",
+  "artist": "Zhao Mengfu",
+  "date": "1295",
+  "file": "2a Zhao Mengfu Autumn Colors on the Qiao and Hua Mountains (central part)Handscroll, ink and colors on paper, 28.4 x 93.2 cm National Palace Museum, Taipei.jpg",
+  "realW": 0.932,
+  "realH": 0.284,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/2a_Zhao_Mengfu_Autumn_Colors_on_the_Qiao_and_Hua_Mountains_%28central_part%29Handscroll%2C_ink_and_colors_on_paper%2C_28.4_x_93.2_cm_National_Palace_Museum%2C_Taipei.jpg/500px-2a_Zhao_Mengfu_Autumn_Colors_on_the_Qiao_and_Hua_Mountains_%28central_part%29Handscroll%2C_ink_and_colors_on_paper%2C_28.4_x_93.2_cm_National_Palace_Museum%2C_Taipei.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/2a_Zhao_Mengfu_Autumn_Colors_on_the_Qiao_and_Hua_Mountains_%28central_part%29Handscroll%2C_ink_and_colors_on_paper%2C_28.4_x_93.2_cm_National_Palace_Museum%2C_Taipei.jpg/3840px-2a_Zhao_Mengfu_Autumn_Colors_on_the_Qiao_and_Hua_Mountains_%28central_part%29Handscroll%2C_ink_and_colors_on_paper%2C_28.4_x_93.2_cm_National_Palace_Museum%2C_Taipei.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:2a_Zhao_Mengfu_Autumn_Colors_on_the_Qiao_and_Hua_Mountains_(central_part)Handscroll,_ink_and_colors_on_paper,_28.4_x_93.2_cm_National_Palace_Museum,_Taipei.jpg",
+  "aspect": 17.9113,
+  "license": "Public domain",
+  "fullWidth": 3840
+ },
+ "xiaoxiang": {
+  "qid": "Q47507824",
+  "title": "Xiao and Xiang Rivers",
+  "artist": "Dong Yuan",
+  "date": "10th century",
+  "file": "Xiao and Xiang rivers.jpg",
+  "realW": null,
+  "realH": null,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Xiao_and_Xiang_rivers.jpg/500px-Xiao_and_Xiang_rivers.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Xiao_and_Xiang_rivers.jpg/3840px-Xiao_and_Xiang_rivers.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:Xiao_and_Xiang_rivers.jpg",
+  "aspect": 2.825,
+  "license": "Public domain",
+  "fullWidth": 3840
+ },
+ "riverbank": {
+  "qid": "Q78872061",
+  "title": "Riverbank",
+  "artist": "Dong Yuan",
+  "file": "Dong Yuan - Riverbank - 2016.750 - Metropolitan Museum of Art.jpg",
+  "realW": null,
+  "realH": null,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Dong_Yuan_-_Riverbank_-_2016.750_-_Metropolitan_Museum_of_Art.jpg/500px-Dong_Yuan_-_Riverbank_-_2016.750_-_Metropolitan_Museum_of_Art.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Dong_Yuan_-_Riverbank_-_2016.750_-_Metropolitan_Museum_of_Art.jpg/1280px-Dong_Yuan_-_Riverbank_-_2016.750_-_Metropolitan_Museum_of_Art.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:Dong_Yuan_-_Riverbank_-_2016.750_-_Metropolitan_Museum_of_Art.jpg",
+  "aspect": 0.6945,
   "license": "Public domain"
  },
- "thousandli": {
-  "qid": "Q112971367",
-  "title": "A Thousand Li of Rivers and Mountains",
-  "artist": "Wang Xi",
-  "date": "1113",
-  "file": "王希孟千里江山图卷.png",
-  "realW": 11.915,
-  "realH": 0.513,
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/%E7%8E%8B%E5%B8%8C%E5%AD%9F%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1%E5%9B%BE%E5%8D%B7.png/500px-%E7%8E%8B%E5%B8%8C%E5%AD%9F%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1%E5%9B%BE%E5%8D%B7.png",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/%E7%8E%8B%E5%B8%8C%E5%AD%9F%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1%E5%9B%BE%E5%8D%B7.png/1280px-%E7%8E%8B%E5%B8%8C%E5%AD%9F%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1%E5%9B%BE%E5%8D%B7.png",
-  "pageUrl": "https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E5%B8%8C%E5%AD%9F%E5%8D%83%E9%87%8C%E6%B1%9F%E5%B1%B1%E5%9B%BE%E5%8D%B7.png",
-  "aspect": 25.1664,
+ "listenqin": {
+  "qid": "Q116459640",
+  "title": "Listening to the Qin",
+  "artist": "Emperor Huizong of Song",
+  "file": "赵佶听琴图轴.png",
+  "realW": 0.513,
+  "realH": 1.472,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/%E8%B5%B5%E4%BD%B6%E5%90%AC%E7%90%B4%E5%9B%BE%E8%BD%B4.png/500px-%E8%B5%B5%E4%BD%B6%E5%90%AC%E7%90%B4%E5%9B%BE%E8%BD%B4.png",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/%E8%B5%B5%E4%BD%B6%E5%90%AC%E7%90%B4%E5%9B%BE%E8%BD%B4.png/1280px-%E8%B5%B5%E4%BD%B6%E5%90%AC%E7%90%B4%E5%9B%BE%E8%BD%B4.png",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:%E8%B5%B5%E4%BD%B6%E5%90%AC%E7%90%B4%E5%9B%BE%E8%BD%B4.png",
+  "aspect": 0.3762,
+  "license": "Public domain"
+ },
+ "lamplight": {
+  "qid": "Q121362721",
+  "title": "Waiting for Guests by Lamplight",
+  "artist": "Ma Lin",
+  "date": "1250",
+  "file": "Ma Lin Guests.jpg",
+  "realW": 0.252,
+  "realH": 0.248,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Ma_Lin_Guests.jpg/500px-Ma_Lin_Guests.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Ma_Lin_Guests.jpg/1280px-Ma_Lin_Guests.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:Ma_Lin_Guests.jpg",
+  "aspect": 1.0253,
+  "license": "Public domain"
+ },
+ "rongxi": {
+  "qid": "Q121366761",
+  "title": "The Jung-hsi Studio",
+  "artist": "Ni Zan",
+  "date": "1372",
+  "file": "Ni Zan. The Rongxi Studio.1372. 74,7x35,3. National Palace Museum, Taipei.jpg",
+  "realW": 0.355,
+  "realH": 0.747,
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Ni_Zan._The_Rongxi_Studio.1372._74%2C7x35%2C3._National_Palace_Museum%2C_Taipei.jpg/500px-Ni_Zan._The_Rongxi_Studio.1372._74%2C7x35%2C3._National_Palace_Museum%2C_Taipei.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Ni_Zan._The_Rongxi_Studio.1372._74%2C7x35%2C3._National_Palace_Museum%2C_Taipei.jpg/1280px-Ni_Zan._The_Rongxi_Studio.1372._74%2C7x35%2C3._National_Palace_Museum%2C_Taipei.jpg",
+  "pageUrl": "https://commons.wikimedia.org/wiki/File:Ni_Zan._The_Rongxi_Studio.1372._74,7x35,3._National_Palace_Museum,_Taipei.jpg",
+  "aspect": 0.4867,
   "license": "Public domain"
  },
  "mayuan": {
@@ -1337,10 +1429,11 @@
   "realW": 0.431,
   "realH": 0.274,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/%E5%90%8D%E7%BB%98%E9%9B%86%E7%8F%8D%E5%86%8C_13_%E5%8D%97%E5%AE%8B_%E9%A9%AC%E8%BF%9C_%E5%B1%B1%E5%BE%84%E6%98%A5%E8%A1%8C.jpg/500px-%E5%90%8D%E7%BB%98%E9%9B%86%E7%8F%8D%E5%86%8C_13_%E5%8D%97%E5%AE%8B_%E9%A9%AC%E8%BF%9C_%E5%B1%B1%E5%BE%84%E6%98%A5%E8%A1%8C.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/%E5%90%8D%E7%BB%98%E9%9B%86%E7%8F%8D%E5%86%8C_13_%E5%8D%97%E5%AE%8B_%E9%A9%AC%E8%BF%9C_%E5%B1%B1%E5%BE%84%E6%98%A5%E8%A1%8C.jpg/1280px-%E5%90%8D%E7%BB%98%E9%9B%86%E7%8F%8D%E5%86%8C_13_%E5%8D%97%E5%AE%8B_%E9%A9%AC%E8%BF%9C_%E5%B1%B1%E5%BE%84%E6%98%A5%E8%A1%8C.jpg",
+  "full": "https://upload.wikimedia.org/wikipedia/commons/1/12/%E5%90%8D%E7%BB%98%E9%9B%86%E7%8F%8D%E5%86%8C_13_%E5%8D%97%E5%AE%8B_%E9%A9%AC%E8%BF%9C_%E5%B1%B1%E5%BE%84%E6%98%A5%E8%A1%8C.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:%E5%90%8D%E7%BB%98%E9%9B%86%E7%8F%8D%E5%86%8C_13_%E5%8D%97%E5%AE%8B_%E9%A9%AC%E8%BF%9C_%E5%B1%B1%E5%BE%84%E6%98%A5%E8%A1%8C.jpg",
   "aspect": 1.6179,
-  "license": "Public domain"
+  "license": "Public domain",
+  "fullWidth": 3116
  },
  "cranes": {
   "qid": "Q60992034",
@@ -1364,10 +1457,11 @@
   "realW": null,
   "realH": null,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96%28%E7%84%A1%E7%94%A8%E5%B8%AB%E5%8D%B7%29.jpg/500px-%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96%28%E7%84%A1%E7%94%A8%E5%B8%AB%E5%8D%B7%29.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96%28%E7%84%A1%E7%94%A8%E5%B8%AB%E5%8D%B7%29.jpg/1280px-%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96%28%E7%84%A1%E7%94%A8%E5%B8%AB%E5%8D%B7%29.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96%28%E7%84%A1%E7%94%A8%E5%B8%AB%E5%8D%B7%29.jpg/3840px-%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96%28%E7%84%A1%E7%94%A8%E5%B8%AB%E5%8D%B7%29.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:%E5%AF%8C%E6%98%A5%E5%B1%B1%E5%B1%85%E5%9C%96(%E7%84%A1%E7%94%A8%E5%B8%AB%E5%8D%B7).jpg",
   "aspect": 29.0378,
-  "license": "Public domain"
+  "license": "Public domain",
+  "fullWidth": 3840
  },
  "licheng": {
   "qid": "Q28808948",
@@ -1476,10 +1570,11 @@
   "realW": 5.86,
   "realH": 2.53,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Hugo_van_der_Goes_004.jpg/500px-Hugo_van_der_Goes_004.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Hugo_van_der_Goes_004.jpg/1280px-Hugo_van_der_Goes_004.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Hugo_van_der_Goes_004.jpg/3840px-Hugo_van_der_Goes_004.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:Hugo_van_der_Goes_004.jpg",
   "aspect": 2.3473,
-  "license": "Public domain"
+  "license": "Public domain",
+  "fullWidth": 3840
  },
  "haywaintrip": {
   "qid": "Q2213811",
@@ -1728,10 +1823,11 @@
   "realW": 1.41,
   "realH": 0.727,
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/I_lock_my_door_upon_myself_Fernand_Khnopff_1891.jpg/500px-I_lock_my_door_upon_myself_Fernand_Khnopff_1891.jpg",
-  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/I_lock_my_door_upon_myself_Fernand_Khnopff_1891.jpg/1280px-I_lock_my_door_upon_myself_Fernand_Khnopff_1891.jpg",
+  "full": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/I_lock_my_door_upon_myself_Fernand_Khnopff_1891.jpg/3840px-I_lock_my_door_upon_myself_Fernand_Khnopff_1891.jpg",
   "pageUrl": "https://commons.wikimedia.org/wiki/File:I_lock_my_door_upon_myself_Fernand_Khnopff_1891.jpg",
   "aspect": 1.9811,
-  "license": "CC BY-SA 4.0"
+  "license": "CC BY-SA 4.0",
+  "fullWidth": 3840
  },
  "brides": {
   "qid": "Q17747425",

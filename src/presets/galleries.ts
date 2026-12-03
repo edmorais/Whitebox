@@ -453,17 +453,20 @@ export function inkAndGold(): GalleryDoc {
   b.piece('bench', -5, 0, -1, 1, S('walnut'));
   b.piece('bench', 4, 0, -1, 1, S('walnut'));
 
-  // Long scrolls along the north wall, hung low as if on a table.
-  b.row(['qingming', 'thousandli', 'fuchun'], face('z', Z1, -1, 0), -13.6, 13.6, 'none', { light: false });
-  // Hanging scrolls either side of the gate, album leaves to the west.
+  // Handscrolls along the north wall, unrolled at eye height.
+  b.row(['xiaoxiang', 'qingming', 'hanxizai', 'fuchun'], face('z', Z1, -1, 0), -13.6, 13.6, 'none', { light: false });
+  // The great Song hanging scrolls either side of the gate.
   b.row(['fankuan'], face('z', Z0, 1, 0), -13.6, -2.6, 'walnut', { light: false });
   b.row(['guoxi'], face('z', Z0, 1, 0), 2.6, 13.6, 'walnut', { light: false });
-  b.row(['licheng', 'mayuan', 'cranes'], face('x', X0, 1, 0), -13, 5, 'walnut');
-  // A Mughal painting to the east; Persian miniatures up in the tower.
-  b.row(['sufi'], face('x', X1, -1, 0), -6, 6, 'gilded', { scale: 1.6 });
+  // More hanging scrolls to the west.
+  b.row(['riverbank', 'licheng', 'listenqin', 'rongxi'], face('x', X0, 1, 0), -13, 13, 'walnut');
+  // Album leaves to the east, and a Mughal painting; Persian miniatures up in the tower.
+  b.row(['mayuan', 'lamplight', 'cranes'], face('x', X1, -1, 0), -13, 4, 'walnut');
+  b.hang('sufi', face('x', X1, -1, 0), 9, 'gilded', { scale: 1.6 });
   b.row(['yusuf', 'rezalovers'], face('z', Z1, -1, 4), -13.6, -6.4, 'gilded', { scale: 1.6 });
 
-  b.wash(face('z', Z1, -1, 0), X0, X1, 3.85, { kelvin: 3200, intensity: 1.15 });
+  // The scroll wall gets extra light: long works have no picture lights of their own.
+  b.wash(face('z', Z1, -1, 0), X0, X1, 3.85, { kelvin: 3400, intensity: 2.2 });
   b.wash(face('z', Z0, 1, 0), X0, X1, 3.85, { kelvin: 3200, intensity: 1.15 });
   b.wash(face('x', X0, 1, 0), Z0, Z1, 3.85, { kelvin: 3200, intensity: 1.15 });
   b.wash(face('x', X1, -1, 0), Z0, Z1, 3.85, { kelvin: 3200, intensity: 1.15 });
@@ -612,6 +615,6 @@ export const PRESETS: Preset[] = [
   { id: 'nouveau', title: 'Art Nouveau and Symbolism', blurb: 'A glass-and-iron winter garden by the sea: Klimt, Moreau and Böcklin on green screens, and Mucha seen from a bridge.', build: artNouveau },
   { id: 'abstraction', title: 'Toward Abstraction', blurb: 'A white cube with a spiral of ramps around an open void, climbing from Kandinsky and Marc to Malevich\'s Black Square. Best in the Model look.', build: towardAbstraction },
   { id: 'japan', title: 'Japanese Prints', blurb: 'Three stacked timber pavilions with deep eaves, for Hokusai, Hiroshige and Utamaro at true size.', build: japanesePrints },
-  { id: 'inkgold', title: 'Ink and Gold', blurb: 'A courtyard house in the desert at dusk: Song and Yuan scrolls up to 12 m long, and Persian miniatures in a lapis tower on the roof.', build: inkAndGold },
+  { id: 'inkgold', title: 'Ink and Gold', blurb: 'A courtyard house in the desert at dusk: Song and Yuan handscrolls up to 6 m long, great hanging scrolls, and Persian miniatures in a lapis tower on the roof.', build: inkAndGold },
   { id: 'women', title: 'Women Artists', blurb: 'An atrium tower, one era per floor, from Artemisia Gentileschi to Hilma af Klint, with a roof terrace over the city.', build: womenArtists },
 ];

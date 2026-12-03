@@ -40,7 +40,7 @@ const LONG_SIDE: Record<string, number> = {
   thunder: 0.38, ejiri: 0.38, shower: 0.38, plum: 0.38, fireworks: 0.38, kambara: 0.38, beauties: 0.38,
   takiyasha: 1.08, stvictoire: 0.92, rubensparis: 1.94,
   // Later presets.
-  cranes: 1.38, fuchun: 6.37, rezalovers: 0.18, suprem: 0.89, yusuf: 0.3, brides: 0.98,
+  cranes: 1.38, fuchun: 6.37, rezalovers: 0.18, suprem: 0.89, yusuf: 0.3, brides: 0.98, riverbank: 2.21, xiaoxiang: 1.41,
 };
 
 /** Size a work hangs at: real size when known, else a typical size for it, else 1 m on the long side. */

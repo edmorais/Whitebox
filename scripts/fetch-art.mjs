@@ -115,7 +115,13 @@ const WORKS = {
   fankuan: ['Travelers among Mountains and Streams', 'Fan Kuan'],
   guoxi: ['Early Spring Guo Xi', 'Guo Xi'],
   qingming: ['Along the River During the Qingming Festival', 'Zhang Zeduan'],
-  thousandli: ['A Thousand Li of Rivers and Mountains', 'Wang', 'Q112971367'],
+  hanxizai: ['The Night Revels of Han Xizai', 'Gu', 'Q7194972'],
+  qiaohua: ['Autumn Colors on the Qiao and Hua Mountains', 'Zhao', 'Q59168132'],
+  xiaoxiang: ['Xiao and Xiang Rivers', 'Dong', 'Q47507824'],
+  riverbank: ['Riverbank', 'Dong', 'Q78872061'],
+  listenqin: ['Listening to the Qin', 'Huizong', 'Q116459640'],
+  lamplight: ['Waiting for Guests by Lamplight', 'Ma Lin', 'Q121362721'],
+  rongxi: ['The Rongxi Studio', 'Ni Zan', 'Q121366761'],
   mayuan: ['Walking on a Mountain Path in Spring', 'Ma Yuan'],
   cranes: ['Auspicious Cranes', 'Huizong', 'Q60992034'],
   fuchun: ['Dwelling in the Fuchun Mountains', 'Huang Gongwang'],
@@ -247,6 +253,27 @@ for (let i = 0; i < keys.length; i += 40) {
       chosen[k].pageUrl = ii.descriptionurl;
       chosen[k].aspect = Math.round((ii.width / ii.height) * 10000) / 10000;
       chosen[k].license = strip(ii.extmetadata?.LicenseShortName?.value ?? 'See Commons');
+    }
+  }
+}
+
+// Wide works (handscrolls, triptychs) need far more pixels across than the
+// default 1280: fetch the largest size Commons serves (3840 px) for them.
+const wide = Object.keys(chosen).filter((k) => chosen[k].aspect >= 1.6 && !chosen[k].fullWidth);
+for (let i = 0; i < wide.length; i += 40) {
+  const batch = wide.slice(i, i + 40);
+  const r = await api(COMMONS, { action: 'query', titles: batch.map((k) => 'File:' + chosen[k].file).join('|'), prop: 'imageinfo', iiprop: 'url|size', iiurlwidth: '3840' });
+  const byTitle = new Map();
+  for (const n of r.query.normalized ?? []) byTitle.set(n.to, n.from);
+  for (const page of r.query.pages) {
+    const ii = page.imageinfo?.[0];
+    if (!ii) continue;
+    const from = (byTitle.get(page.title) ?? page.title).replace(/^File:/, '');
+    for (const k of batch) {
+      if (chosen[k].file !== from && chosen[k].file.replace(/_/g, ' ') !== page.title.replace(/^File:/, '')) continue;
+      const big = ii.thumburl && ii.thumbwidth <= ii.width ? ii.thumburl : ii.url;
+      chosen[k].full = big.split('?')[0];
+      chosen[k].fullWidth = Math.min(ii.thumbwidth ?? ii.width, ii.width);
     }
   }
 }
