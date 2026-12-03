@@ -190,10 +190,10 @@ export function HelpDialog() {
             <dt>Click / left-drag</dt><dd>Look around. A click captures the mouse (<kbd>Esc</kbd> releases it); dragging works too</dd>
             <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk</dd>
             <dt><kbd>Shift</kbd></dt><dd>Run</dd>
-            <dt><kbd>Space</kbd></dt><dd>Jump</dd>
+            <dt><kbd>Space</kbd></dt><dd>Jump, or pause the guided tour</dd>
             <dt><kbd>T</kbd></dt><dd>Start or end the guided tour</dd>
-            <dt><kbd>Q</kbd> / <kbd>E</kbd></dt><dd>Previous, next work on the tour (<kbd>Space</kbd> pauses)</dd>
-            <dt><kbd>C</kbd></dt><dd>Photo mode (<kbd>Enter</kbd> takes the picture)</dd>
+            <dt><kbd>Q</kbd> / <kbd>E</kbd></dt><dd>Previous, next work on the tour</dd>
+            <dt><kbd>C</kbd>, <kbd>Enter</kbd></dt><dd>Photo mode, take the picture</dd>
             <dt><kbd>Tab</kbd> / <kbd>V</kbd></dt><dd>Switch between Build and Walk</dd>
           </dl>
           <h4 style={{ marginTop: 16 }}>Gamepad</h4>
@@ -211,6 +211,7 @@ export function HelpDialog() {
           <p className="small muted" style={{ margin: 0 }}>Phones and tablets are for visiting: left thumb walks, drag elsewhere to look.</p>
         </div>
       </div>
+      <p className="byline">Whitebox is made by Eduardo Morais and Claude</p>
     </Dialog>
   );
 }

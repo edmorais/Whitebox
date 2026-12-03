@@ -6,6 +6,7 @@ import { installInput } from './controls/input';
 import './state/structure';
 import { startPersistence } from './state/persist';
 import { startPWA } from './pwa';
+import { startDesktop } from './desktop';
 // Interface: DM Sans. Display and wordmark: Syne. Latin and Latin Extended
 // only, which covers accented artwork titles while keeping the offline cache small.
 import '@fontsource/dm-sans/latin-400.css';
@@ -22,6 +23,7 @@ import '@fontsource/syne/latin-700.css';
 import '@fontsource/syne/latin-ext-700.css';
 import './ui/styles.css';
 
+startDesktop();
 installInput();
 installAudio();
 createRoot(document.getElementById('root')!).render(

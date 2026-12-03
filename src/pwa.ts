@@ -1,5 +1,6 @@
 import { registerSW } from 'virtual:pwa-register';
 import { useUI } from './state/ui';
+import { isDesktop } from './desktop';
 
 // Service worker and install support. The app works offline once loaded:
 // the shell is precached, and artwork images are cached as you view them.
@@ -13,7 +14,8 @@ let deferred: InstallPrompt | null = null;
 let update: ((reload?: boolean) => Promise<void>) | null = null;
 
 export function startPWA() {
-  if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
+  // The desktop app ships its files itself, so it needs no service worker.
+  if (!('serviceWorker' in navigator) || import.meta.env.DEV || isDesktop) return;
   update = registerSW({
     onNeedRefresh() {
       useUI.getState().set({ updateReady: true });

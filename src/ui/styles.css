@@ -540,6 +540,9 @@ kbd { display: inline-block; min-width: 20px; padding: 1px var(--s2); border-rad
 .welcome li b { display: block; font-weight: 600; }
 .welcome li span { color: var(--text-2); font-size: var(--fs-md); }
 .welcome .actions { display: flex; gap: var(--s3); justify-content: flex-end; margin-top: var(--s1); }
+.byline { margin: 0; padding-top: var(--s3); border-top: 1px solid var(--line); font-size: var(--fs-sm); color: var(--text-3); letter-spacing: 0.02em; }
+.welcome .byline { color: var(--text-3); }
+.help-cols + .byline { margin-top: var(--s4); }
 .welcome-wrap .scrim, .scrim:has(.welcome) { background: rgba(0, 0, 0, 0.3); }
 
 /* ============================================================ visitor experience */

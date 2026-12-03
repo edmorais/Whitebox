@@ -97,6 +97,15 @@ The service worker and web manifest come from `vite-plugin-pwa` (configured in `
 
 The workflow in `.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`. To turn it on, go to **Settings → Pages** in the repository and set **Source** to **GitHub Actions**.
 
+### Windows desktop app
+
+Whitebox also builds as a Windows desktop app with [Tauri 2](https://tauri.app) (the `src-tauri` folder). It is the same page in a native window: it needs no service worker, and web links open in your browser.
+
+- **On GitHub:** the workflow in `.github/workflows/desktop.yml` builds an NSIS installer (`.exe`) and an `.msi`. Run *Windows desktop build* from the **Actions** tab and download the `whitebox-windows` artifact, or push a version tag (`git tag v0.2.0`, then `git push --tags`) to attach the installers to a draft release.
+- **Locally:** install [Rust](https://rustup.rs) and the [Tauri prerequisites](https://tauri.app/start/prerequisites/), then run `npm run tauri dev` for a window on the dev server, or `npm run desktop` to build the installers into `src-tauri/target/release/bundle/`.
+
+The installers are not code-signed, so Windows SmartScreen warns on first run (*More info → Run anyway*).
+
 ## Credits
 
 - Artwork images come from [Wikimedia Commons](https://commons.wikimedia.org) and are used under their own free licences. Most are public domain. The in-game **Art credits** panel lists each work with its licence and a link to its source.

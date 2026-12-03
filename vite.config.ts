@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const DAY = 24 * 60 * 60;
+/** Set by the Tauri CLI while it builds the Windows desktop app. */
+const DESKTOP = !!process.env.TAURI_ENV_PLATFORM;
 
 export default defineConfig({
   plugins: [
@@ -10,6 +12,8 @@ export default defineConfig({
     VitePWA({
       // The app shows its own "update ready" notice (src/pwa.ts).
       registerType: 'prompt',
+      // No service worker or web manifest in the desktop app.
+      disable: DESKTOP,
       injectRegister: false,
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'logo.svg'],
       manifest: {

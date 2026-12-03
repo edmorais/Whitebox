@@ -39,6 +39,7 @@ export function Welcome() {
           <button className="btn" onClick={() => close(() => useUI.getState().set({ panel: 'slots', galleriesTab: 'presets' }))}>Visit a preset gallery</button>
           <button className="btn primary" onClick={() => close()}>Start</button>
         </div>
+        <p className="byline">Made by Eduardo Morais and Claude</p>
       </div>
     </div>
   );
