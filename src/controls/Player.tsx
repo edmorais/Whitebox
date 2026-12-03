@@ -203,7 +203,17 @@ export function PlayerController() {
     const mx = panelOpen ? 0 : Input.move.x;
     const my = panelOpen ? 0 : Input.move.y;
 
-    if (ui.mode === 'build') {
+    if (ui.photo) {
+      // Photo mode: the camera stays where it is (looking around still frames
+      // the shot), and the wheel zooms the lens instead of moving.
+      player.vy = 0;
+      bob.amount += (0 - bob.amount) * Math.min(1, dt * 8);
+      if (Input.wheel && !panelOpen) {
+        const mm = Math.round(ui.photoMm * Math.pow(1.08, -Input.wheel));
+        const next = Math.max(16, Math.min(135, mm === ui.photoMm ? ui.photoMm - Math.sign(Input.wheel) : mm));
+        if (next !== ui.photoMm) ui.set({ photoMm: next });
+      }
+    } else if (ui.mode === 'build') {
       const speed = FLY * (Input.b.run.down ? 3 : 1);
       // Fly where the camera points: forward includes the pitch, so looking
       // down and pressing W dives toward what you are looking at.
