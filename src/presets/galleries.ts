@@ -27,12 +27,14 @@ export function renaissanceBaroque(): GalleryDoc {
   const marble = S('marble');
   const X0 = -14, X1 = 14, Z0 = -12, Z1 = 12;
   const court: [number, number, number, number] = [-6, -4, 6, 4];
-  const stairHole: [number, number, number, number] = [-10, -2, -8, 6];
+  const stairHole: [number, number, number, number] = [-12, -2, -8, 6];
 
   // Ground floor (Renaissance), terracotta walls.
   b.floor(X0, Z0, X1, Z1, 0, S('terrazzo'));
-  band(b, X0, Z0, X1, Z1, 0, red, { s: { [-2]: 'door', 0: 'door' } });
-  band(b, X0, Z0, X1, Z1, 2, red);
+  // A single 4 x 4 m grand entrance on the south front.
+  band(b, X0, Z0, X1, Z1, 0, red, { s: { [-2]: 'none', 0: 'none' } });
+  band(b, X0, Z0, X1, Z1, 2, red, { s: { [-2]: 'none', 0: 'none' } });
+  b.piece('door4', -2, 0, Z0, 0, red);
   // Upper floor (Baroque), ochre walls with a few windows.
   b.floor(X0, Z0, X1, Z1, 4, S('oak'), [court, stairHole]);
   band(b, X0, Z0, X1, Z1, 4, ochre, { s: { [-14]: 'window', 12: 'window' }, e: { [-12]: 'window', 10: 'window' } });
@@ -46,12 +48,11 @@ export function renaissanceBaroque(): GalleryDoc {
   b.railing(-6, 4, 6, 4, 4);
   b.railing(-6, -4, -6, 4, 4);
   b.railing(6, -4, 6, 4, 4);
-  // Straight double flight in the west wing.
-  b.piece('stairs', -10, 0, -2, 0, S('marble'));
-  b.piece('stairs', -10, 2, 2, 0, S('marble'));
-  b.railing(-10, -2, -10, 6, 4);
+  // One grand marble stair in the west wing, rising a full storey.
+  b.piece('stairs4', -12, 0, -2, 0, S('marble'));
+  b.railing(-12, -2, -12, 6, 4);
   b.railing(-8, -2, -8, 6, 4);
-  b.railing(-10, -2, -8, -2, 4);
+  b.railing(-12, -2, -8, -2, 4);
   // Benches in the cortile.
   b.piece('bench', -1, 0, -2, 0, S('walnut'));
   b.piece('bench', -1, 0, 1, 0, S('walnut'));
@@ -74,7 +75,8 @@ export function renaissanceBaroque(): GalleryDoc {
   b.wash(face('x', X1, -1, 4), -12, 12, 8);
   b.downlights(X0, -12, X1, -6, 3.8, 6, { kelvin: 2800 });
   b.downlights(X0, 6, X1, 12, 3.8, 6, { kelvin: 2800 });
-  b.downlights(-14, -4, -10, 4, 3.8, 4, { kelvin: 2800 });
+  b.fixture('downlight', [-13, 3.8, -3], 'ny', { kelvin: 2800 });
+  b.fixture('downlight', [-13, 3.8, 2], 'ny', { kelvin: 2800 });
   b.downlights(X0, -12, X1, -6, 8, 6, { kelvin: 2800 });
   b.downlights(X0, 6, X1, 12, 8, 6, { kelvin: 2800 });
   b.downlights(6, -4, 14, 4, 8, 4, { kelvin: 2800 });
@@ -93,22 +95,21 @@ export function romanticismRealism(): GalleryDoc {
   const X0 = -8, X1 = 8, Z0 = -16, Z1 = 16;
   b.floor(X0, Z0, X1, Z1, 0, S('walnut'));
   // South wall with the entrance; west wall gets a clerestory at the top.
-  b.wall(X0, Z0, X1, Z0, 0, 1, green, { 6: 'door' });
-  for (const y of [2, 4, 6]) b.wall(X0, Z0, X1, Z0, y, 1, green);
+  // Grand 4 x 4 m doorway in the south wall.
+  b.wall(X0, Z0, X1, Z0, 0, 1, green, { 4: 'none', 6: 'none' });
+  b.wall(X0, Z0, X1, Z0, 2, 1, green, { 4: 'none', 6: 'none' });
+  b.piece('door4', 4, 0, Z0, 0, green);
+  for (const y of [4, 6]) b.wall(X0, Z0, X1, Z0, y, 1, green);
   for (const y of [0, 2, 4]) b.wall(X0, Z0, X0, Z1, y, 1, green);
   b.wall(X0, Z0, X0, Z1, 6, 1, green, Object.fromEntries(Array.from({ length: 16 }, (_, i) => [Z0 + i * 2, 'glass'])) as Open);
   for (const y of [0, 2, 4, 6]) b.wall(X0, Z1, X1, Z1, y, 1, green);
   for (const y of [0, 2, 4, 6]) b.wall(X1, Z0, X1, Z1, y, 1, green);
   b.ceiling(X0, Z0, X1, Z1, 8, S('plaster', '#f3efe6'));
 
-  // Mezzanine along the east side, reached by two ramps and a landing.
-  b.floor(2, Z0, X1, Z1, 4, S('walnut'), [[2, -16, 4, -14]]);
-  b.piece('ramp', -6, 0, -16, 1, S('concrete'));
-  b.floor(-2, -16, 0, -14, 2, S('concrete'));
-  b.piece('ramp', 0, 2, -16, 1, S('concrete'));
-  b.wall(-2, -14, 4, -14, 0, 1, green);
-  b.railing(2, -14, 2, 16, 4);
-  b.railing(-2, -14, 0, -14, 2);
+  // Mezzanine along the east side, reached by one long 4 m ramp along the south wall.
+  b.floor(2, Z0, X1, Z1, 4, S('walnut'));
+  b.piece('ramp4', -6, 0, -16, 1, S('concrete'));
+  b.railing(2, -12, 2, 16, 4);
 
   // The big history paintings fill the tall west wall.
   b.row(['may3', 'medusa', 'liberty'], face('x', X0, 1, 0), -13.5, 15.5, 'gilded', { light: false });
@@ -126,7 +127,7 @@ export function romanticismRealism(): GalleryDoc {
   b.wash(face('x', X1, -1, 4), Z0 + 2, Z1, 8);
   b.piece('bench', -4, 0, -6, 1, S('oak'));
   b.piece('bench', -4, 0, 4, 1, S('oak'));
-  b.spawn([7, 1.62, -24], Math.PI, 0.04);
+  b.spawn([6, 1.62, -24], Math.PI, 0.04);
   return b.doc;
 }
 
@@ -137,9 +138,9 @@ export function impressionismAfter(): GalleryDoc {
   const b = new Builder('Impressionism and After', 'coast', 11);
   const white = S('plaster', '#f6f4ef');
   const X0 = -12, X1 = 12, Z0 = -8, Z1 = 16;
-  b.floor(X0, Z0, X1, 0, 0, S('terrazzo'));
-  b.floor(X0, 0, X1, 8, 2, S('oak'));
-  b.floor(X0, 8, X1, Z1, 4, S('oak'));
+  b.floor(X0, Z0, X1, 0, 0, S('terrazzo'), [], 4);
+  b.floor(X0, 0, X1, 8, 2, S('oak'), [], 4);
+  b.floor(X0, 8, X1, Z1, 4, S('oak'), [], 4);
   // Risers between the terraces, open where the stairs are.
   b.wall(X0, 0, X1, 0, 0, 1, white, { [-2]: 'none', 0: 'none' });
   b.wall(X0, 8, X1, 8, 2, 1, white, { [-2]: 'none', 0: 'none' });
@@ -150,14 +151,15 @@ export function impressionismAfter(): GalleryDoc {
   b.railing(X0, 0, X1, 0, 2, [-2, 0]);
   b.railing(X0, 8, X1, 8, 4, [-2, 0]);
   // Glass front facing the sea; solid white sides and back.
-  b.wall(X0, Z0, X1, Z0, 0, 1, white, Object.fromEntries(Array.from({ length: 12 }, (_, i) => [X0 + i * 2, i === 5 || i === 6 ? 'door' : 'glass'])) as Open);
-  for (const y of [2, 4, 6]) b.wall(X0, Z0, X1, Z0, y, 1, white, Object.fromEntries(Array.from({ length: 12 }, (_, i) => [X0 + i * 2, 'glass'])) as Open);
-  for (const y of [0, 2, 4, 6]) {
-    b.wall(X0, Z0, X0, Z1, y, 1, white);
-    b.wall(X1, Z0, X1, Z1, y, 1, white);
-    b.wall(X0, Z1, X1, Z1, y, 1, white);
-  }
-  b.ceiling(X0, Z0, X1, Z1, 8, S('plaster'));
+  // Glass front with one grand 4 x 4 m doorway in the middle.
+  const front = (y: number) => Object.fromEntries(Array.from({ length: 12 }, (_, i) => [X0 + i * 2, y < 4 && (i === 5 || i === 6) ? 'none' : 'glass'])) as Open;
+  for (const y of [0, 2, 4, 6]) b.wall(X0, Z0, X1, Z0, y, 1, white, front(y));
+  b.piece('door4', -2, 0, Z0, 0, white);
+  // Solid sides and back in 4 x 4 m panels.
+  b.wall(X0, Z0, X0, Z1, 0, 2, white, {}, {}, 4);
+  b.wall(X1, Z0, X1, Z1, 0, 2, white, {}, {}, 4);
+  b.wall(X0, Z1, X1, Z1, 0, 2, white, {}, {}, 4);
+  b.ceiling(X0, Z0, X1, Z1, 8, S('plaster'), [], 4);
 
   b.row(['jatte', 'waterlilies', 'gauguin'], face('z', Z1, -1, 4), -11.6, 11.6, 'none');
   b.row(['kandinsky'], face('x', X0, 1, 0), -7.6, -0.4, 'white');
@@ -188,17 +190,19 @@ export function japanesePrints(): GalleryDoc {
   const paper = S('plaster', '#efe6d2');
   const timber = S('walnut', '#ffffff');
   // Level 0
-  b.floor(-8, -8, 8, 8, 0, timber);
-  band(b, -8, -8, 8, 8, 0, paper, { s: { [-2]: 'door', 0: 'door' } });
-  band(b, -8, -8, 8, 8, 2, paper);
-  b.piece('stairs', 4, 0, -6, 0, timber);
-  b.piece('stairs', 4, 2, -2, 0, timber);
+  b.floor(-8, -8, 8, 8, 0, timber, [], 4);
+  band(b, -8, -8, 8, 8, 0, paper, { s: { [-2]: 'none', 0: 'none' } });
+  band(b, -8, -8, 8, 8, 2, paper, { s: { [-2]: 'none', 0: 'none' } });
+  b.piece('door4', -2, 0, -8, 0, paper);
+  // One grand timber stair up to the first deck.
+  b.piece('stairs4', 2, 0, -4, 0, timber);
   // Level 1: deck with eaves, smaller room.
-  b.floor(-10, -10, 10, 10, 4, timber, [[4, -2, 6, 2]]);
-  b.railing(4, -2, 4, 2, 4, [], timber);
-  b.railing(4, -2, 6, -2, 4, [], timber);
-  band(b, -6, -6, 6, 6, 4, paper, { s: { [-2]: 'door', 0: 'door' } });
-  band(b, -6, -6, 6, 6, 6, paper);
+  b.floor(-10, -10, 10, 10, 4, timber, [[2, -4, 6, 4]]);
+  b.railing(2, -4, 2, 4, 4, [], timber);
+  b.railing(2, -4, 6, -4, 4, [], timber);
+  band(b, -6, -6, 6, 6, 4, paper, { s: { [-2]: 'none', 0: 'none' } });
+  band(b, -6, -6, 6, 6, 6, paper, { s: { [-2]: 'none', 0: 'none' } });
+  b.piece('door4', -2, 4, -6, 0, paper);
   b.railing(-10, -10, 10, -10, 4, [], timber);
   b.railing(-10, 10, 10, 10, 4, [], timber);
   b.railing(-10, -10, -10, 10, 4, [], timber);
@@ -255,34 +259,36 @@ export function womenArtists(): GalleryDoc {
 
   b.floor(X0, Z0, X1, Z1, 0, S('terrazzo', '#d9d4cc'));
   // Light polished concrete: pale floors above mean bright ceilings below.
-  b.floor(X0, Z0, X1, Z1, 4, S('concrete', '#f1ede6'), [atrium, [-10, -2, -8, 2]]);
-  b.floor(X0, Z0, X1, Z1, 8, S('concrete', '#f1ede6'), [atrium, [8, -2, 10, 2]]);
-  b.floor(X0, Z0, X1, Z1, 12, S('terrazzo', '#cfcac2'), [atrium, [-10, -2, -8, 2]]);
+  // Grand stairs climb along the glass front: west to east, east to west, then west again.
+  const westStair: [number, number, number, number] = [-10, -12, -2, -8];
+  const eastStair: [number, number, number, number] = [2, -12, 10, -8];
+  b.floor(X0, Z0, X1, Z1, 4, S('concrete', '#f1ede6'), [atrium, westStair]);
+  b.floor(X0, Z0, X1, Z1, 8, S('concrete', '#f1ede6'), [atrium, eastStair]);
+  b.floor(X0, Z0, X1, Z1, 12, S('terrazzo', '#cfcac2'), [atrium, westStair]);
   for (let f = 0; f < 3; f++) {
     const y = f * 4;
-    band(b, X0, Z0, X1, Z1, y, colours[f], f === 0 ? { s: { [-2]: 'door', 0: 'door' } } : {});
+    const door: Open = f === 0 ? { [-2]: 'none', 0: 'none' } : {};
+    band(b, X0, Z0, X1, Z1, y, colours[f], { s: door });
     // The upper half of each storey: glass on the south front, solid elsewhere.
-    band(b, X0, Z0, X1, Z1, y + 2, colours[f], { s: glassTop });
+    band(b, X0, Z0, X1, Z1, y + 2, colours[f], { s: { ...glassTop, ...door } });
   }
-  // Stairs: west, east, then west again up to the roof.
-  b.piece('stairs', -10, 0, -6, 0, S('concrete'));
-  b.piece('stairs', -10, 2, -2, 0, S('concrete'));
-  b.piece('stairs', 8, 4, -6, 0, S('concrete'));
-  b.piece('stairs', 8, 6, -2, 0, S('concrete'));
-  b.piece('stairs', -10, 8, -6, 0, S('concrete'));
-  b.piece('stairs', -10, 10, -2, 0, S('concrete'));
+  b.piece('door4', -2, 0, Z0, 0, colours[0]);
+  b.piece('stairs4', -10, 0, Z0, 1, S('concrete'));
+  b.piece('stairs4', 2, 4, Z0, 3, S('concrete'));
+  b.piece('stairs4', -10, 8, Z0, 1, S('concrete'));
   for (const y of [4, 8, 12]) {
     b.railing(-4, -4, 4, -4, y);
     b.railing(-4, 4, 4, 4, y);
     b.railing(-4, -4, -4, 4, y);
     b.railing(4, -4, 4, 4, y);
   }
-  b.railing(-8, -2, -8, 2, 4);
-  b.railing(-10, -2, -8, -2, 4);
-  b.railing(8, -2, 8, 2, 8);
-  b.railing(8, -2, 10, -2, 8);
-  b.railing(-8, -2, -8, 2, 12);
-  b.railing(-10, -2, -8, -2, 12);
+  // Guard the stair openings (the top end of each stair stays open).
+  for (const y of [4, 12]) {
+    b.railing(-10, -8, -2, -8, y);
+    b.railing(-10, -12, -10, -8, y);
+  }
+  b.railing(2, -8, 10, -8, 8);
+  b.railing(10, -12, 10, -8, 8);
   // Roof terrace.
   b.railing(X0, Z0, X1, Z0, 12);
   b.railing(X0, Z1, X1, Z1, 12);
@@ -309,7 +315,7 @@ export function womenArtists(): GalleryDoc {
     b.wash(face('z', Z1, -1, 0), X0, X1, y, { intensity: 1.6 });
     b.wash(face('x', X0, 1, 0), Z0, Z1, y, { intensity: 1.4 });
     b.wash(face('x', X1, -1, 0), Z0, Z1, y, { intensity: 1.4 });
-    b.downlights(X0, Z0, X1, -6, y, 6, { kelvin: 3200, intensity: 1.3 });
+    b.downlights(X0, -8, X1, -4, y, 6, { kelvin: 3200, intensity: 1.3 });
     b.downlights(X0, 6, X1, Z1, y, 6, { kelvin: 3200, intensity: 1.3 });
   }
   // Uplight strips around the roof edge.

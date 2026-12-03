@@ -19,7 +19,7 @@ function Dialog({ title, children, wide }: { title: string; children: ReactNode;
   }, []);
   return (
     <div className="scrim" onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="dialog panel" style={wide ? { width: 720 } : undefined} role="dialog" aria-label={title}>
+      <div className={`dialog panel ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <header>
           <h2>{title}</h2>
           <button className="btn ghost" onClick={close} title="Close (Esc)"><Icon name="close" /></button>
@@ -124,7 +124,7 @@ export function SlotsDialog() {
               {s.pieces} pieces · {s.paintings} works · {new Date(s.updated).toLocaleString()}
             </span>
           </div>
-          {s.id === current ? <span className="chip small">Open</span> : <button className="btn" onClick={() => void open(s.id)}>Open</button>}
+          {s.id === current ? <span className="chip small cur-chip">Open now</span> : <button className="btn" onClick={() => void open(s.id)}>Open</button>}
           {!viewOnly && <button className="btn ghost" onClick={() => void duplicate(s.id)} title="Duplicate">Copy</button>}
           {!viewOnly && <button className="btn ghost danger" onClick={() => void remove(s)} title="Delete"><Icon name="erase" /></button>}
         </div>

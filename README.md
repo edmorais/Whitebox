@@ -8,7 +8,7 @@ You build in a 120 × 120 × 120 m volume on a 1 m grid. You choose an outdoor s
 
 ## Features
 
-- **Grid building.** Most parts are 2 × 2 m: floors, ceilings, walls, doorways, windows and glass walls. There are also stairs, ramps, railings, plinths, benches and columns. Half-height and 1 m parts allow finer detail. Walls snap to grid lines as thin panels, and corners join cleanly.
+- **Grid building.** Most parts are 2 × 2 m: floors, ceilings, walls, doorways, windows and glass walls. Floors, ceilings, walls, doorways and windows also come in 3 × 3 m and 4 × 4 m, and stairs and ramps rise 2, 3 or 4 m. There are also railings, plinths, benches and columns. Half-height and 1 m parts allow finer detail. Walls snap to grid lines as thin panels, and corners join cleanly.
 - **Fast placing.** Drag to place a row of walls or fill an area with floor. Shift-drag draws walls around a whole room. You can stack walls 1–3 high and work on any level.
 - **Materials.** Choose plaster, concrete, oak, walnut, marble, brick, terrazzo or metal for each piece, and tint it any colour.
 - **Real paintings.** Search Wikidata's catalogue of paintings, browse movements and museum collections, or paste any Commons or Wikidata link. Paintings hang at their real size when Wikidata records it. Six frame styles are available.

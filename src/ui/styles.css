@@ -167,6 +167,7 @@ input[type='range'] { accent-color: var(--accent); }
 .dialog .body { padding: 6px 16px 16px; overflow-y: auto; }
 .slot { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 6px; background: var(--bg-2); }
 .slot.cur { border-color: var(--accent); }
+.cur-chip { color: var(--accent); white-space: nowrap; }
 .slot .meta { flex: 1; min-width: 0; }
 .slot .meta b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 0; }
@@ -447,3 +448,37 @@ select.sel:hover { background-color: var(--bg-3); }
 .tool.action { border-style: dashed; border-color: var(--line-2); }
 .tool.action:hover { border-color: rgba(232,194,106,0.6); color: var(--text); }
 .tool.action:active { transform: translateY(0); background: rgba(232,194,106,0.14); }
+/* Size badge on toolbar tiles (1×1, 2×2, 3×3, 4×4). */
+.tool .size-badge {
+  position: absolute; top: 3px; left: 4px; font-size: 9px; line-height: 1; padding: 2px 4px; border-radius: 4px;
+  background: rgba(255,255,255,0.08); color: var(--text-2); font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+}
+.tool.on .size-badge { background: rgba(232,194,106,0.25); color: var(--accent); }
+
+/* Dialogs fit any screen: the grid track may shrink below the dialog's width,
+   so max-width caps it at the viewport. On phones they fill the screen. */
+.scrim { grid-template-columns: minmax(0, 1fr); }
+.dialog { justify-self: center; width: min(560px, 100%); }
+.dialog.wide { width: min(720px, 100%); }
+.dialog header h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 600px) {
+  .scrim {
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    align-items: stretch;
+  }
+  .dialog { max-height: 100%; align-self: center; }
+  .dialog header { padding: 10px 10px 4px 14px; }
+  .dialog header h2 { font-size: 18px; }
+  .dialog .body { padding: 4px 12px 14px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .dialog-tabs button { flex: 1; justify-content: center; }
+  /* Gallery rows: name and details on top, actions below. */
+  .slot { flex-wrap: wrap; gap: 8px; }
+  .slot .meta { flex: 1 1 100%; }
+  .slot .meta .small { display: block; }
+  .slot > .btn { height: 34px; }
+  .slot > .btn:first-of-type { flex: 1; justify-content: center; }
+  .slot > .cur-chip { margin-right: auto; color: var(--accent); border-color: rgba(232,194,106,0.4); }
+  .presets { grid-template-columns: 1fr; }
+  .preset { padding: 12px; }
+  .dialog .row .btn, .dialog .body > label.btn { flex: 1 1 100%; justify-content: center; }
+}

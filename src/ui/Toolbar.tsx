@@ -41,13 +41,14 @@ function hotkey(t: Tool) {
   return i < 0 ? null : String((i + 1) % 10);
 }
 
-function ToolButton({ tool, icon, label, title }: { tool: Tool; icon: string; label: string; title?: string }) {
+function ToolButton({ tool, icon, label, title, badge }: { tool: Tool; icon: string; label: string; title?: string; badge?: string }) {
   const cur = useUI((s) => s.tool);
   const on = sameTool(cur, tool) && cur.t !== 'painting';
   const k = hotkey(tool);
   return (
     <button className={`tool ${on ? 'on' : ''}`} title={title ?? label} onClick={() => useUI.getState().setTool(tool)}>
       {k && <kbd>{k}</kbd>}
+      {badge && <span className="size-badge">{badge}</span>}
       <Icon name={icon} />
       <span>{label}</span>
     </button>
@@ -238,7 +239,7 @@ export function Toolbar() {
         )}
         {shown !== 'lights' && shown !== 'edit' && shown !== 'art' &&
           PIECE_ORDER.filter((k) => PIECES[k].category === shown).map((k) => (
-            <ToolButton key={k} tool={{ t: 'piece', kind: k }} icon={k} label={PIECES[k].label} title={PIECES[k].hint} />
+            <ToolButton key={k} tool={{ t: 'piece', kind: k }} icon={PIECES[k].icon ?? k} label={PIECES[k].label} title={PIECES[k].hint} badge={PIECES[k].badge} />
           ))}
       </div>
       {shown === active && tool.t === 'piece' && <PieceOptions kind={tool.kind} />}

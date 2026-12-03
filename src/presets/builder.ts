@@ -87,19 +87,20 @@ export class Builder {
     this.doc.pieces.push({ id: newId('p'), kind, x, y, z, rot, mat: style.mat ?? d.defaultMat, color: style.color ?? d.defaultColor });
   }
 
-  /** Fill a rectangle with 2 × 2 floor slabs (top at y), skipping holes. */
-  floor(x0: number, z0: number, x1: number, z1: number, y: number, style: Style = {}, holes: [number, number, number, number][] = []) {
-    this.slab('floor', x0, z0, x1, z1, y, style, holes);
+  /** Fill a rectangle with floor slabs (top at y), skipping holes. `size` picks 2, 3 or 4 m tiles. */
+  floor(x0: number, z0: number, x1: number, z1: number, y: number, style: Style = {}, holes: [number, number, number, number][] = [], size: 2 | 3 | 4 = 2) {
+    this.slab(size === 4 ? 'floor4' : size === 3 ? 'floor3' : 'floor', size, x0, z0, x1, z1, y, style, holes);
   }
 
-  ceiling(x0: number, z0: number, x1: number, z1: number, y: number, style: Style = {}, holes: [number, number, number, number][] = []) {
-    this.slab('ceiling', x0, z0, x1, z1, y, style, holes);
+  ceiling(x0: number, z0: number, x1: number, z1: number, y: number, style: Style = {}, holes: [number, number, number, number][] = [], size: 2 | 3 | 4 = 2) {
+    this.slab(size === 4 ? 'ceiling4' : size === 3 ? 'ceiling3' : 'ceiling', size, x0, z0, x1, z1, y, style, holes);
   }
 
-  private slab(kind: 'floor' | 'ceiling', x0: number, z0: number, x1: number, z1: number, y: number, style: Style, holes: [number, number, number, number][]) {
-    for (let x = x0; x < x1; x += 2) {
-      for (let z = z0; z < z1; z += 2) {
-        const inHole = holes.some(([a, b, c, d]) => x >= a && x + 2 <= c && z >= b && z + 2 <= d);
+  private slab(kind: PieceKind, size: number, x0: number, z0: number, x1: number, z1: number, y: number, style: Style, holes: [number, number, number, number][]) {
+    for (let x = x0; x < x1; x += size) {
+      for (let z = z0; z < z1; z += size) {
+        // A tile is skipped if it overlaps a hole at all.
+        const inHole = holes.some(([a, b, c, d]) => x < c && x + size > a && z < d && z + size > b);
         if (!inHole) this.piece(kind, x, y, z, 0, style);
       }
     }
@@ -110,18 +111,19 @@ export class Builder {
    * tall from y. `openings` maps a segment start (along the run) to the piece
    * used on the lowest level there (door, window, glass, or 'none').
    */
-  wall(x0: number, z0: number, x1: number, z1: number, y: number, levels: number, style: Style = {}, openings: Record<number, PieceKind | 'none'> = {}, upper: Record<number, PieceKind | 'none'> = {}) {
+  wall(x0: number, z0: number, x1: number, z1: number, y: number, levels: number, style: Style = {}, openings: Record<number, PieceKind | 'none'> = {}, upper: Record<number, PieceKind | 'none'> = {}, size: 2 | 4 = 2) {
     const alongX = z0 === z1;
     const a = alongX ? Math.min(x0, x1) : Math.min(z0, z1);
     const b = alongX ? Math.max(x0, x1) : Math.max(z0, z1);
-    for (let s = a; s < b; s += 2) {
+    const plain: PieceKind = size === 4 ? 'wall4' : 'wall';
+    for (let s = a; s < b; s += size) {
       for (let l = 0; l < levels; l++) {
         const o = l === 0 ? openings[s] : upper[s];
         if (o === 'none') continue;
-        const kind: PieceKind = o ?? 'wall';
+        const kind: PieceKind = o ?? plain;
         const st = kind === 'glass' || kind === 'railing' ? {} : style;
-        if (alongX) this.piece(kind, s, y + l * 2, z0, 0, st);
-        else this.piece(kind, x0, y + l * 2, s, 1, st);
+        if (alongX) this.piece(kind, s, y + l * size, z0, 0, st);
+        else this.piece(kind, x0, y + l * size, s, 1, st);
       }
     }
   }

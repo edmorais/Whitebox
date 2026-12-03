@@ -32,30 +32,47 @@ export interface PieceDef {
   defaultColor: string;
   /** Can the player stack it several high in one click? */
   stackable?: boolean;
+  /** Toolbar icon (defaults to the kind) and a size badge. */
+  icon?: string;
+  badge?: string;
 }
 
 export const PIECES: Record<PieceKind, PieceDef> = {
-  floor: { kind: 'floor', label: 'Floor', hint: '2 × 2 m slab, top at the grid level', category: 'structure', placement: 'cell', cls: 'slab', w: 2, d: 2, h: SLAB_T, slab: 'floor', defaultMat: 'oak', defaultColor: '#ffffff' },
-  floorSmall: { kind: 'floorSmall', label: 'Floor 1 m', hint: '1 × 1 m slab for detail', category: 'structure', placement: 'cell', cls: 'slab', w: 1, d: 1, h: SLAB_T, slab: 'floor', defaultMat: 'oak', defaultColor: '#ffffff' },
-  ceiling: { kind: 'ceiling', label: 'Ceiling', hint: '2 × 2 m slab, underside at the grid level', category: 'structure', placement: 'cell', cls: 'slab', w: 2, d: 2, h: SLAB_T, slab: 'ceiling', defaultMat: 'plaster', defaultColor: '#ffffff' },
-  wall: { kind: 'wall', label: 'Wall', hint: '2 m wide, 2 m tall', category: 'structure', placement: 'edge', cls: 'edge', w: 2, d: WALL_T, h: 2, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', stackable: true },
+  floor: { kind: 'floor', label: 'Floor', hint: '2 × 2 m slab, top at the grid level', category: 'structure', placement: 'cell', cls: 'slab', w: 2, d: 2, h: SLAB_T, slab: 'floor', defaultMat: 'oak', defaultColor: '#ffffff', badge: '2×2' },
+  floor3: { kind: 'floor3', label: 'Floor', hint: '3 × 3 m slab, top at the grid level', category: 'structure', placement: 'cell', cls: 'slab', w: 3, d: 3, h: SLAB_T, slab: 'floor', defaultMat: 'oak', defaultColor: '#ffffff', icon: 'floor', badge: '3×3' },
+  floor4: { kind: 'floor4', label: 'Floor', hint: '4 × 4 m slab, top at the grid level', category: 'structure', placement: 'cell', cls: 'slab', w: 4, d: 4, h: SLAB_T, slab: 'floor', defaultMat: 'oak', defaultColor: '#ffffff', icon: 'floor', badge: '4×4' },
+  floorSmall: { kind: 'floorSmall', label: 'Floor', hint: '1 × 1 m slab for detail', category: 'structure', placement: 'cell', cls: 'slab', w: 1, d: 1, h: SLAB_T, slab: 'floor', defaultMat: 'oak', defaultColor: '#ffffff', badge: '1×1' },
+  ceiling: { kind: 'ceiling', label: 'Ceiling', hint: '2 × 2 m slab, underside at the grid level', category: 'structure', placement: 'cell', cls: 'slab', w: 2, d: 2, h: SLAB_T, slab: 'ceiling', defaultMat: 'plaster', defaultColor: '#ffffff', badge: '2×2' },
+  ceiling3: { kind: 'ceiling3', label: 'Ceiling', hint: '3 × 3 m slab, underside at the grid level', category: 'structure', placement: 'cell', cls: 'slab', w: 3, d: 3, h: SLAB_T, slab: 'ceiling', defaultMat: 'plaster', defaultColor: '#ffffff', icon: 'ceiling', badge: '3×3' },
+  ceiling4: { kind: 'ceiling4', label: 'Ceiling', hint: '4 × 4 m slab, underside at the grid level', category: 'structure', placement: 'cell', cls: 'slab', w: 4, d: 4, h: SLAB_T, slab: 'ceiling', defaultMat: 'plaster', defaultColor: '#ffffff', icon: 'ceiling', badge: '4×4' },
+  wall: { kind: 'wall', label: 'Wall', hint: '2 m wide, 2 m tall', category: 'structure', placement: 'edge', cls: 'edge', w: 2, d: WALL_T, h: 2, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', stackable: true, badge: '2×2' },
+  wall3: { kind: 'wall3', label: 'Wall', hint: '3 m wide, 3 m tall, to go with 3 m doorways and windows', category: 'structure', placement: 'edge', cls: 'edge', w: 3, d: WALL_T, h: 3, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', stackable: true, icon: 'wall', badge: '3×3' },
+  wall4: { kind: 'wall4', label: 'Wall', hint: '4 m wide, 4 m tall, to go with 4 m doorways and windows', category: 'structure', placement: 'edge', cls: 'edge', w: 4, d: WALL_T, h: 4, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', stackable: true, icon: 'wall', badge: '4×4' },
   wallHalf: { kind: 'wallHalf', label: 'Half wall', hint: '2 m wide, 1 m tall', category: 'structure', placement: 'edge', cls: 'edge', w: 2, d: WALL_T, h: 1, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', stackable: true },
   wallNarrow: { kind: 'wallNarrow', label: 'Narrow wall', hint: '1 m wide, 2 m tall', category: 'structure', placement: 'edge', cls: 'edge', w: 1, d: WALL_T, h: 2, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', stackable: true },
-  door: { kind: 'door', label: 'Doorway', hint: '2 × 2 m wall with a 1.1 m opening', category: 'openings', placement: 'edge', cls: 'edge', w: 2, d: WALL_T, h: 2, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea' },
-  window: { kind: 'window', label: 'Window', hint: '2 × 2 m wall with a glazed window', category: 'openings', placement: 'edge', cls: 'edge', w: 2, d: WALL_T, h: 2, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', stackable: true },
+  door: { kind: 'door', label: 'Doorway', hint: '2 × 2 m wall with a 1.1 m opening', category: 'openings', placement: 'edge', cls: 'edge', w: 2, d: WALL_T, h: 2, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', badge: '2×2' },
+  door3: { kind: 'door3', label: 'Doorway', hint: '3 × 3 m wall with a 1.8 × 2.5 m double opening', category: 'openings', placement: 'edge', cls: 'edge', w: 3, d: WALL_T, h: 3, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', icon: 'door', badge: '3×3' },
+  door4: { kind: 'door4', label: 'Doorway', hint: '4 × 4 m wall with a 2.4 × 3.2 m grand opening', category: 'openings', placement: 'edge', cls: 'edge', w: 4, d: WALL_T, h: 4, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', icon: 'door', badge: '4×4' },
+  window: { kind: 'window', label: 'Window', hint: '2 × 2 m wall with a glazed window', category: 'openings', placement: 'edge', cls: 'edge', w: 2, d: WALL_T, h: 2, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', stackable: true, badge: '2×2' },
+  window3: { kind: 'window3', label: 'Window', hint: '3 × 3 m wall with a two-pane window and transom', category: 'openings', placement: 'edge', cls: 'edge', w: 3, d: WALL_T, h: 3, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', icon: 'window', badge: '3×3' },
+  window4: { kind: 'window4', label: 'Window', hint: '4 × 4 m wall with a tall three-pane window', category: 'openings', placement: 'edge', cls: 'edge', w: 4, d: WALL_T, h: 4, wallLike: true, defaultMat: 'plaster', defaultColor: '#f4f1ea', icon: 'window', badge: '4×4' },
   glass: { kind: 'glass', label: 'Glass wall', hint: '2 × 2 m framed glass panel', category: 'openings', placement: 'edge', cls: 'edge', w: 2, d: THIN_T, h: 2, defaultMat: 'metal', defaultColor: '#2a2a2a', stackable: true },
   railing: { kind: 'railing', label: 'Railing', hint: '2 m glass balustrade, 1 m tall', category: 'levels', placement: 'edge', cls: 'edge', w: 2, d: THIN_T, h: 1, defaultMat: 'metal', defaultColor: '#bfbfbf' },
-  stairs: { kind: 'stairs', label: 'Stairs', hint: '2 × 4 m, rises 2 m', category: 'levels', placement: 'cell', cls: 'object', w: 2, d: 4, h: 2, defaultMat: 'concrete', defaultColor: '#ffffff' },
-  ramp: { kind: 'ramp', label: 'Ramp', hint: '2 × 4 m, rises 2 m', category: 'levels', placement: 'cell', cls: 'object', w: 2, d: 4, h: 2, defaultMat: 'concrete', defaultColor: '#ffffff' },
+  stairs: { kind: 'stairs', label: 'Stairs', hint: '2 × 4 m, rises 2 m', category: 'levels', placement: 'cell', cls: 'object', w: 2, d: 4, h: 2, defaultMat: 'concrete', defaultColor: '#ffffff', badge: '↑2 m' },
+  stairs3: { kind: 'stairs3', label: 'Stairs', hint: '3 × 6 m, rises a 3 m storey', category: 'levels', placement: 'cell', cls: 'object', w: 3, d: 6, h: 3, defaultMat: 'concrete', defaultColor: '#ffffff', icon: 'stairs', badge: '↑3 m' },
+  stairs4: { kind: 'stairs4', label: 'Stairs', hint: '4 × 8 m grand stair, rises a 4 m storey', category: 'levels', placement: 'cell', cls: 'object', w: 4, d: 8, h: 4, defaultMat: 'concrete', defaultColor: '#ffffff', icon: 'stairs', badge: '↑4 m' },
+  ramp: { kind: 'ramp', label: 'Ramp', hint: '2 × 4 m, rises 2 m', category: 'levels', placement: 'cell', cls: 'object', w: 2, d: 4, h: 2, defaultMat: 'concrete', defaultColor: '#ffffff', badge: '↑2 m' },
+  ramp3: { kind: 'ramp3', label: 'Ramp', hint: '3 × 6 m, rises a 3 m storey', category: 'levels', placement: 'cell', cls: 'object', w: 3, d: 6, h: 3, defaultMat: 'concrete', defaultColor: '#ffffff', icon: 'ramp', badge: '↑3 m' },
+  ramp4: { kind: 'ramp4', label: 'Ramp', hint: '4 × 8 m, rises a 4 m storey', category: 'levels', placement: 'cell', cls: 'object', w: 4, d: 8, h: 4, defaultMat: 'concrete', defaultColor: '#ffffff', icon: 'ramp', badge: '↑4 m' },
   plinth: { kind: 'plinth', label: 'Plinth', hint: '1 × 1 m display stand', category: 'furniture', placement: 'cell', cls: 'object', w: 1, d: 1, h: 1, defaultMat: 'plaster', defaultColor: '#ffffff' },
   bench: { kind: 'bench', label: 'Bench', hint: '2 m gallery bench', category: 'furniture', placement: 'cell', cls: 'object', w: 2, d: 1, h: 0.45, defaultMat: 'oak', defaultColor: '#ffffff' },
   column: { kind: 'column', label: 'Column', hint: '2 m round column', category: 'furniture', placement: 'cell', cls: 'object', w: 1, d: 1, h: 2, defaultMat: 'marble', defaultColor: '#ffffff', stackable: true },
 };
 
 export const PIECE_ORDER: PieceKind[] = [
-  'floor', 'floorSmall', 'ceiling', 'wall', 'wallHalf', 'wallNarrow',
-  'door', 'window', 'glass',
-  'stairs', 'ramp', 'railing',
+  'floorSmall', 'floor', 'floor3', 'floor4', 'ceiling', 'ceiling3', 'ceiling4', 'wall', 'wall3', 'wall4', 'wallHalf', 'wallNarrow',
+  'door', 'door3', 'door4', 'window', 'window3', 'window4', 'glass',
+  'stairs', 'stairs3', 'stairs4', 'ramp', 'ramp3', 'ramp4', 'railing',
   'plinth', 'bench', 'column',
 ];
 
@@ -147,38 +164,67 @@ export function partsFor(p: Piece, trim: EdgeTrim = { start: 0, end: 0 }): Part[
 
   switch (p.kind) {
     case 'floor':
+    case 'floor3':
+    case 'floor4':
     case 'floorSmall':
       add(cellBox(p, def, 0, def.w, -SLAB_T, 0, 0, def.d), p.mat, p.color);
       break;
     case 'ceiling':
+    case 'ceiling3':
+    case 'ceiling4':
       add(cellBox(p, def, 0, def.w, 0, SLAB_T, 0, def.d), p.mat, p.color);
       break;
     case 'wall':
+    case 'wall3':
+    case 'wall4':
     case 'wallHalf':
     case 'wallNarrow':
       add(edgeBox(p, s0, s1, -sink, def.h, WALL_T), p.mat, p.color);
       break;
-    case 'door': {
-      const a = 0.45, b = 1.55;
-      add(edgeBox(p, s0, a, -sink, 2, WALL_T), p.mat, p.color);
-      add(edgeBox(p, b, s1, -sink, 2, WALL_T), p.mat, p.color);
-      // jamb liners
-      add(edgeBox(p, a, a + 0.04, 0, 2, WALL_T + 0.02), 'trim', TRIM);
-      add(edgeBox(p, b - 0.04, b, 0, 2, WALL_T + 0.02), 'trim', TRIM);
+    case 'door':
+    case 'door3':
+    case 'door4': {
+      // Opening width and height by size; the 2 m doorway is open to the top.
+      const H = def.h;
+      const ow = L >= 4 ? 2.4 : L >= 3 ? 1.8 : 1.1;
+      const oh = H >= 4 ? 3.2 : H >= 3 ? 2.5 : H;
+      const a = (L - ow) / 2, b = a + ow;
+      add(edgeBox(p, s0, a, -sink, H, WALL_T), p.mat, p.color);
+      add(edgeBox(p, b, s1, -sink, H, WALL_T), p.mat, p.color);
+      if (oh < H) add(edgeBox(p, a, b, oh, H, WALL_T), p.mat, p.color);
+      // Jamb and head liners.
+      add(edgeBox(p, a, a + 0.04, 0, oh, WALL_T + 0.02), 'trim', TRIM);
+      add(edgeBox(p, b - 0.04, b, 0, oh, WALL_T + 0.02), 'trim', TRIM);
+      if (oh < H) add(edgeBox(p, a + 0.04, b - 0.04, oh - 0.04, oh, WALL_T + 0.02), 'trim', TRIM);
       break;
     }
-    case 'window': {
-      const a = 0.3, b = 1.7, sill = 0.8, head = 1.8;
-      add(edgeBox(p, s0, a, -sink, 2, WALL_T), p.mat, p.color);
-      add(edgeBox(p, b, s1, -sink, 2, WALL_T), p.mat, p.color);
+    case 'window':
+    case 'window3':
+    case 'window4': {
+      const H = def.h;
+      const a = 0.3, b = L - 0.3;
+      const sill = H >= 4 ? 0.6 : 0.8, head = H - 0.2;
+      add(edgeBox(p, s0, a, -sink, H, WALL_T), p.mat, p.color);
+      add(edgeBox(p, b, s1, -sink, H, WALL_T), p.mat, p.color);
       add(edgeBox(p, a, b, -sink, sill, WALL_T), p.mat, p.color);
-      add(edgeBox(p, a, b, head, 2, WALL_T), p.mat, p.color);
+      add(edgeBox(p, a, b, head, H, WALL_T), p.mat, p.color);
       const f = 0.05, ft = 0.09;
       add(edgeBox(p, a, a + f, sill, head, ft), 'trim', TRIM);
       add(edgeBox(p, b - f, b, sill, head, ft), 'trim', TRIM);
       add(edgeBox(p, a + f, b - f, sill, sill + f, ft), 'trim', TRIM);
       add(edgeBox(p, a + f, b - f, head - f, head, ft), 'trim', TRIM);
-      add(edgeBox(p, a + f, b - f, sill + f, head - f, 0.02), 'glass', '#cfe3e8');
+      // Wider windows get mullions; taller ones a transom.
+      const panes = L >= 4 ? 3 : L >= 3 ? 2 : 1;
+      const inner0 = a + f, inner1 = b - f;
+      for (let i = 1; i < panes; i++) {
+        const m = inner0 + ((inner1 - inner0) * i) / panes;
+        add(edgeBox(p, m - 0.03, m + 0.03, sill + f, head - f, ft - 0.02), 'trim', TRIM);
+      }
+      if (H >= 3) {
+        const t = sill + (head - sill) * 0.74;
+        add(edgeBox(p, inner0, inner1, t - 0.03, t + 0.03, ft - 0.02), 'trim', TRIM);
+      }
+      add(edgeBox(p, inner0, inner1, sill + f, head - f, 0.02), 'glass', '#cfe3e8');
       break;
     }
     case 'glass': {
@@ -196,8 +242,11 @@ export function partsFor(p: Piece, trim: EdgeTrim = { start: 0, end: 0 }): Part[
       add(edgeBox(p, 0, L, 0.94, 1.0, THIN_T), p.mat, p.color);
       break;
     }
-    case 'stairs': {
-      const steps = 8;
+    case 'stairs':
+    case 'stairs3':
+    case 'stairs4': {
+      // Every step rises 25 cm, whatever the size.
+      const steps = Math.round(def.h / 0.25);
       const run = def.d / steps;
       const rise = def.h / steps;
       for (let i = 0; i < steps; i++) {
@@ -206,6 +255,8 @@ export function partsFor(p: Piece, trim: EdgeTrim = { start: 0, end: 0 }): Part[
       break;
     }
     case 'ramp':
+    case 'ramp3':
+    case 'ramp4':
       add(cellBox(p, def, 0, def.w, 0, def.h, 0, def.d), p.mat, p.color, 'wedge', true, p.rot);
       break;
     case 'plinth':
