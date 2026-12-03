@@ -44,6 +44,8 @@ const paths: Record<string, ReactElement> = {
   image: <><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 3-3 4 4" /><circle cx="15" cy="9" r="1.5" /></>,
   link: <path d="M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2" />,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7h.01" /></>,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  alert: <><path d="M12 4l9 16H3z" /><path d="M12 10v4.5M12 17.5h.01" /></>,
   spawn: <><circle cx="12" cy="9" r="3" /><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z" /></>,
 };
 

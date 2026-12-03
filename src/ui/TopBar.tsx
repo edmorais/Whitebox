@@ -10,6 +10,7 @@ import { ENVIRONMENTS } from '../world/Environment';
 import { Icon } from './icons';
 import { installApp } from '../pwa';
 import { newId } from '../core/grid';
+import { usePresence } from './motion';
 
 export const fmtTime = (t: number) => {
   // Round to whole minutes first, so 17.4 reads 17:24 rather than 17:23.
@@ -85,6 +86,7 @@ function SceneMenu() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   usePopover(open, setOpen, root, '.scene-pop .env-opt, .scene-pop .look-opt');
+  const pop = usePresence(open, 140);
   const night = time < 6.3 || time > 18.7;
   return (
     <div className="brand-menu scene-menu" ref={root}>
@@ -96,8 +98,8 @@ function SceneMenu() {
         {timeFlow ? <span className="scene-live" title="The clock is running" /> : null}
         <svg className="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
       </button>
-      {open && (
-        <div className="menu scene-pop panel" role="dialog" aria-label="Setting and time of day">
+      {pop.mounted && (
+        <div className={`menu scene-pop panel ${pop.closing ? 'closing' : ''}`} role="dialog" aria-label="Setting and time of day">
           <div className="pop-label">
             Time of day <span className="pop-clock">{fmtTime(time)}</span>
           </div>
@@ -175,6 +177,7 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const set = useUI((s) => s.set);
   usePopover(open, setOpen, root, '.menu button');
+  const pop = usePresence(open, 140);
 
   const item = (icon: string, label: string, run: () => void, hint?: string) => (
     <button role="menuitem" onClick={() => { setOpen(false); run(); }}>
@@ -190,8 +193,8 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
         <span>White<b>box</b></span>
         <svg className="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
       </button>
-      {open && (
-        <div className="menu panel" role="menu">
+      {pop.mounted && (
+        <div className={`menu panel ${pop.closing ? 'closing' : ''}`} role="menu">
           {item('folder', 'Galleries', () => set({ panel: 'slots' }), 'Yours and presets')}
           {!viewOnly && item('upload', 'Import gallery', onImport, 'JSON file')}
           {!viewOnly && item('download', 'Export gallery', () => downloadJSON(useGallery.getState().doc), 'JSON file')}

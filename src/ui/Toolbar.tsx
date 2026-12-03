@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { PIECES, PIECE_ORDER, type Category } from '../core/catalog';
 import { FIXTURE_HINT, FIXTURE_LABEL } from '../core/placement';
 import type { FixtureKind, FrameStyle, MaterialId, Rot } from '../core/types';
@@ -7,6 +7,8 @@ import { useUI, type Tool } from '../state/ui';
 import { HOTBAR, sameTool } from '../world/Build';
 import { Icon } from './icons';
 import { setSpawnHere } from './TopBar';
+import { onThumbs, pieceThumb, renderThumbs } from '../render/thumbs';
+import type { PieceKind } from '../core/types';
 
 type Tab = Category | 'lights' | 'art' | 'edit';
 const TABS: { id: Tab; label: string }[] = [
@@ -41,18 +43,41 @@ function hotkey(t: Tool) {
   return i < 0 ? null : String((i + 1) % 10);
 }
 
-function ToolButton({ tool, icon, label, title, badge }: { tool: Tool; icon: string; label: string; title?: string; badge?: string }) {
+type Peek = { kind: PieceKind; x: number } | null;
+
+function ToolButton({ tool, icon, label, title, badge, i = 0, thumb, onPeek }: {
+  tool: Tool; icon: string; label: string; title?: string; badge?: string; i?: number; thumb?: string;
+  onPeek?: (el: HTMLElement | null) => void;
+}) {
   const cur = useUI((s) => s.tool);
   const on = sameTool(cur, tool) && cur.t !== 'painting';
   const k = hotkey(tool);
   return (
-    <button className={`tool ${on ? 'on' : ''}`} title={title ?? label} onClick={() => useUI.getState().setTool(tool)}>
+    <button
+      className={`tool ${on ? 'on' : ''} ${thumb ? 'has-thumb' : ''}`}
+      title={onPeek ? undefined : title ?? label}
+      aria-label={title ? `${label}: ${title}` : label}
+      style={{ '--i': i } as CSSProperties}
+      onClick={() => useUI.getState().setTool(tool)}
+      onPointerEnter={onPeek ? (e) => onPeek(e.currentTarget) : undefined}
+      onPointerLeave={onPeek ? () => onPeek(null) : undefined}
+      onFocus={onPeek ? (e) => onPeek(e.currentTarget) : undefined}
+      onBlur={onPeek ? () => onPeek(null) : undefined}
+    >
       {k && <kbd>{k}</kbd>}
       {badge && <span className="size-badge">{badge}</span>}
-      <Icon name={icon} />
+      {thumb ? <img className="thumb" src={thumb} alt="" draggable={false} /> : <Icon name={icon} />}
       <span>{label}</span>
     </button>
   );
+}
+
+/** Re-render when piece thumbnails arrive; start rendering them once the scene is ready. */
+function useThumbs() {
+  const preparing = useUI((s) => s.preparing);
+  const [, bump] = useState(0);
+  useEffect(() => onThumbs(() => bump((n) => n + 1)), []);
+  useEffect(() => { if (!preparing) renderThumbs(); }, [preparing]);
 }
 
 export function MaterialPicker({ mat, color, onChange }: { mat: MaterialId; color: string; onChange: (m?: MaterialId, c?: string) => void }) {
@@ -203,10 +228,49 @@ export function Toolbar() {
   const active = tabOf(tool);
   const shown = tab;
   useEffect(() => setTab(tabOf(tool)), [tool]);
+  useThumbs();
+
+  // A pill slides under the current tab.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [ink, setInk] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = tabsRef.current?.querySelector<HTMLButtonElement>('button.on');
+    if (el) setInk({ x: el.offsetLeft, w: el.offsetWidth });
+  }, [shown]);
+
+  // Hovering a piece shows a larger picture of it above the toolbar.
+  const barRef = useRef<HTMLDivElement>(null);
+  const [peek, setPeek] = useState<Peek>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const peekAt = (kind: PieceKind) => (el: HTMLElement | null) => {
+    clearTimeout(timer.current);
+    if (!el) { timer.current = window.setTimeout(() => setPeek(null), 60); return; }
+    const bar = barRef.current?.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const show = () => setPeek({ kind, x: r.left + r.width / 2 - (bar?.left ?? 0) });
+    if (peek) show();
+    else timer.current = window.setTimeout(show, 320);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => setPeek(null), [shown, tool]);
+  const peekDef = peek ? PIECES[peek.kind] : null;
+  const peekKey = peek ? hotkey({ t: 'piece', kind: peek.kind }) : null;
 
   return (
-    <div className="toolbar panel">
-      <div className="tabs">
+    <div className="toolbar panel" ref={barRef}>
+      {peek && peekDef && (
+        <div className="tool-peek panel" style={{ left: peek.x }} aria-hidden="true">
+          {pieceThumb(peek.kind) && <img src={pieceThumb(peek.kind)} alt="" />}
+          <div className="peek-head">
+            <b>{peekDef.label}</b>
+            {peekDef.badge && <span className="size-badge">{peekDef.badge}</span>}
+            {peekKey && <kbd>{peekKey}</kbd>}
+          </div>
+          <p>{peekDef.hint}</p>
+        </div>
+      )}
+      <div className="tabs" ref={tabsRef}>
+        {ink && <span className="tab-ink" style={{ transform: `translateX(${ink.x}px)`, width: ink.w }} />}
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -221,15 +285,15 @@ export function Toolbar() {
           </button>
         ))}
       </div>
-      <div className="tools" hidden={shown === 'art'}>
+      <div className="tools" hidden={shown === 'art'} key={shown}>
         {shown === 'lights' &&
-          FIXTURES.map((k) => <ToolButton key={k} tool={{ t: 'fixture', kind: k }} icon={k} label={FIXTURE_LABEL[k]} title={FIXTURE_HINT[k]} />)}
+          FIXTURES.map((k, i) => <ToolButton key={k} i={i} tool={{ t: 'fixture', kind: k }} icon={k} label={FIXTURE_LABEL[k]} title={FIXTURE_HINT[k]} />)}
         {shown === 'edit' && (
           <>
-            <ToolButton tool={{ t: 'select' }} icon="select" label="Select" />
-            <ToolButton tool={{ t: 'pick' }} icon="pick" label="Picker" title="Click anything to make it your tool, in its style (F)" />
-            <ToolButton tool={{ t: 'erase' }} icon="erase" label="Erase" />
-            <ToolButton tool={{ t: 'paint' }} icon="paint" label="Paint" />
+            <ToolButton i={0} tool={{ t: 'select' }} icon="select" label="Select" />
+            <ToolButton i={1} tool={{ t: 'pick' }} icon="pick" label="Picker" title="Click anything to make it your tool, in its style (F)" />
+            <ToolButton i={2} tool={{ t: 'erase' }} icon="erase" label="Erase" />
+            <ToolButton i={3} tool={{ t: 'paint' }} icon="paint" label="Paint" />
             <span className="tools-spacer" />
             <button className="tool action" onClick={setSpawnHere} title="Visitors in walk mode will start here, looking where you are looking">
               <Icon name="spawn" />
@@ -238,8 +302,11 @@ export function Toolbar() {
           </>
         )}
         {shown !== 'lights' && shown !== 'edit' && shown !== 'art' &&
-          PIECE_ORDER.filter((k) => PIECES[k].category === shown).map((k) => (
-            <ToolButton key={k} tool={{ t: 'piece', kind: k }} icon={PIECES[k].icon ?? k} label={PIECES[k].label} title={PIECES[k].hint} badge={PIECES[k].badge} />
+          PIECE_ORDER.filter((k) => PIECES[k].category === shown).map((k, i) => (
+            <ToolButton
+              key={k} i={i} tool={{ t: 'piece', kind: k }} icon={PIECES[k].icon ?? k} label={PIECES[k].label} title={PIECES[k].hint}
+              badge={PIECES[k].badge} thumb={pieceThumb(k)} onPeek={peekAt(k)}
+            />
           ))}
       </div>
       {shown === active && tool.t === 'piece' && <PieceOptions kind={tool.kind} />}

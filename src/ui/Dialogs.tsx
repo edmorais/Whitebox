@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { useClosing } from './motion';
 import { newId } from '../core/grid';
 import { emptyDoc } from '../core/serialize';
 import { starterGallery } from '../core/starter';
@@ -12,13 +13,14 @@ import { importFile } from './TopBar';
 
 function Dialog({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
   const close = () => useUI.getState().set({ panel: 'none' });
+  const closing = useClosing();
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     addEventListener('keydown', k);
     return () => removeEventListener('keydown', k);
   }, []);
   return (
-    <div className="scrim" onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className={`scrim ${closing ? 'closing' : ''}`} onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className={`dialog panel ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <header>
           <h2>{title}</h2>
@@ -112,8 +114,11 @@ export function SlotsDialog() {
       </p>
       {slots === null && <div className="status">Loading…</div>}
       {slots?.length === 0 && (
-        <div className="status">
-          No saved galleries yet. <button className="btn mini" onClick={() => setTab('presets')}>Browse the presets</button>
+        <div className="empty">
+          <Icon name="folder" size={28} />
+          <b>No saved galleries yet</b>
+          <span>Start an empty gallery below, or open a preset and make it your own.</span>
+          <button className="btn" onClick={() => setTab('presets')}>Browse the presets</button>
         </div>
       )}
       {slots?.map((s) => (

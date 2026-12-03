@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useClosing } from './motion';
 import type { ArtRecord } from '../core/types';
 import { useUI } from '../state/ui';
 import { COLLECTIONS, artFromInput, browseCollection, displaySize, searchCommons, searchPaintings, type ArtPage, type Collection } from '../wiki/api';
@@ -63,6 +64,7 @@ function useResults() {
 }
 
 export function ArtBrowser() {
+  const closing = useClosing();
   const [tab, setTab] = useState<Tab>('search');
   const [query, setQuery] = useState('');
   const [source, setSource] = useState<Source>('wikidata');
@@ -108,7 +110,7 @@ export function ArtBrowser() {
   };
 
   return (
-    <div className="drawer panel" onKeyDown={(e) => e.stopPropagation()}>
+    <div className={`drawer panel ${closing ? 'closing' : ''}`} onKeyDown={(e) => e.stopPropagation()}>
       <header>
         <h2>Art from Wikimedia</h2>
         <button className="btn ghost" onClick={() => useUI.getState().set({ panel: 'none' })} title="Close (Esc)"><Icon name="close" /></button>
@@ -143,7 +145,13 @@ export function ArtBrowser() {
               {source === 'wikidata' ? 'True size when known' : 'Hung 1 m on the long side'}
             </div>
             {search.error && <div className="status err">{search.error}</div>}
-            {!search.busy && !search.error && lastQuery.current && search.items.length === 0 && <div className="status">No results.</div>}
+            {!search.busy && !search.error && lastQuery.current && search.items.length === 0 && (
+              <div className="empty">
+                <Icon name="image" size={28} />
+                <b>Nothing found for “{lastQuery.current.q}”</b>
+                <span>Try an artist's name, a title, or a movement such as “impressionism”. You can also paste a Commons link.</span>
+              </div>
+            )}
             {!lastQuery.current && !search.busy && (
               <div className="status small">
                 Search Wikidata’s catalogue of paintings. Works come from Wikimedia Commons under free licences, and most are public domain.

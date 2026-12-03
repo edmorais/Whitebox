@@ -3,13 +3,19 @@ import { PIECES } from '../core/catalog';
 import { FIXTURE_LABEL } from '../core/placement';
 import { Input, onStick, stick } from '../controls/input';
 import { useUI } from '../state/ui';
+import ART from '../presets/art.json';
+import { Icon } from './icons';
 
 export function Toasts() {
   const toasts = useUI((s) => s.toasts);
   return (
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => (
-        <div key={t.id} className={`toast panel ${t.tone}`}>{t.text}</div>
+        <div key={t.id} className={`toast panel ${t.tone}`} role={t.tone === 'error' ? 'alert' : undefined}>
+          <Icon name={t.tone === 'error' ? 'alert' : 'check'} size={16} />
+          <span>{t.text}</span>
+          <i className="toast-life" />
+        </div>
       ))}
     </div>
   );
@@ -49,8 +55,10 @@ export function WalkHint() {
   const locked = useUI((s) => s.pointerLocked);
   const panel = useUI((s) => s.panel);
   const dismissed = useUI((s) => s.walkHintDismissed);
+  const viewOnly = useUI((s) => s.viewOnly);
   const device = useDevice();
-  if (mode !== 'walk' || locked || dismissed || device === 'touch' || device === 'gamepad' || panel !== 'none') return null;
+  // Mouse and keyboard help only: phones (view-only) have their own touch tip.
+  if (mode !== 'walk' || locked || dismissed || viewOnly || device === 'touch' || device === 'gamepad' || panel !== 'none') return null;
   return <div className="hint panel">Click to look around (or drag) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk · <kbd>Tab</kbd> to build</div>;
 }
 
@@ -97,6 +105,37 @@ export function StatusBar() {
       <span className="muted">Level {level} m</span>
       <span className="muted">Grid {step} m</span>
       <span className="muted"><kbd>H</kbd> controls</span>
+    </div>
+  );
+}
+
+type ArtEntry = { title: string; artist?: string; date?: string; thumb: string };
+const LOADING_ART = (Object.values(ART) as ArtEntry[]).filter((a) => a.thumb);
+
+/** Shown while shaders compile: one painting from the collection, with its label. */
+export function Preparing() {
+  const [art] = useState(() => LOADING_ART[Math.floor(Math.random() * LOADING_ART.length)]);
+  const [state, setState] = useState<'loading' | 'in' | 'none'>(art ? 'loading' : 'none');
+  return (
+    <div className="preparing panel" role="status" aria-live="polite">
+      {art && state !== 'none' && (
+        <div className={`prep-art ${state === 'in' ? 'in' : ''}`}>
+          <img
+            src={art.thumb} alt="" onLoad={() => setState('in')} onError={() => setState('none')}
+            // A cached image can finish loading before the handler is attached.
+            ref={(el) => { if (el?.complete && el.naturalWidth > 0) queueMicrotask(() => setState('in')); }}
+          />
+        </div>
+      )}
+      <div className="prep-text">
+        <div className="prep-title">Preparing the gallery</div>
+        <div className="prep-bar"><span /></div>
+        {art && state === 'in' ? (
+          <div className="prep-caption"><i>{art.title}</i>{[art.artist, art.date].filter(Boolean).join(', ')}</div>
+        ) : (
+          <div className="prep-caption">Compiling shaders. This takes a moment on the first visit.</div>
+        )}
+      </div>
     </div>
   );
 }

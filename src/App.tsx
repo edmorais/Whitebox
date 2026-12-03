@@ -8,7 +8,8 @@ import { applyUpdate } from './pwa';
 import { useUI } from './state/ui';
 import { ArtBrowser } from './ui/ArtBrowser';
 import { CreditsDialog, HelpDialog, SlotsDialog } from './ui/Dialogs';
-import { Crosshair, Plaque, Toasts, TouchStick, WalkHint } from './ui/Hud';
+import { Crosshair, Plaque, Preparing, Toasts, TouchStick, WalkHint } from './ui/Hud';
+import { ClosingContext, useLinger, usePresence as usePresenceFlag } from './ui/motion';
 import { Inspector } from './ui/Inspector';
 import { Toolbar } from './ui/Toolbar';
 import { Welcome } from './ui/Welcome';
@@ -67,6 +68,9 @@ export default function App() {
   const updateReady = useUI((s) => s.updateReady);
   useShortcuts();
   const building = mode === 'build' && !viewOnly;
+  // Dialogs and the art drawer stay mounted briefly so they can animate out.
+  const dialog = useLinger(panel === 'slots' || panel === 'help' || panel === 'credits' ? panel : 'none', 'none', 170);
+  const drawer = usePresenceFlag(building && panel === 'art');
   return (
     <div className="app">
       <Canvas
@@ -87,19 +91,17 @@ export default function App() {
       <div className="overlay">
         <TopBar />
         {building && <Toolbar />}
-        {building && panel === 'art' && <ArtBrowser />}
+        {drawer.mounted && (
+          <ClosingContext.Provider value={drawer.closing}>
+            <ArtBrowser />
+          </ClosingContext.Provider>
+        )}
         {building && panel !== 'art' && <Inspector />}
         <Crosshair />
         <WalkHint />
         {mode === 'walk' && <Plaque />}
         {viewOnly && <TouchStick />}
-        {preparing && (
-          <div className="preparing" role="status">
-            <div className="spinner" />
-            Preparing the gallery…
-            <span className="sub">Compiling shaders. This takes a moment on the first visit.</span>
-          </div>
-        )}
+        {preparing && <Preparing />}
         {!preparing && !viewOnly && <Welcome />}
         {updateReady && (
           <div className="update panel" role="status">
@@ -109,9 +111,11 @@ export default function App() {
           </div>
         )}
         <Toasts />
-        {panel === 'slots' && <SlotsDialog />}
-        {panel === 'help' && <HelpDialog />}
-        {panel === 'credits' && <CreditsDialog />}
+        <ClosingContext.Provider value={dialog.closing}>
+          {dialog.value === 'slots' && <SlotsDialog />}
+          {dialog.value === 'help' && <HelpDialog />}
+          {dialog.value === 'credits' && <CreditsDialog />}
+        </ClosingContext.Provider>
       </div>
     </div>
   );
