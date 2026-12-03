@@ -1,7 +1,7 @@
 import type { GalleryDoc, MaterialId, PieceKind } from '../core/types';
 import { Builder, type WallFace } from './builder';
 
-// Five preset galleries. Each is a small building that uses height: courtyards
+// Nine preset galleries. Each is a small building that uses height: courtyards
 // and loggias, mezzanines and ramps, stepped terraces, stacked pavilions and an
 // atrium with a roof terrace.
 
@@ -327,6 +327,276 @@ export function womenArtists(): GalleryDoc {
   return b.doc;
 }
 
+
+// ---------------------------------------------------------------------------
+// 6. Toward Abstraction: a white cube with a square spiral of ramps around an
+//    open void, climbing past the works to the Black Square at the top.
+
+export function towardAbstraction(): GalleryDoc {
+  const b = new Builder('Toward Abstraction', 'bigCity', 12.5);
+  b.doc.look = 'model';
+  const white = S('plaster', '#f7f6f2');
+  const deck = S('concrete', '#e9e7e2');
+  const ramp = S('concrete', '#dcd9d2');
+  const X0 = -12, X1 = 12, Z0 = -12, Z1 = 12;
+  const hollow: [number, number, number, number] = [-8, -8, 8, 8];
+  const rampS: [number, number, number, number] = [-4, -12, 4, -8];
+  const rampN: [number, number, number, number] = [-4, 8, 4, 12];
+
+  b.floor(X0, Z0, X1, Z1, 0, deck, [], 4);
+  // Three storeys of 4 m panels; the way in is on the west side.
+  for (const y of [0, 4, 8]) {
+    b.wall(X0, Z0, X1, Z0, y, 1, white, {}, {}, 4);
+    b.wall(X0, Z1, X1, Z1, y, 1, white, {}, {}, 4);
+    b.wall(X1, Z0, X1, Z1, y, 1, white, {}, {}, 4);
+    b.wall(X0, Z0, X0, Z1, y, 1, white, y === 0 ? { [-4]: 'none' } : {}, {}, 4);
+  }
+  b.piece('door4', X0, 0, -4, 1, white);
+  // Ring floors around the void, each with an opening over its ramp.
+  b.floor(X0, Z0, X1, Z1, 4, deck, [hollow, rampS], 4);
+  b.floor(X0, Z0, X1, Z1, 8, deck, [hollow, rampN], 4);
+  b.ceiling(X0, Z0, X1, Z1, 12, S('plaster', '#fbfaf7'), [hollow], 4);
+  // The spiral: up the south side heading east, then up the north side heading west.
+  b.piece('ramp4', -4, 0, -12, 1, ramp);
+  b.piece('ramp4', -4, 4, 8, 3, ramp);
+  for (const y of [4, 8]) {
+    b.railing(-8, -8, 8, -8, y);
+    b.railing(-8, 8, 8, 8, y);
+    b.railing(-8, -8, -8, 8, y);
+    b.railing(8, -8, 8, 8, y);
+  }
+  b.railing(-4, -12, -4, -8, 4);
+  b.railing(4, 8, 4, 12, 8);
+  b.piece('bench', -1, 0, -2, 0, S('oak'));
+  b.piece('bench', -1, 0, 1, 0, S('oak'));
+
+  // Ground floor: the big canvases.
+  b.row(['kcomp8', 'kimpro', 'kyrb'], face('z', Z1, -1, 0), -11.4, 11.4, 'none');
+  b.row(['cityrises', 'fate'], face('x', X1, -1, 0), -11.4, 11.4, 'none');
+  b.row(['grispicasso'], face('z', Z0, 1, 0), -11.6, -4.4, 'white');
+  b.row(['bluehorse'], face('z', Z0, 1, 0), 4.4, 11.6, 'white');
+  // Beside the first ramp, rising with it.
+  b.hang('suprem', face('z', Z0, 1, 0), -1.6, 'none', { cy: 0.8 + 1.7 });
+  b.hang('popova', face('z', Z0, 1, 0), 2.2, 'none', { cy: 3.1 + 1.6 });
+  // First ring.
+  b.row(['windows', 'senecio', 'castle'], face('x', X1, -1, 4), -11.4, 11.4, 'white');
+  b.row(['legercity'], face('z', Z0, 1, 4), 4.4, 11.6, 'none');
+  b.hang('mrby', face('z', Z1, -1, 4), 0, 'none', { cy: 6 + 1.6 });
+  // Top ring: Mondrian's tree turning abstract, and the Black Square alone.
+  b.row(['mgray'], face('x', X0, 1, 8), -11.4, 11.4, 'white');
+  b.hang('blacksq', face('z', Z0, 1, 8), 0, 'none');
+
+  for (const [y, top] of [[0, 3.85], [4, 7.85], [8, 11.85]] as const) {
+    b.wash(face('z', Z1, -1, y), X0, X1, top, { kelvin: 4000 });
+    b.wash(face('z', Z0, 1, y), X0, X1, top, { kelvin: 4000 });
+    b.wash(face('x', X1, -1, y), Z0, Z1, top, { kelvin: 4000 });
+    b.wash(face('x', X0, 1, y), Z0, Z1, top, { kelvin: 4000 });
+  }
+  b.spawn([-20, 1.62, -2], -Math.PI / 2, 0.04);
+  return b.doc;
+}
+
+// ---------------------------------------------------------------------------
+// 7. Ink and Gold: a courtyard house in the desert. Long scrolls on one long
+//    wall, a garden stair to the roof, and a lapis tower room for miniatures.
+
+export function inkAndGold(): GalleryDoc {
+  const b = new Builder('Ink and Gold', 'desert', 17.4);
+  const sand = S('plaster', '#e3d2b4');
+  const lapis = S('plaster', '#2f4a7a');
+  const X0 = -14, X1 = 14, Z0 = -14, Z1 = 14;
+  const court: [number, number, number, number] = [-6, -6, 6, 6];
+
+  b.floor(X0, Z0, X1, Z1, 0, S('walnut'), [court]);
+  b.floor(-6, -6, 6, 6, 0, S('terrazzo', '#d8c3a0'));
+  // Outer walls, one 4 m storey, with a gate in the south.
+  b.wall(X0, Z0, X1, Z0, 0, 1, sand, { [-2]: 'none' }, {}, 4);
+  b.wall(X0, Z1, X1, Z1, 0, 1, sand, {}, {}, 4);
+  b.wall(X0, Z0, X0, Z1, 0, 1, sand, {}, {}, 4);
+  b.wall(X1, Z0, X1, Z1, 0, 1, sand, {}, {}, 4);
+  b.piece('door4', -2, 0, Z0, 0, sand);
+  // Glass around the garden, with a way through on each side (the north one
+  // is left open to the full height for the stair).
+  const glassSide = (x0: number, z0: number, x1: number, z1: number, tall: boolean) => {
+    for (const y of [0, 2]) {
+      const alongX = z0 === z1;
+      const a = alongX ? x0 : z0;
+      const open: Record<number, PieceKind | 'none'> = {};
+      for (let s = a; s < (alongX ? x1 : z1); s += 2) open[s] = (s === -2 || s === 0) && (y === 0 || tall) ? 'none' : 'glass';
+      b.wall(x0, z0, x1, z1, y, 1, {}, open);
+    }
+  };
+  glassSide(-6, -6, 6, -6, false);
+  glassSide(-6, 6, 6, 6, true);
+  glassSide(-6, -6, -6, 6, false);
+  glassSide(6, -6, 6, 6, false);
+  // The roof is a terrace; a stair rises from the garden to it.
+  b.floor(X0, Z0, X1, Z1, 4, S('terrazzo', '#cdb894'), [court]);
+  b.piece('stairs4', -2, 0, -2, 0, S('terrazzo', '#cdb894'));
+  b.railing(X0, Z0, X1, Z0, 4);
+  b.railing(X1, Z0, X1, Z1, 4);
+  b.railing(-6, Z1, X1, Z1, 4);
+  b.railing(X0, Z0, X0, 6, 4);
+  b.railing(-6, -6, 6, -6, 4);
+  b.railing(-6, 6, 6, 6, 4, [-2, 0]);
+  b.railing(-6, -6, -6, 6, 4);
+  b.railing(6, -6, 6, 6, 4);
+  // A lapis tower room on the roof, its window to the west and the sunset.
+  b.wall(X0, 6, X0, Z1, 4, 1, lapis, { 10: 'window4' }, {}, 4);
+  b.wall(X0, Z1, -6, Z1, 4, 1, lapis, {}, {}, 4);
+  b.wall(-6, 6, -6, Z1, 4, 1, lapis, {}, {}, 4);
+  b.wall(X0, 6, -6, 6, 4, 1, lapis, { [-10]: 'none' }, {}, 4);
+  b.piece('door4', -10, 4, 6, 0, lapis);
+  b.floor(X0, 6, -6, Z1, 8, S('terrazzo', '#cdb894'), [], 4);
+  // The garden.
+  for (const [x, z] of [[-5, -5], [4, -5], [-5, 4], [4, 4]]) b.piece('plinth', x, 0, z, 0, S('terrazzo', '#cbb48f'));
+  b.piece('bench', -5, 0, -1, 1, S('walnut'));
+  b.piece('bench', 4, 0, -1, 1, S('walnut'));
+
+  // Long scrolls along the north wall, hung low as if on a table.
+  b.row(['qingming', 'thousandli', 'fuchun'], face('z', Z1, -1, 0), -13.6, 13.6, 'none', { light: false });
+  // Hanging scrolls either side of the gate, album leaves to the west.
+  b.row(['fankuan'], face('z', Z0, 1, 0), -13.6, -2.6, 'walnut', { light: false });
+  b.row(['guoxi'], face('z', Z0, 1, 0), 2.6, 13.6, 'walnut', { light: false });
+  b.row(['licheng', 'mayuan', 'cranes'], face('x', X0, 1, 0), -13, 5, 'walnut');
+  // A Mughal painting to the east; Persian miniatures up in the tower.
+  b.row(['sufi'], face('x', X1, -1, 0), -6, 6, 'gilded', { scale: 1.6 });
+  b.row(['yusuf', 'rezalovers'], face('z', Z1, -1, 4), -13.6, -6.4, 'gilded', { scale: 1.6 });
+
+  b.wash(face('z', Z1, -1, 0), X0, X1, 3.85, { kelvin: 3200, intensity: 1.15 });
+  b.wash(face('z', Z0, 1, 0), X0, X1, 3.85, { kelvin: 3200, intensity: 1.15 });
+  b.wash(face('x', X0, 1, 0), Z0, Z1, 3.85, { kelvin: 3200, intensity: 1.15 });
+  b.wash(face('x', X1, -1, 0), Z0, Z1, 3.85, { kelvin: 3200, intensity: 1.15 });
+  b.fixture('pendant', [-10, 8, 10], 'ny', { drop: 1.4, kelvin: 2600, intensity: 0.9 });
+  b.spawn([0, 1.62, -22], Math.PI, 0.05);
+  return b.doc;
+}
+
+// ---------------------------------------------------------------------------
+// 8. Northern Renaissance: a stone nave lit from a clerestory, with two-storey
+//    aisles behind an arcade, and the Ghent Altarpiece at the far end.
+
+export function northernRenaissance(): GalleryDoc {
+  const b = new Builder('Northern Renaissance', 'alpine', 9.5);
+  const stone = S('concrete', '#d8cfbf');
+  const X0 = -12, X1 = 12, Z0 = -20, Z1 = 20;
+  const stairHole: [number, number, number, number] = [-12, -18, -8, -10];
+
+  b.floor(X0, Z0, X1, Z1, 0, S('marble', '#eee8dc'), [], 4);
+  // South front: 8 m across the aisles, 12 m at the nave, with a grand door.
+  for (const y of [0, 2, 4, 6]) b.wall(X0, Z0, X1, Z0, y, 1, stone, y < 4 ? { [-2]: 'none', 0: 'none' } : {});
+  b.piece('door4', -2, 0, Z0, 0, stone);
+  for (const y of [8, 10]) b.wall(-6, Z0, 6, Z0, y, 1, stone);
+  // Aisle walls and the apse wall.
+  for (const y of [0, 4]) {
+    b.wall(X0, Z0, X0, Z1, y, 1, stone, {}, {}, 4);
+    b.wall(X1, Z0, X1, Z1, y, 1, stone, {}, {}, 4);
+    b.wall(X0, Z1, X1, Z1, y, 1, stone, {}, {}, 4);
+  }
+  b.wall(-6, Z1, 6, Z1, 8, 1, stone);
+  b.wall(-6, Z1, 6, Z1, 10, 1, stone);
+  // Clerestory: the nave walls rise above the aisle roofs, pierced by tall windows.
+  const lights: Record<number, PieceKind | 'none'> = { [-16]: 'window4', [-8]: 'window4', 0: 'window4', 8: 'window4' };
+  b.wall(-6, Z0, -6, Z1, 8, 1, stone, lights, {}, 4);
+  b.wall(6, Z0, 6, Z1, 8, 1, stone, lights, {}, 4);
+  b.ceiling(-6, Z0, 6, Z1, 12, S('walnut'), [], 4);
+  b.floor(X0, Z0, -6, Z1, 8, stone);
+  b.floor(6, Z0, X1, Z1, 8, stone);
+  // Upper galleries over the aisles, behind an arcade of columns.
+  b.floor(X0, Z0, -6, Z1, 4, S('oak'), [stairHole]);
+  b.floor(6, Z0, X1, Z1, 4, S('oak'));
+  for (let z = -18; z <= 18; z += 4) {
+    for (const x of [-7, 6]) { b.column(x, z, 0, 2, S('marble', '#e4ddcf')); b.column(x, z, 4, 2, S('marble', '#e4ddcf')); }
+  }
+  b.railing(-6, Z0, -6, Z1, 4);
+  b.railing(6, Z0, 6, Z1, 4);
+  b.piece('stairs4', -12, 0, -18, 0, stone);
+  b.railing(-8, -18, -8, -10, 4);
+  b.railing(-12, -18, -8, -18, 4);
+  // Pews.
+  for (let z = -12; z <= 8; z += 4) { b.piece('bench', -4, 0, z, 0, S('walnut')); b.piece('bench', 2, 0, z, 0, S('walnut')); }
+
+  // The altarpiece closes the nave.
+  b.hang('ghent', face('z', Z1, -1, 0), 0, 'gilded', { light: false });
+  // Aisles, ground floor: the large panels.
+  b.row(['weyden', 'haywaintrip', 'issus'], face('x', X0, 1, 0), -9.4, 19.4, 'gilded');
+  b.row(['portinari', 'babel', 'proverbs', 'triumph'], face('x', X1, -1, 0), -19.4, 19.4, 'gilded', { light: false });
+  // Upper galleries: portraits and small devotional works, close to the eye.
+  b.row(['rolin', 'christus', 'weydenlady', 'hare'], face('x', X0, 1, 4), -9.4, 19.4, 'oak');
+  b.row(['adameve', 'moneylender'], face('x', X1, -1, 4), -19.4, 19.4, 'gilded');
+
+  b.wash(face('z', Z1, -1, 0), -6, 6, 11.85, { kelvin: 3000, intensity: 1.8 });
+  b.wash(face('x', X1, -1, 0), Z0, Z1, 3.85, { kelvin: 2900 });
+  b.wash(face('x', X0, 1, 0), Z0, Z1, 3.85, { kelvin: 2900 });
+  b.wash(face('x', X1, -1, 4), Z0, Z1, 7.85, { kelvin: 2900, intensity: 0.9 });
+  b.wash(face('x', X0, 1, 4), -10, Z1, 7.85, { kelvin: 2900, intensity: 0.9 });
+  for (const z of [-12, -4, 4, 12]) b.fixture('pendant', [0, 12, z], 'ny', { drop: 4, kelvin: 2700, intensity: 1.2 });
+  b.spawn([0, 1.62, -28], Math.PI, 0.06);
+  return b.doc;
+}
+
+// ---------------------------------------------------------------------------
+// 9. Art Nouveau and Symbolism: a glass-and-iron winter garden by the sea,
+//    with green screens under a skylight and a bridge between balconies.
+
+export function artNouveau(): GalleryDoc {
+  const b = new Builder('Art Nouveau and Symbolism', 'coast', 17.6);
+  const green = S('plaster', '#2f4a3e');
+  const iron = S('metal', '#3b4a42');
+  const X0 = -16, X1 = 16, Z0 = -10, Z1 = 10;
+
+  b.floor(X0, Z0, X1, Z1, 0, S('terrazzo', '#e7dfcf'), [], 4);
+  // Long sides all glass, 8 m high, with the way in on the south.
+  for (const y of [0, 2, 4, 6]) {
+    const south: Record<number, PieceKind | 'none'> = {};
+    const north: Record<number, PieceKind | 'none'> = {};
+    for (let s = X0; s < X1; s += 2) { south[s] = y < 4 && (s === -2 || s === 0) ? 'none' : 'glass'; north[s] = 'glass'; }
+    b.wall(X0, Z0, X1, Z0, y, 1, {}, south);
+    b.wall(X0, Z1, X1, Z1, y, 1, {}, north);
+  }
+  b.piece('door4', -2, 0, Z0, 0, green);
+  // Solid green end walls.
+  for (const y of [0, 4]) {
+    b.wall(X0, Z0, X0, Z1, y, 1, green, {}, {}, 4);
+    b.wall(X1, Z0, X1, Z1, y, 1, green, {}, {}, 4);
+  }
+  // Balconies along both glass walls, joined by a bridge at the east end.
+  b.floor(-6, Z0, X1, -6, 4, S('walnut'));
+  b.floor(X0, 6, X1, Z1, 4, S('walnut'));
+  b.floor(12, -6, X1, 6, 4, S('walnut'));
+  b.piece('stairs4', -14, 0, Z0, 1, S('walnut'));
+  b.railing(-6, -6, 12, -6, 4, [], iron);
+  b.railing(12, -6, 12, 6, 4, [], iron);
+  b.railing(X0, 6, 12, 6, 4, [], iron);
+  // Roof with a long skylight over the screens.
+  b.ceiling(X0, Z0, X1, Z1, 8, S('plaster', '#f4efe3'), [[-8, -2, 8, 2]], 4);
+  // Iron columns along the south glass.
+  for (const x of [-2, 6, 14]) { b.column(x, -9, 0, 2, iron); b.column(x, -9, 4, 2, iron); }
+  // Freestanding green screens down the middle.
+  b.wall(-10, 0, -2, 0, 0, 2, green);
+  b.wall(2, 0, 8, 0, 0, 2, green);
+  b.piece('bench', -1, 0, -4, 0, S('walnut'));
+  b.piece('bench', -1, 0, 3, 0, S('walnut'));
+
+  // The screens.
+  b.hang('kiss', face('z', 0, 1, 0), -6, 'gilded');
+  b.row(['apparition', 'sin'], face('z', 0, -1, 0), -9.8, -2.2, 'gilded');
+  b.row(['stairs', 'klimtjudith'], face('z', 0, 1, 0), 2.2, 7.8, 'gilded');
+  b.row(['cyclops', 'angel'], face('z', 0, -1, 0), 2.2, 7.8, 'gilded');
+  // End walls.
+  b.row(['brides', 'khnopff'], face('x', X0, 1, 0), -5.4, 9.4, 'gilded');
+  b.row(['isle', 'fisherman'], face('x', X1, -1, 0), -9.4, 9.4, 'gilded', { light: false });
+  // Mucha's posters face the bridge, high on the east wall.
+  b.row(['gismonda', 'zodiac'], face('x', X1, -1, 4), -5.8, 5.8, 'white');
+
+  b.wash(face('x', X1, -1, 0), Z0, Z1, 3.85, { kelvin: 2800 });
+  b.wash(face('x', X0, 1, 0), -6, Z1, 3.85, { kelvin: 2800 });
+  b.wash(face('x', X1, -1, 4), -6, 6, 7.85, { kelvin: 2800 });
+  for (const x of [-12, -4, 4]) for (const z of [-4, 4]) b.fixture('pendant', [x, 8, z], 'ny', { drop: 2.4, kelvin: 2700, intensity: 1.1 });
+  b.spawn([0, 1.62, -18], Math.PI, 0.05);
+  return b.doc;
+}
+
 export interface Preset {
   id: string;
   title: string;
@@ -335,9 +605,13 @@ export interface Preset {
 }
 
 export const PRESETS: Preset[] = [
+  { id: 'northern', title: 'Northern Renaissance', blurb: 'A stone nave in a snowy valley, lit from a clerestory, with the Ghent Altarpiece, Bruegel, Bosch and Dürer in two-storey aisles.', build: northernRenaissance },
   { id: 'renaissance', title: 'Renaissance to Baroque', blurb: 'A palazzo around an open cortile. Van Eyck to Botticelli below, Caravaggio and Velázquez in the loggia above.', build: renaissanceBaroque },
   { id: 'romantic', title: 'Romanticism to Realism', blurb: 'A tall green hall for The Raft of the Medusa, with a ramp to a mezzanine of landscapes.', build: romanticismRealism },
   { id: 'impressionism', title: 'Impressionism and After', blurb: 'Three terraces behind a glass front on the sea, from Monet to Kandinsky.', build: impressionismAfter },
+  { id: 'nouveau', title: 'Art Nouveau and Symbolism', blurb: 'A glass-and-iron winter garden by the sea: Klimt, Moreau and Böcklin on green screens, and Mucha seen from a bridge.', build: artNouveau },
+  { id: 'abstraction', title: 'Toward Abstraction', blurb: 'A white cube with a spiral of ramps around an open void, climbing from Kandinsky and Marc to Malevich\'s Black Square. Best in the Model look.', build: towardAbstraction },
   { id: 'japan', title: 'Japanese Prints', blurb: 'Three stacked timber pavilions with deep eaves, for Hokusai, Hiroshige and Utamaro at true size.', build: japanesePrints },
+  { id: 'inkgold', title: 'Ink and Gold', blurb: 'A courtyard house in the desert at dusk: Song and Yuan scrolls up to 12 m long, and Persian miniatures in a lapis tower on the roof.', build: inkAndGold },
   { id: 'women', title: 'Women Artists', blurb: 'An atrium tower, one era per floor, from Artemisia Gentileschi to Hilma af Klint, with a roof terrace over the city.', build: womenArtists },
 ];
