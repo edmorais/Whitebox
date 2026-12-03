@@ -366,3 +366,54 @@ export class LookEffect extends Effect {
     return this.uniforms.get(name) as THREE.Uniform<T>;
   }
 }
+
+/**
+ * Photo-mode depth of field: a disc blur whose size grows with distance from
+ * the focal plane. It runs after the look, on the finished image, so it works
+ * the same in every look. Nearer, sharper samples get less weight, so a crisp
+ * foreground does not smear over the background behind it.
+ */
+const dofFragment = /* glsl */ `
+uniform float uFocus;
+uniform float uAperture;
+uniform float uMaxR;
+
+// uAperture already includes the focal length: long lenses blur more, wide ones less.
+float cocAt(float z) { return clamp(abs(z - uFocus) / max(z, 0.001) * uAperture * 1.6, 0.0, 1.0); }
+
+void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor) {
+  float z = -getViewZ(depth);
+  float coc = cocAt(z);
+  if (coc < 0.02) { outputColor = inputColor; return; }
+  vec3 acc = inputColor.rgb;
+  float wsum = 1.0;
+  float r = coc * uMaxR;
+  for (int i = 0; i < 28; i++) {
+    float a = float(i) * 2.39996;
+    float rr = sqrt((float(i) + 0.5) / 28.0) * r;
+    vec2 o = vec2(cos(a), sin(a)) * rr * texelSize;
+    float zs = -getViewZ(readDepth(uv + o));
+    float w = zs < z ? cocAt(zs) : 1.0;
+    acc += texture2D(inputBuffer, uv + o).rgb * w;
+    wsum += w;
+  }
+  outputColor = vec4(acc / wsum, 1.0);
+}
+`;
+
+export class PhotoDofEffect extends Effect {
+  constructor() {
+    super('PhotoDofEffect', dofFragment, {
+      attributes: EffectAttribute.CONVOLUTION | EffectAttribute.DEPTH,
+      blendFunction: BlendFunction.SRC,
+      uniforms: new Map<string, THREE.Uniform>([
+        ['uFocus', new THREE.Uniform(10)],
+        ['uAperture', new THREE.Uniform(0.5)],
+        ['uMaxR', new THREE.Uniform(12)],
+      ]),
+    });
+  }
+  u<T>(name: string) {
+    return this.uniforms.get(name) as THREE.Uniform<T>;
+  }
+}

@@ -25,6 +25,8 @@ const BIND = {
   grid: ['KeyG'],
   art: ['KeyP'],
   help: ['KeyH', 'F1'],
+  photo: ['KeyC'],
+  shutter: ['Enter', 'NumpadEnter'],
 } as const;
 
 /** Standard gamepad mapping. */

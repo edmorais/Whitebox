@@ -255,10 +255,13 @@ kbd { display: inline-block; min-width: 20px; padding: 1px var(--s2); border-rad
 .menu-sep { height: 1px; background: var(--line); margin: 5px var(--s1); }
 .menu-row { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 10px; padding: var(--s2) var(--s2) var(--s2) 10px; font-size: var(--fs-base); }
 .menu-row > svg { width: 16px; height: 16px; color: var(--text-2); }
-.sound-row input[type='range'] { width: 120px; }
-.menu .sound-toggle { display: grid; place-items: center; width: 18px; padding: 0; background: none; border-radius: var(--r-xs); }
-.menu .sound-toggle:hover { background: none; color: var(--text); }
-.menu .sound-toggle svg { color: var(--text-2); }
+.scene-pop .sound-row input[type='range'] {
+  flex: 1; width: auto;
+  /* A plain gilt fill to the current level, not the clock's day colours. */
+  --track: linear-gradient(90deg, var(--accent) 0 var(--fill, 70%), rgba(255, 255, 255, 0.18) var(--fill, 70%));
+}
+.scene-pop .sound-row .pop-clock { width: 34px; text-align: right; color: var(--text-2); }
+.menu.scene-pop .sound-row .btn.icon { display: inline-flex; width: var(--h-lg); height: var(--h-md); padding: 0; justify-content: center; }
 .menu .menu-row .seg button { display: inline-block; padding: 3px var(--s3); font-size: var(--fs-sm); border-radius: var(--r-sm); }
 
 /* Setting, time of day and look. */
@@ -526,6 +529,82 @@ kbd { display: inline-block; min-width: 20px; padding: 1px var(--s2); border-rad
 .welcome li span { color: var(--text-2); font-size: var(--fs-md); }
 .welcome .actions { display: flex; gap: var(--s3); justify-content: flex-end; margin-top: var(--s1); }
 .welcome-wrap .scrim, .scrim:has(.welcome) { background: rgba(0, 0, 0, 0.3); }
+
+/* ================================================================= photo mode */
+/* Everything but the photo controls steps aside. */
+.overlay.in-photo > .topbar, .overlay.in-photo > .toolbar, .overlay.in-photo > .inspector, .overlay.in-photo > .drawer,
+.overlay.in-photo > .crosshair, .overlay.in-photo > .hint, .overlay.in-photo > .plaque, .overlay.in-photo > .statusbar,
+.overlay.in-photo > .touch-tip { display: none !important; }
+.photo-mode { position: absolute; inset: 0; pointer-events: none; z-index: 15; }
+.photo-mode > * { pointer-events: auto; }
+.photo-frame {
+  position: absolute; pointer-events: none !important; border-radius: 2px;
+  box-shadow: 0 0 0 9999px rgba(8, 8, 10, 0.58), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  transition: left var(--t-slow) var(--ease-out), top var(--t-slow) var(--ease-out), width var(--t-slow) var(--ease-out), height var(--t-slow) var(--ease-out);
+}
+.photo-frame.bare { box-shadow: none; }
+.photo-frame.postcard { box-shadow: 0 0 0 9999px rgba(244, 239, 228, 0.82), inset 0 0 0 1px rgba(40, 30, 20, 0.3); }
+.photo-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent calc(33.33% - 0.5px), rgba(255, 255, 255, 0.45) calc(33.33% - 0.5px), rgba(255, 255, 255, 0.45) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px)),
+    linear-gradient(90deg, transparent calc(66.67% - 0.5px), rgba(255, 255, 255, 0.45) calc(66.67% - 0.5px), rgba(255, 255, 255, 0.45) calc(66.67% + 0.5px), transparent calc(66.67% + 0.5px)),
+    linear-gradient(0deg, transparent calc(33.33% - 0.5px), rgba(255, 255, 255, 0.45) calc(33.33% - 0.5px), rgba(255, 255, 255, 0.45) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px)),
+    linear-gradient(0deg, transparent calc(66.67% - 0.5px), rgba(255, 255, 255, 0.45) calc(66.67% - 0.5px), rgba(255, 255, 255, 0.45) calc(66.67% + 0.5px), transparent calc(66.67% + 0.5px));
+}
+.photo-focus {
+  position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border: 1.5px solid var(--accent); border-radius: 6px; pointer-events: none !important;
+  animation: focus-in 900ms var(--ease-out) both;
+}
+@keyframes focus-in { 0% { opacity: 0; transform: scale(1.5); } 20% { opacity: 1; transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(0.92); } }
+.photo-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none !important; }
+
+.photo-panel {
+  position: absolute; left: 50%; bottom: var(--s4); transform: translateX(-50%); width: min(860px, calc(100% - 24px));
+  padding: 10px var(--s4); display: flex; flex-direction: column; gap: 10px; animation: rise-up var(--t-slow) var(--ease-spring) both;
+}
+@keyframes rise-up { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translateX(-50%); } }
+.photo-row { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; }
+.photo-spacer { flex: 1; }
+.photo-row .btn.icon.on { background: var(--accent-soft); color: var(--accent); }
+.photo-ctl { display: flex; align-items: center; gap: var(--s3); font-size: 12px; color: var(--text-2); flex: 1 1 150px; min-width: 150px; }
+.photo-ctl input[type='range'] { flex: 1; min-width: 60px; }
+.photo-ctl b { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 52px; text-align: right; font-size: var(--fs-sm); }
+.photo-ctl.time-ctl input[type='range'] {
+  --track: linear-gradient(90deg, #121a33 0%, #1c2547 20%, #e8915a 26%, #8cc3ef 34%, #9fd0f5 50%, #8cc3ef 66%, #f0a05e 75%, #33284d 81%, #121a33 100%);
+}
+.photo-looks { display: flex; gap: 5px; }
+.photo-looks button {
+  width: 22px; height: 22px; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2); transition: transform var(--t-med) var(--ease-spring), box-shadow var(--t-fast);
+}
+.photo-looks button:hover { transform: scale(1.15); }
+.photo-looks button.on { box-shadow: 0 0 0 2px var(--bg-solid), 0 0 0 4px var(--accent); }
+.shutter {
+  flex: none; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; background: transparent; cursor: pointer; padding: 4px;
+  display: grid; place-items: center; transition: transform var(--t-fast);
+}
+.shutter span { display: block; width: 100%; height: 100%; border-radius: 50%; background: #fff; transition: transform var(--t-fast), background var(--t-fast); }
+.shutter:hover span { background: var(--accent); }
+.shutter:active span { transform: scale(0.86); }
+.shutter:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.photo-result {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(720px, calc(100% - 32px)); padding: var(--s4);
+  display: flex; flex-direction: column; gap: var(--s4); box-shadow: var(--shadow-lg); animation: welcome-in 360ms var(--ease-spring) both; z-index: 2;
+}
+.photo-result img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: var(--r-xs); background: #0c0d10; }
+.photo-result-actions { display: flex; gap: var(--s3); justify-content: flex-end; flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .photo-panel { bottom: max(8px, env(safe-area-inset-bottom)); padding: var(--s3) 10px; gap: var(--s3); }
+  .photo-row { gap: var(--s3); }
+  .photo-row .seg button { padding: 4px 7px; font-size: 12px; }
+  .photo-ctl { flex: 1 1 100%; }
+  .photo-looks { flex: 1; }
+  .shutter { width: 52px; height: 52px; }
+  .photo-done { width: var(--h-lg); padding: 0; justify-content: center; }
+  .photo-done span { display: none; }
+}
 
 /* ===================================================================== motion */
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

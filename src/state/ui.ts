@@ -13,6 +13,7 @@ export type Tool =
 
 export type Mode = 'build' | 'walk';
 export type Quality = 'low' | 'medium' | 'high';
+export type PhotoFrame = 'free' | '16:9' | '4:5' | '1:1' | 'postcard';
 export type Panel = 'none' | 'art' | 'slots' | 'help' | 'credits';
 export type Device = 'keyboard' | 'mouse' | 'gamepad' | 'touch';
 
@@ -64,6 +65,18 @@ interface UIState {
   hover: ItemRef | null;
   panel: Panel;
   quality: Quality;
+  /** Photo mode: the interface hides behind a framing overlay and a camera panel. */
+  photo: boolean;
+  photoFrame: PhotoFrame;
+  /** Focal length, in millimetres on a full-frame camera. */
+  photoMm: number;
+  /** Depth of field strength, 0 (all sharp) to 1. */
+  photoAperture: number;
+  /** Distance in focus (view depth, metres), or null until the player clicks to focus. */
+  photoFocus: number | null;
+  photoGrid: boolean;
+  /** The last picture taken, waiting to be saved or shared. */
+  photoShot: { url: string; blob: Blob; name: string } | null;
   /** Sound level 0..1, and whether sound is off. */
   volume: number;
   muted: boolean;
@@ -118,6 +131,13 @@ export const useUI = create<UIState>((set, get) => ({
   panel: 'none',
   quality: loadPref<Quality>('quality', IS_TOUCH ? 'low' : 'high'),
   lookOverride: loadPref<LookId | null>('lookOverride', null),
+  photo: false,
+  photoFrame: loadPref<PhotoFrame>('photoFrame', '16:9'),
+  photoMm: 35,
+  photoAperture: 0.5,
+  photoFocus: null,
+  photoGrid: false,
+  photoShot: null,
   volume: loadPref<number>('volume', 0.7),
   muted: loadPref<boolean>('muted', false),
   timeFlow: 0,
@@ -145,6 +165,7 @@ export const useUI = create<UIState>((set, get) => ({
     if (p.quality) savePref('quality', p.quality);
     if (p.walkHintDismissed) savePref('walkHintSeen', true);
     if (p.lookOverride !== undefined) savePref('lookOverride', p.lookOverride);
+    if (p.photoFrame) savePref('photoFrame', p.photoFrame);
     if (p.volume !== undefined) savePref('volume', p.volume);
     if (p.muted !== undefined) savePref('muted', p.muted);
     if (p.frame) savePref('frame', p.frame);

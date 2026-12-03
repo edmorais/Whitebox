@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { ENV_IDS, LOOK_IDS, docFromJSON, downloadJSON, ImportError } from '../core/serialize';
 import { LOOK_META } from '../render/looks';
 import { chooseLook, useLook } from '../state/look';
@@ -83,6 +83,8 @@ function SceneMenu() {
   const docLook = useGallery((s) => s.doc.look ?? 'realistic');
   const override = useUI((s) => s.lookOverride);
   const viewOnly = useUI((s) => s.viewOnly);
+  const volume = useUI((s) => s.volume);
+  const muted = useUI((s) => s.muted);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   usePopover(open, setOpen, root, '.scene-pop .env-opt, .scene-pop .look-opt');
@@ -146,6 +148,21 @@ function SceneMenu() {
           ) : (
             <p className="pop-hint">Paintings always keep their true colours.</p>
           )}
+          <div className="pop-label">Sound</div>
+          <div className="time sound-row">
+            <button
+              className="btn ghost icon" onClick={() => useUI.getState().set({ muted: !muted, ...(muted && volume === 0 ? { volume: 0.5 } : {}) })}
+              title={muted ? 'Turn sound on' : 'Mute'} aria-pressed={muted}
+            >
+              <Icon name={muted || volume === 0 ? 'mute' : 'sound'} />
+            </button>
+            <input
+              type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} aria-label="Volume"
+              style={{ '--fill': `${(muted ? 0 : volume) * 100}%` } as CSSProperties}
+              onChange={(e) => { const v = parseFloat(e.target.value); useUI.getState().set({ volume: v, muted: v === 0 }); }}
+            />
+            <span className="pop-clock">{muted ? 'Off' : `${Math.round(volume * 100)}%`}</span>
+          </div>
         </div>
       )}
     </div>
@@ -174,8 +191,6 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
   const viewOnly = useUI((s) => s.viewOnly);
   const installable = useUI((s) => s.installable);
   const quality = useUI((s) => s.quality);
-  const volume = useUI((s) => s.volume);
-  const muted = useUI((s) => s.muted);
   const root = useRef<HTMLDivElement>(null);
   const set = useUI((s) => s.set);
   usePopover(open, setOpen, root, '.menu button');
@@ -211,16 +226,6 @@ function BrandMenu({ onImport }: { onImport: () => void }) {
                 </button>
               ))}
             </span>
-          </div>
-          <div className="menu-row sound-row" role="group" aria-label="Sound">
-            <button className="sound-toggle" onClick={() => set({ muted: !muted })} title={muted ? 'Turn sound on' : 'Mute'} aria-pressed={muted}>
-              <Icon name={muted || volume === 0 ? 'mute' : 'sound'} />
-            </button>
-            <span>Sound</span>
-            <input
-              type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} aria-label="Volume"
-              onChange={(e) => { const v = parseFloat(e.target.value); set({ volume: v, muted: v === 0 }); }}
-            />
           </div>
           <div className="menu-sep" />
           {item('info', 'Art credits', () => set({ panel: 'credits' }))}
@@ -285,6 +290,7 @@ export function TopBar() {
             </div>
           </>
         )}
+        <button className="btn ghost icon" onClick={() => set({ photo: true, photoShot: null, photoFocus: null })} title="Photo mode (C)"><Icon name="camera" /></button>
         <button className="btn ghost icon" onClick={() => set({ panel: 'help' })} title="Controls (H)"><Icon name="help" /></button>
       </div>
     </div>

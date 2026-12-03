@@ -10,7 +10,9 @@ import { setMaxAnisotropy } from '../render/artTextures';
 import { useGallery } from '../state/gallery';
 import { useUI, type Quality } from '../state/ui';
 import { useLook } from '../state/look';
-import { ArtMaskPass, LOOK_INDEX, LookEffect, lookMaterialUniforms } from '../render/looks';
+import { ArtMaskPass, LOOK_INDEX, LookEffect, PhotoDofEffect, lookMaterialUniforms } from '../render/looks';
+import { captureHooks } from '../render/capture';
+import { PhotoController } from './PhotoController';
 import type { LookId } from '../core/types';
 import { dayFactor, sunColor, sunDirection } from './env/sun';
 import { BuildController } from './Build';
@@ -30,7 +32,7 @@ function WalkHelpers() {
     const click = (e: PointerEvent) => {
       const ui = useUI.getState();
       if (ui.mode === 'walk' && e.pointerType === 'mouse' && e.button === 0 && !ui.walkHintDismissed) ui.set({ walkHintDismissed: true });
-      if (ui.mode === 'walk' && e.pointerType === 'mouse' && e.button === 0 && !document.pointerLockElement) {
+      if (ui.mode === 'walk' && !ui.photo && e.pointerType === 'mouse' && e.button === 0 && !document.pointerLockElement) {
         try {
           const p = el.requestPointerLock() as unknown as Promise<void> | undefined;
           p?.catch?.(() => undefined);
@@ -98,7 +100,7 @@ function useLookUniforms(effect: LookEffect, look: LookId, quality: Quality) {
     effect.u<number>('uContrast').value = 1.1 + 0.04 * golden;
 
     // Walking: focus on what is straight ahead, and soften what lies well beyond it.
-    const walking = ui.mode === 'walk' && quality !== 'low';
+    const walking = ui.mode === 'walk' && quality !== 'low' && !ui.photo;
     if (walking && ++st.n % 6 === 0) {
       const hits = raycastScene([camera.position.x, camera.position.y, camera.position.z], [st.fwd.x, st.fwd.y, st.fwd.z], -1, 80);
       const d = Math.min(hits.part?.dist ?? 80, hits.painting?.dist ?? 80);
@@ -125,8 +127,33 @@ function EffectStack({ quality, look }: { quality: Quality; look: LookId }) {
   const mask = useMemo(() => new ArtMaskPass(), []);
   const effect = useMemo(() => new LookEffect(mask.target.texture), [mask]);
   const lookPass = useMemo(() => new EffectPass(camera, effect), [camera, effect]);
-  useEffect(() => () => { mask.dispose(); lookPass.dispose(); }, [mask, lookPass]);
+  const dof = useMemo(() => new PhotoDofEffect(), []);
+  const dofPass = useMemo(() => { const p = new EffectPass(camera, dof); p.enabled = false; return p; }, [camera, dof]);
+  useEffect(() => () => { mask.dispose(); lookPass.dispose(); dofPass.dispose(); }, [mask, lookPass, dofPass]);
   useLookUniforms(effect, look, quality);
+  // Photo mode: depth of field once the player has chosen a focus.
+  useFrame(() => {
+    const ui = useUI.getState();
+    dofPass.enabled = ui.photo && ui.photoFocus !== null && ui.photoAperture > 0.01;
+    if (!dofPass.enabled) return;
+    dof.u<number>('uFocus').value = ui.photoFocus!;
+    dof.u<number>('uAperture').value = ui.photoAperture * (ui.photoMm / 35);
+    dof.u<number>('uMaxR').value = 14 * effect.u<number>('uScale').value;
+  });
+  // A capture renders at a higher resolution: brushes, lines and blur scale with it.
+  useEffect(() => {
+    let saved: { scale: number; r: number } | null = null;
+    captureHooks.setScale = (k) => {
+      if (k === 1) {
+        if (saved) { effect.u<number>('uScale').value = saved.scale; dof.u<number>('uMaxR').value = saved.r; saved = null; }
+        return;
+      }
+      saved = { scale: effect.u<number>('uScale').value, r: dof.u<number>('uMaxR').value };
+      effect.u<number>('uScale').value = saved.scale * k;
+      dof.u<number>('uMaxR').value = saved.r * k;
+    };
+    return () => { captureHooks.setScale = null; };
+  }, [effect, dof]);
   const model = look === 'model';
   return (
     <>
@@ -135,6 +162,7 @@ function EffectStack({ quality, look }: { quality: Quality; look: LookId }) {
       {quality !== 'low' ? <Bloom mipmapBlur luminanceThreshold={1.9} luminanceSmoothing={0.3} intensity={look === 'cinematic' ? 0.85 : 0.6} radius={0.55} /> : null}
       <ToneMapping mode={ToneMappingMode.AGX} />
       <primitive object={lookPass} />
+      <primitive object={dofPass} />
       {quality !== 'low' ? <SMAA /> : null}
     </>
   );
@@ -143,10 +171,15 @@ function EffectStack({ quality, look }: { quality: Quality; look: LookId }) {
 function Effects() {
   const quality = useUI((s) => s.quality);
   const look = useLook();
-  // The fastest setting draws straight to the screen unless a look needs the chain.
-  if (quality === 'low' && look === 'realistic') return null;
+  const photo = useUI((s) => s.photo);
+  // The fastest setting draws straight to the screen unless a look (or photo mode) needs the chain.
+  if (quality === 'low' && look === 'realistic' && !photo) return null;
   return (
-    <EffectComposer multisampling={0} enableNormalPass={false}>
+    <EffectComposer
+      multisampling={0}
+      enableNormalPass={false}
+      ref={(c) => { captureHooks.composer = (c as unknown as typeof captureHooks.composer) ?? null; }}
+    >
       <EffectStack quality={quality} look={look} />
     </EffectComposer>
   );
@@ -207,6 +240,7 @@ function ShaderWarmup() {
 export function Scene() {
   const mode = useUI((s) => s.mode);
   const viewOnly = useUI((s) => s.viewOnly);
+  const photo = useUI((s) => s.photo);
   return (
     <>
       <RendererSetup />
@@ -217,7 +251,8 @@ export function Scene() {
       <LightPool />
       <PlayerController />
       <AudioDriver />
-      {mode === 'build' && !viewOnly ? <BuildController /> : <WalkHelpers />}
+      {mode === 'build' && !viewOnly && !photo ? <BuildController /> : <WalkHelpers />}
+      <PhotoController />
       <Effects />
       <ShaderWarmup />
     </>

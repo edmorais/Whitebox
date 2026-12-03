@@ -1,4 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber';
+import { PhotoMode, takePhoto } from './ui/PhotoMode';
 import { uiOpen } from './audio/sfx';
 import { Suspense, useEffect } from 'react';
 import * as THREE from 'three';
@@ -27,6 +28,13 @@ function GlobalActions() {
     if (Input.b.help.pressed) ui.set({ panel: ui.panel === 'help' ? 'none' : 'help' });
     if (Input.b.art.pressed && ui.mode === 'build' && !ui.viewOnly) ui.set({ panel: ui.panel === 'art' ? 'none' : 'art' });
     if (Input.b.escape.pressed && ui.panel !== 'none') ui.set({ panel: 'none' });
+    // Photo mode: C toggles it, Enter takes the picture, Esc leaves.
+    if (Input.b.photo.pressed && ui.panel === 'none') ui.set({ photo: !ui.photo, photoShot: null, photoFocus: null });
+    else if (ui.photo && Input.b.escape.pressed && ui.panel === 'none') {
+      if (ui.photoShot) ui.set({ photoShot: null });
+      else ui.set({ photo: false, photoFocus: null });
+    }
+    if (ui.photo && Input.b.shutter.pressed && !ui.photoShot) takePhoto();
     if (ui.timeFlow) {
       const g = useGallery.getState();
       g.setTime((g.doc.time + dt * ui.timeFlow) % 24, false);
@@ -67,6 +75,7 @@ export default function App() {
   const viewOnly = useUI((s) => s.viewOnly);
   const preparing = useUI((s) => s.preparing);
   const updateReady = useUI((s) => s.updateReady);
+  const photo = useUI((s) => s.photo);
   useShortcuts();
   const building = mode === 'build' && !viewOnly;
   // Dialogs and the art drawer stay mounted briefly so they can animate out.
@@ -90,7 +99,7 @@ export default function App() {
           <GlobalActions />
         </Suspense>
       </Canvas>
-      <div className="overlay">
+      <div className={`overlay ${photo ? 'in-photo' : ''}`}>
         <TopBar />
         {building && <Toolbar />}
         {drawer.mounted && (
@@ -112,6 +121,7 @@ export default function App() {
             <button className="btn ghost mini" onClick={() => useUI.getState().set({ updateReady: false })}>Later</button>
           </div>
         )}
+        {photo && <PhotoMode />}
         <Toasts />
         <ClosingContext.Provider value={dialog.closing}>
           {dialog.value === 'slots' && <SlotsDialog />}

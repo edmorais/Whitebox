@@ -163,3 +163,13 @@ export function step(surface: Surface, at: At, heavy = false) {
       break;
   }
 }
+
+/** A camera shutter: two quick mechanical clicks with a little body. */
+export function shutter() {
+  const out = output('ui', undefined, 1);
+  if (!out) return;
+  burst(out, { f: 3200, q: 1.2, dur: 0.018, gain: 0.35 });
+  tone(out, { f: 180, f2: 90, dur: 0.05, gain: 0.18 });
+  burst(out, { f: 2400, q: 1.5, at: 0.07, dur: 0.02, gain: 0.25 });
+  tone(out, { f: 150, f2: 80, at: 0.07, dur: 0.05, gain: 0.12 });
+}
