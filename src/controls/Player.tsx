@@ -122,8 +122,7 @@ export function PlayerController() {
     const onLock = () => {
       const locked = document.pointerLockElement === gl.domElement;
       const ui = useUI.getState();
-      // Leaving the lock (Esc) brings the hint back; a click dismisses it again.
-      ui.set({ pointerLocked: locked, ...(locked ? {} : { walkHintDismissed: false }) });
+      ui.set({ pointerLocked: locked });
     };
     document.addEventListener('pointerlockchange', onLock);
     return () => document.removeEventListener('pointerlockchange', onLock);

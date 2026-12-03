@@ -120,13 +120,17 @@ export const useUI = create<UIState>((set, get) => ({
   toasts: [],
   pointerLocked: false,
   preparing: true,
-  walkHintDismissed: false,
+  // The walk hint shows the first time only; after that it stays dismissed.
+  walkHintDismissed: loadPref<boolean>('walkHintSeen', false),
   galleriesTab: 'mine',
   updateReady: false,
   installable: false,
   plaque: null,
   setMode(mode) {
-    set({ mode, selection: null, plaque: null, walkHintDismissed: false });
+    // Leaving walk mode counts as having seen the hint.
+    const seen = get().walkHintDismissed || get().mode === 'walk';
+    if (seen) savePref('walkHintSeen', true);
+    set({ mode, selection: null, plaque: null, walkHintDismissed: seen });
   },
   setTool(tool) {
     set({ tool });
@@ -134,6 +138,7 @@ export const useUI = create<UIState>((set, get) => ({
   set(p) {
     set(p);
     if (p.quality) savePref('quality', p.quality);
+    if (p.walkHintDismissed) savePref('walkHintSeen', true);
     if (p.lookOverride !== undefined) savePref('lookOverride', p.lookOverride);
     if (p.frame) savePref('frame', p.frame);
   },

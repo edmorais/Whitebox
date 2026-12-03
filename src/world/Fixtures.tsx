@@ -222,43 +222,93 @@ export function LightPool() {
   const all = useMemo(() => [...pool.spot, ...pool.point], [pool]);
   useEffect(() => () => all.forEach((l) => l.dispose()), [all]);
 
+  // Each pool light is a slot holding one fixture. Slots fade their light in
+  // and out, so re-ranking as the camera moves never makes lights pop.
+  type Slot = { id: string | null; w: number; on: boolean };
+  const slots = useMemo(() => ({
+    spot: pool.spot.map((): Slot => ({ id: null, w: 0, on: false })),
+    point: pool.point.map((): Slot => ({ id: null, w: 0, on: false })),
+  }), [pool]);
   const state = useMemo(() => ({ t: 0, lastCam: new THREE.Vector3(1e9, 0, 0), lastDir: new THREE.Vector3(), lastRev: -1 }), [pool]);
 
   useFrame((_, dt) => {
     state.t += dt;
     const rev = useGallery.getState().revision;
+    const fixtures = useGallery.getState().doc.fixtures;
     const fwd = new THREE.Vector3();
     camera.getWorldDirection(fwd);
     const moved = camera.position.distanceToSquared(state.lastCam) > 0.25 || fwd.dot(state.lastDir) < 0.97;
-    if (!(rev !== state.lastRev || (moved && state.t > 0.2))) return;
-    state.t = 0;
-    state.lastRev = rev;
-    state.lastCam.copy(camera.position);
-    state.lastDir.copy(fwd);
-    const fixtures = useGallery.getState().doc.fixtures;
-    // Light what you are looking at: rank fixtures by distance to the point at
-    // the centre of the screen, while still keeping the ones right next to you.
-    const c = camera.position;
-    const hit = useStructure.getState().index.raycast([c.x, c.y, c.z], [fwd.x, fwd.y, fwd.z], 40);
-    const focus = c.clone().addScaledVector(fwd, Math.max(2, Math.min(hit ? hit.dist : 12, 30)));
-    const scored: Record<LightType, { f: Fixture; s: number }[]> = { spot: [], point: [] };
-    const tmp = new THREE.Vector3();
-    for (const f of fixtures) {
-      tmp.set(f.pos[0] - camera.position.x, f.pos[1] - camera.position.y, f.pos[2] - camera.position.z);
-      const d2 = tmp.lengthSq();
-      const d = Math.sqrt(d2) || 1;
-      const behind = tmp.dot(fwd) / d < -0.2 ? 4 : 1;
-      const df2 = (f.pos[0] - focus.x) ** 2 + (f.pos[1] - focus.y) ** 2 + (f.pos[2] - focus.z) ** 2;
-      scored[TYPE[f.kind]].push({ f, s: Math.min(df2, d2 * 2.5) * behind });
+    const edited = rev !== state.lastRev;
+    if (edited || (moved && state.t > 0.2)) {
+      state.t = 0;
+      state.lastRev = rev;
+      state.lastCam.copy(camera.position);
+      state.lastDir.copy(fwd);
+      // Light what you are looking at: rank fixtures by distance to the point at
+      // the centre of the screen, while still keeping the ones right next to you.
+      const c = camera.position;
+      const hit = useStructure.getState().index.raycast([c.x, c.y, c.z], [fwd.x, fwd.y, fwd.z], 40);
+      const focus = c.clone().addScaledVector(fwd, Math.max(2, Math.min(hit ? hit.dist : 12, 30)));
+      const scored: Record<LightType, { f: Fixture; s: number }[]> = { spot: [], point: [] };
+      const tmp = new THREE.Vector3();
+      for (const t of ['spot', 'point'] as const) {
+        const lit = new Set(slots[t].filter((x) => x.on).map((x) => x.id));
+        for (const f of fixtures) {
+          if (TYPE[f.kind] !== t) continue;
+          tmp.set(f.pos[0] - c.x, f.pos[1] - c.y, f.pos[2] - c.z);
+          const d2 = tmp.lengthSq();
+          const d = Math.sqrt(d2) || 1;
+          const behind = tmp.dot(fwd) / d < -0.2 ? 4 : 1;
+          const df2 = (f.pos[0] - focus.x) ** 2 + (f.pos[1] - focus.y) ** 2 + (f.pos[2] - focus.z) ** 2;
+          // Lights already on are favoured a little, so they do not flicker at the threshold.
+          scored[t].push({ f, s: Math.min(df2, d2 * 2.5) * behind * (lit.has(f.id) ? 0.7 : 1) });
+        }
+        const want = scored[t].sort((x, y) => x.s - y.s).slice(0, pool[t].length);
+        const wantIds = new Set(want.map((x) => x.f.id));
+        const byId = new Map(fixtures.map((f) => [f.id, f]));
+        // Fade out what is no longer wanted (or no longer exists).
+        for (const sl of slots[t]) {
+          if (sl.id && (!wantIds.has(sl.id) || !byId.has(sl.id))) sl.on = false;
+        }
+        // Give each newly wanted fixture a free slot; a fading slot is free once dark.
+        const placed = new Set(slots[t].filter((x) => x.id && x.on).map((x) => x.id));
+        for (const { f } of want) {
+          if (placed.has(f.id)) continue;
+          const same = slots[t].findIndex((x) => x.id === f.id);
+          let i = same >= 0 ? same : slots[t].findIndex((x) => x.id === null);
+          if (i < 0) {
+            // Take the dimmest fading slot; its light continues from its current brightness.
+            let best = -1;
+            slots[t].forEach((x, j) => { if (!x.on && (best < 0 || x.w < slots[t][best].w)) best = j; });
+            i = best;
+          }
+          if (i < 0) continue;
+          const sl = slots[t][i];
+          if (sl.id !== f.id) sl.w = 0;
+          sl.id = f.id;
+          sl.on = true;
+          placed.add(f.id);
+          applyLight(pool[t][i], f);
+          pool[t][i].userData.base = pool[t][i].intensity;
+        }
+        // Edits move or retune lights already in place.
+        if (edited) {
+          slots[t].forEach((sl, i) => {
+            const f = sl.id ? byId.get(sl.id) : undefined;
+            if (f) { applyLight(pool[t][i], f); pool[t][i].userData.base = pool[t][i].intensity; }
+          });
+        }
+      }
     }
+    // Fade every frame (about half a second each way).
+    const k = Math.min(1, dt * 6);
     for (const t of ['spot', 'point'] as const) {
-      const list = scored[t].sort((a, b) => a.s - b.s);
-      pool[t].forEach((light, i) => {
-        const item = list[i];
+      slots[t].forEach((sl, i) => {
+        sl.w += ((sl.on ? 1 : 0) - sl.w) * k;
+        if (!sl.on && sl.w < 0.01) { sl.w = 0; sl.id = null; }
         // Unused lights stay in the scene at zero intensity: hiding them
         // would change the light count and recompile every shader.
-        if (!item) light.intensity = 0;
-        else applyLight(light, item.f);
+        pool[t][i].intensity = sl.id ? (pool[t][i].userData.base ?? 0) * sl.w : 0;
       });
     }
   });

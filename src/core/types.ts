@@ -118,10 +118,10 @@ export interface Fixture {
   span?: number;
 }
 
-export type EnvId = 'meadow' | 'coast' | 'desert' | 'smallCity' | 'bigCity';
+export type EnvId = 'meadow' | 'coast' | 'desert' | 'alpine' | 'smallCity' | 'bigCity';
 
 /** Artistic rendering style for the building and landscape. Paintings are never stylised. */
-export type LookId = 'realistic' | 'cinematic' | 'painterly' | 'model' | 'ink';
+export type LookId = 'realistic' | 'cinematic' | 'painterly' | 'model' | 'ink' | 'woodblock';
 
 export interface GalleryDoc {
   format: 'whitebox-gallery';

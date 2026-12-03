@@ -73,8 +73,8 @@ function useLookUniforms(effect: LookEffect, look: LookId, quality: Quality) {
     effect.u<number>('uDay').value = day;
     gl.getDrawingBufferSize(st.size);
     effect.u<number>('uScale').value = THREE.MathUtils.clamp(st.size.y / 900, 0.6, 2.5);
-    effect.u<number>('uVignette').value = { realistic: quality === 'high' ? 0.35 : 0, cinematic: 0.55, painterly: 0.3, model: 0, ink: 0 }[look];
-    lookMaterialUniforms.uFlatten.value = look === 'model' ? 1 : look === 'ink' ? 0.85 : 0;
+    effect.u<number>('uVignette').value = { realistic: quality === 'high' ? 0.35 : 0, cinematic: 0.55, painterly: 0.3, model: 0, ink: 0, woodblock: 0 }[look];
+    lookMaterialUniforms.uFlatten.value = look === 'model' ? 1 : look === 'ink' ? 0.85 : look === 'woodblock' ? 0.75 : 0;
     if (look !== 'cinematic') return;
 
     // The sun's place on screen, for light shafts. Fades out as it leaves the frame or sets.

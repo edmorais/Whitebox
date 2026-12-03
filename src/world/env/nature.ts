@@ -343,3 +343,82 @@ export function buildDesert(): EnvBuild {
   }, ['#a76c48', '#b88456', '#8e5a3d']));
   return { group, dispose: () => disposeGroup(group) };
 }
+
+// ---------------------------------------------------------------------------
+
+/** Centre and radius of the frozen tarn in the alpine valley. */
+const TARN = { x: -235, z: 185, r: 62 };
+const ICE_Y = -0.5;
+
+export function buildAlpine(): EnvBuild {
+  const tarnDist = (x: number, z: number) => Math.hypot((x - TARN.x) * 0.8, z - TARN.z) + fbm(x / 40, z / 40, 2, 21) * 18;
+  const height = (x: number, z: number) => {
+    const d = plotDistance(x, z);
+    if (d <= 0) return PLOT_Y;
+    const r = Math.hypot(x, z);
+    // Soft snow drifts near the plot, a valley floor that rises toward the range, then the peaks.
+    const drifts = (fbm(x / 30, z / 30, 3, 4) * 0.5 + 0.5) * 1.1 * smoothstep(0, 25, d);
+    const valley = Math.pow(smoothstep(40, 700, d), 1.6) * 150;
+    const slopes = (fbm(x / 180, z / 180, 4, 7) * 0.5 + 0.5) * 60 * smoothstep(30, 300, d);
+    const peaks = Math.pow(ridged(x / 380, z / 380, 6, 12), 2.6) * 950 * smoothstep(380, 1100, r);
+    const h = PLOT_Y + drifts + valley + slopes + peaks;
+    // The tarn sits in a basin below the ice.
+    const basin = 1 - smoothstep(TARN.r - 12, TARN.r + 28, tarnDist(x, z));
+    return h + (ICE_Y - 1.6 - h) * basin;
+  };
+  const slopeAt = (x: number, z: number) => {
+    const e = 3 + Math.hypot(x, z) * 0.02;
+    return Math.hypot(height(x + e, z) - height(x - e, z), height(x, z + e) - height(x, z - e)) / (2 * e);
+  };
+  const color = (x: number, z: number, h: number) => {
+    const snow = lin('#eef2f7').lerp(lin('#dde6f0'), fbm(x / 14, z / 14, 2, 3) * 0.5 + 0.5);
+    if (plotDistance(x, z) <= 0) return snow;
+    if (tarnDist(x, z) < TARN.r + 4) return snow.lerp(lin('#c8d6e2'), 0.4);
+    const rock = lin('#5c5853').lerp(lin('#7b756c'), fbm(x / 40, z / 40, 2, 5) * 0.5 + 0.5);
+    // Steep faces shed their snow; ledges and gullies keep it.
+    const bare = smoothstep(0.55, 1.05, slopeAt(x, z) + fbm(x / 60, z / 60, 2, 9) * 0.3);
+    const c = snow.clone().lerp(rock, bare);
+    // Below the tree line the snow is trodden and patchy under the pines.
+    const low = 1 - smoothstep(90, 170, h);
+    c.lerp(lin('#bfc9cf'), low * smoothstep(0.05, 0.45, fbm(x / 50, z / 50, 2, 11)) * 0.45);
+    return c;
+  };
+
+  const group = new THREE.Group();
+  group.add(terrainMesh(height, color, 'detail', 3));
+
+  // Clear ice on the tarn: a still mirror for the peaks and the sky.
+  const n = waterNormals();
+  n.repeat.set(160, 160);
+  const ice = new THREE.MeshPhysicalMaterial({
+    color: '#cfe0ea', roughness: 0.1, metalness: 0, normalMap: n, normalScale: new THREE.Vector2(0.08, 0.08),
+    envMapIntensity: 0.95, specularIntensity: 1,
+  });
+  addReflective(ice);
+  const iceMesh = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), ice);
+  iceMesh.rotation.x = -Math.PI / 2;
+  iceMesh.position.y = ICE_Y;
+  iceMesh.receiveShadow = true;
+  group.add(iceMesh);
+
+  forest({
+    count: 2600, rMin: 78, rMax: 1000, seed: 41, height,
+    accept: (x, z, h) => h < 190 && h > ICE_Y && slopeAt(x, z) < 0.7 && tarnDist(x, z) > TARN.r + 6,
+    conifer: 1,
+    greens: ['#28402d', '#2f4a33', '#355238', '#223826', '#3d5a40'],
+    scale: [0.9, 1.9],
+  }).forEach((o) => group.add(o));
+  group.add(rocks(200, 17, (r) => {
+    const a = r() * 6.28, rad = 75 + r() * 650;
+    const x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+    if (tarnDist(x, z) < TARN.r + 2) return null;
+    return [x, height(x, z) - 0.3, z, 0.6 + r() * 3];
+  }, ['#6e6a64', '#7f7a72', '#5c5852']));
+  return {
+    group,
+    dispose: () => {
+      reflective.delete(ice);
+      disposeGroup(group);
+    },
+  };
+}

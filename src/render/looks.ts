@@ -20,9 +20,10 @@ export const LOOK_META: Record<LookId, { label: string; hint: string; swatch: st
   painterly: { label: 'Painterly', hint: 'The building and landscape as an oil sketch', swatch: 'linear-gradient(135deg, #e9d48c, #7fa06b 45%, #3f5f8a)' },
   model: { label: 'Model', hint: "Clay surfaces and fine ink edges, like an architect's maquette", swatch: 'linear-gradient(135deg, #f4f1ea, #d8d2c8 60%, #8a8781)' },
   ink: { label: 'Ink and wash', hint: 'Pen lines and watercolour on paper', swatch: 'linear-gradient(135deg, #f6f1e4, #c8d3d6 50%, #3a3430)' },
+  woodblock: { label: 'Woodblock', hint: 'An ukiyo-e print: flat pigments, bold key lines and a graded sky', swatch: 'linear-gradient(180deg, #33557d, #9fb5c4 45%, #efe3c8 60%, #b9442f)' },
 };
 
-export const LOOK_INDEX: Record<LookId, number> = { realistic: 0, cinematic: 1, painterly: 2, model: 3, ink: 4 };
+export const LOOK_INDEX: Record<LookId, number> = { realistic: 0, cinematic: 1, painterly: 2, model: 3, ink: 4, woodblock: 5 };
 
 /** Alpha value painting canvases write into the scene render. */
 export const ART_ALPHA = 0.25;
@@ -235,7 +236,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     col = mix(c, skyCol, sky);
     float e = sky > 0.5 ? 0.0 : edgeAt(uv, uScale);
     col = mix(col, vec3(0.24, 0.23, 0.22) * mix(0.5, 1.0, uDay), e * 0.85);
-  } else {
+  } else if (uLook == 4) {
     // Ink and wash: wobbling pen lines, banded watercolour, pooled edges, paper.
     vec2 wob = (vec2(vnoise(px / 38.0), vnoise(px / 38.0 + 17.0)) - 0.5) * texelSize * 3.0 * uScale;
     vec2 uw = uv + wob;
@@ -260,6 +261,73 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     float hatch = (1.0 - smoothstep(0.18, 0.4, lp)) * step(0.5, fract((px.x + px.y) / (5.0 * uScale))) * 0.22;
     col *= 1.0 - hatch * (1.0 - sky);
     col = mix(col, vec3(0.15, 0.13, 0.12), clamp(e * 0.9, 0.0, 0.9));
+  } else {
+    // Woodblock (ukiyo-e): calm areas of flat colour from a small set of
+    // traditional pigments, bold key lines, the grain of the carved block,
+    // and a sky graded from Prussian blue (bokashi).
+    vec3 smoothCol = uLite > 0.5 ? src(uv) : kuwahara(uv, 3.5 * uScale, 3);
+    vec3 cp = sqrt(max(smoothCol, 0.0));
+    // Boost colour only where there is some: greys stay grey instead of turning into hues.
+    float chroma = max(cp.r, max(cp.g, cp.b)) - min(cp.r, min(cp.g, cp.b));
+    cp = clamp(mix(vec3(dot(cp, vec3(0.333))), cp, mix(0.85, 1.15, smoothstep(0.05, 0.16, chroma))), 0.0, 1.0);
+    cp = clamp((cp - 0.5) * 1.1 + 0.53, 0.0, 1.0);
+    vec3 pal[15];
+    pal[0] = vec3(0.937, 0.890, 0.784);  // paper
+    pal[1] = vec3(0.910, 0.765, 0.604);  // peach
+    pal[2] = vec3(0.788, 0.592, 0.247);  // ochre
+    pal[3] = vec3(0.725, 0.267, 0.184);  // vermilion
+    pal[4] = vec3(0.788, 0.498, 0.478);  // rose
+    pal[5] = vec3(0.541, 0.604, 0.416);  // sage
+    pal[6] = vec3(0.247, 0.353, 0.259);  // pine
+    pal[7] = vec3(0.200, 0.333, 0.490);  // Prussian blue
+    pal[8] = vec3(0.624, 0.710, 0.769);  // pale blue
+    pal[9] = vec3(0.137, 0.176, 0.271);  // indigo
+    pal[10] = vec3(0.165, 0.145, 0.133); // sumi
+    pal[11] = vec3(0.600, 0.570, 0.520); // stone
+    pal[12] = vec3(0.780, 0.790, 0.790); // pale grey
+    pal[13] = vec3(0.440, 0.430, 0.420); // slate
+    pal[14] = vec3(0.300, 0.295, 0.300); // charcoal
+    // Tone and hue are printed separately, as with woodblocks: lightness comes
+    // in a few flat steps (several blocks of the same ink), and the hue is the
+    // nearest pigment, used only where the scene has real colour. Greys and
+    // lamp-lit walls therefore stay paper-toned instead of turning into pigments.
+    float lum = dot(cp, vec3(0.299, 0.587, 0.114));
+    float t = clamp(lum, 0.0, 1.0) * 4.0;
+    float stepped = (floor(t) + smoothstep(0.4, 0.6, fract(t))) / 4.0;
+    float tone = mix(0.15, 0.96, stepped);
+    vec3 hn = cp / max(lum, 0.06);
+    vec3 best = pal[0], second = pal[0];
+    float bd = 1e9, sd = 1e9;
+    for (int i = 1; i < 10; i++) {
+      vec3 pn = pal[i] / dot(pal[i], vec3(0.299, 0.587, 0.114));
+      vec3 dv = hn - pn;
+      float dd = dot(dv, dv);
+      if (dd < bd) { sd = bd; second = pn; bd = dd; best = pn; }
+      else if (dd < sd) { sd = dd; second = pn; }
+    }
+    // Blend the two nearest hues across a narrow band, so small changes in
+    // light slide an edge instead of flipping a patch to another pigment.
+    float margin = (sd - bd) / max(bd + sd, 1e-4);
+    vec3 hue = mix(second, best, 0.5 + 0.5 * smoothstep(0.0, 0.1, margin));
+    vec3 paperN = pal[0] / dot(pal[0], vec3(0.299, 0.587, 0.114));
+    vec3 wc = clamp(mix(paperN, hue, smoothstep(0.07, 0.18, chroma)) * tone, 0.0, 1.0);
+    // Deep shadow leans to indigo, as in the prints.
+    wc = mix(wc, pal[9], (1.0 - smoothstep(0.18, 0.45, tone)) * 0.35);
+    // Bokashi sky: Prussian blue at the top fading to warm paper, tinted by the real sky at dusk.
+    vec3 skyTop = mix(vec3(0.10, 0.13, 0.22), vec3(0.20, 0.36, 0.55), uDay);
+    vec3 skyLow = mix(vec3(0.20, 0.22, 0.30), vec3(0.94, 0.88, 0.76), uDay);
+    vec3 skyW = mix(skyLow, skyTop, smoothstep(0.42, 0.98, uv.y));
+    skyW = mix(skyW, clamp(cp, 0.0, 1.0), 0.22);
+    wc = mix(wc, skyW, sky);
+    // Grain of the woodblock: long streaks where the ink was pressed.
+    float grain = vnoise(vec2(px.x / (70.0 * uScale), px.y / (1.6 * uScale))) * 0.6 + vnoise(vec2(px.x / (19.0 * uScale), px.y / (0.9 * uScale)) + 3.0) * 0.4;
+    wc *= 0.93 + 0.12 * grain;
+    // Paper shows through the fibres.
+    wc = mix(wc, pal[0], 0.05 * fbm(px / 2.0));
+    // Key lines from the outlines and folds of the building and land.
+    float e = sky > 0.5 ? 0.0 : edgeAt(uv, 1.6 * uScale);
+    wc = mix(wc, vec3(0.13, 0.12, 0.13), clamp(e * 1.1, 0.0, 0.92));
+    col = wc * wc;   // back to linear light for the rest of the chain
   }
 
   // Paintings keep their own colour; frames, walls and sky take the look.

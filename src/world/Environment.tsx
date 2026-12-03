@@ -7,13 +7,14 @@ import { setReflectiveEnv } from '../render/materials';
 import { useGallery } from '../state/gallery';
 import { useUI } from '../state/ui';
 import { buildBigCity, buildSmallCity } from './env/city';
-import { buildCoast, buildDesert, buildMeadow, type EnvBuild } from './env/nature';
+import { buildAlpine, buildCoast, buildDesert, buildMeadow, type EnvBuild } from './env/nature';
 import { dayFactor, horizonColor, moonDirection, skyState, sunColor, sunDirection } from './env/sun';
 
 export const ENVIRONMENTS: Record<EnvId, { label: string; build: () => EnvBuild; haze: string; turbidity: number; rayleigh: number; mie: number; glow: number }> = {
   meadow: { label: 'Meadow', build: buildMeadow, haze: '#b9cde0', turbidity: 3, rayleigh: 1.4, mie: 0.004, glow: 0 },
   coast: { label: 'Coast', build: buildCoast, haze: '#b4cfe2', turbidity: 2.5, rayleigh: 1.6, mie: 0.003, glow: 0.05 },
   desert: { label: 'Desert', build: buildDesert, haze: '#e0cdb0', turbidity: 7, rayleigh: 1.0, mie: 0.006, glow: 0 },
+  alpine: { label: 'Alpine', build: buildAlpine, haze: '#c6d4e3', turbidity: 2, rayleigh: 1.9, mie: 0.003, glow: 0 },
   smallCity: { label: 'Small city', build: buildSmallCity, haze: '#c3cbd3', turbidity: 4.5, rayleigh: 1.2, mie: 0.005, glow: 0.45 },
   bigCity: { label: 'Big city', build: buildBigCity, haze: '#bcc2c8', turbidity: 7, rayleigh: 1.0, mie: 0.007, glow: 1 },
 };

@@ -4,8 +4,8 @@ import type {
   EnvId, Face, LookId, Fixture, FixtureKind, FrameStyle, GalleryDoc, MaterialId, Painting, Piece, PieceKind, Rot, Vec3,
 } from './types';
 
-export const ENV_IDS: EnvId[] = ['meadow', 'coast', 'desert', 'smallCity', 'bigCity'];
-export const LOOK_IDS: LookId[] = ['realistic', 'cinematic', 'painterly', 'model', 'ink'];
+export const ENV_IDS: EnvId[] = ['meadow', 'coast', 'desert', 'alpine', 'smallCity', 'bigCity'];
+export const LOOK_IDS: LookId[] = ['realistic', 'cinematic', 'painterly', 'model', 'ink', 'woodblock'];
 const FACES: Face[] = ['px', 'nx', 'py', 'ny', 'pz', 'nz'];
 const MATS: MaterialId[] = ['plaster', 'concrete', 'oak', 'walnut', 'marble', 'brick', 'terrazzo', 'metal'];
 const FRAMES: FrameStyle[] = ['none', 'black', 'white', 'gilded', 'oak', 'walnut'];
