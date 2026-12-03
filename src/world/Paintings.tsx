@@ -8,6 +8,7 @@ import { useArtTexture } from '../render/artTextures';
 import { markArtMaterial } from '../render/looks';
 import { partMaterial } from '../render/materials';
 import { useGallery } from '../state/gallery';
+import { motionOn, settled } from './fx';
 
 const box = new THREE.BoxGeometry(1, 1, 1);
 const plane = new THREE.PlaneGeometry(1, 1);
@@ -44,7 +45,10 @@ function FrameBars({ w, h, fw, depth, mat, z = 0 }: { w: number; h: number; fw: 
 }
 
 /** One hung artwork: frame, backing and the image itself. */
-export const PaintingMesh = memo(function PaintingMesh({ p }: { p: Painting }) {
+export const PaintingMesh = memo(function PaintingMesh({ p, live = false }: { p: Painting; live?: boolean }) {
+  // Newly hung works swing a little on their hook, then come to rest.
+  const swing = useRef<THREE.Group>(null);
+  const hungAt = useRef(live && settled() && motionOn() ? performance.now() : -1);
   const { camera } = useThree();
   const [near, setNear] = useState(false);
   const frameCount = useRef(Math.floor(Math.random() * 20));
@@ -57,6 +61,11 @@ export const PaintingMesh = memo(function PaintingMesh({ p }: { p: Painting }) {
 
   // Load the large image only when the camera is close.
   useFrame(() => {
+    if (hungAt.current >= 0 && swing.current) {
+      const t = (performance.now() - hungAt.current) / 1000;
+      if (t > 2.2) { swing.current.rotation.z = 0; hungAt.current = -1; }
+      else swing.current.rotation.z = 0.075 * Math.exp(-2.6 * t) * Math.sin(t * 9.5);
+    }
     if (++frameCount.current % 20) return;
     const d = camera.position.distanceTo(pos);
     const needed = Math.max(p.w, p.h) * 2.2 + 5;
@@ -67,11 +76,19 @@ export const PaintingMesh = memo(function PaintingMesh({ p }: { p: Painting }) {
   const fw = FRAME_WIDTH[p.frame];
   const depth = DEPTH[p.frame];
   return (
-    <group position={p.pos} rotation={[0, faceYaw(p.face), 0]}>
+    // Frames, backing and geometry are shared between paintings; the canvas
+    // material is disposed by the effect above.
+    <group position={p.pos} rotation={[0, faceYaw(p.face), 0]} dispose={null}>
+      <group position={[0, p.h / 2 + fw, 0]}>
+      <group ref={swing}>
+      <group position={[0, -(p.h / 2 + fw), 0]}>
       <mesh geometry={box} material={backing} position={[0, 0, depth * 0.4]} scale={[p.w, p.h, depth * 0.8]} castShadow receiveShadow />
       <mesh geometry={plane} material={mat ?? loadingMat} position={[0, 0, depth * 0.8 + 0.001]} scale={[p.w, p.h, 1]} receiveShadow />
       {p.frame !== 'none' && <FrameBars w={p.w} h={p.h} fw={fw} depth={depth} mat={frameMat(p.frame)} />}
       {p.frame === 'gilded' && <FrameBars w={p.w - 0.004} h={p.h - 0.004} fw={0.018} depth={depth + 0.002} z={0.01} mat={innerGold} />}
+      </group>
+      </group>
+      </group>
     </group>
   );
 });
@@ -81,7 +98,7 @@ export function Paintings() {
   return (
     <group>
       {paintings.map((p) => (
-        <PaintingMesh key={p.id} p={p} />
+        <PaintingMesh key={p.id} p={p} live />
       ))}
     </group>
   );

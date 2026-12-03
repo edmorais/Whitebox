@@ -2,7 +2,7 @@ import { newId } from '../core/grid';
 import { starterGallery } from '../core/starter';
 import { lastSlotId, listSlots, loadSlot, saveSlot } from '../core/storage';
 import type { GalleryDoc } from '../core/types';
-import { teleport } from '../controls/Player';
+import { glideTo, teleport } from '../controls/Player';
 import { useGallery } from './gallery';
 import { useUI } from './ui';
 
@@ -10,13 +10,16 @@ import { useUI } from './ui';
 export function placeCamera(doc: GalleryDoc) {
   const walk = useUI.getState().mode === 'walk';
   if (walk && doc.spawn) teleport(doc.spawn.pos, doc.spawn.yaw, doc.spawn.pitch, true);
-  else if (doc.spawn) {
-    // Build view: step back from the visitor start and rise, to see the whole building.
-    const { pos, yaw } = doc.spawn;
-    const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
-    teleport([pos[0] - fx * 16, pos[1] + 13, pos[2] - fz * 16], yaw, -0.42);
+  else {
+    // Build view: once the app is running, fly over to the new gallery rather than cutting.
+    const move = performance.now() > 2500 ? glideTo : teleport;
+    if (doc.spawn) {
+      // Step back from the visitor start and rise, to see the whole building.
+      const { pos, yaw } = doc.spawn;
+      const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+      move([pos[0] - fx * 16, pos[1] + 13, pos[2] - fz * 16], yaw, -0.42);
+    } else move([0, 12, 34], 0, -0.35);
   }
-  else teleport([0, 12, 34], 0, -0.35);
 }
 
 export function openDoc(doc: GalleryDoc, slotId = newId('g')) {

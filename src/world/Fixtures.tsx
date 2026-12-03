@@ -1,5 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { memo, useEffect, useMemo, type ReactElement } from 'react';
+import { easeOutBack, motionOn, settled } from './fx';
+import { memo, useEffect, useMemo, useRef, type ReactElement } from 'react';
 import * as THREE from 'three';
 import { FACE_VEC, faceTangents, faceYaw } from '../core/grid';
 import type { Face, Fixture } from '../core/types';
@@ -53,7 +54,15 @@ function glow(kelvin: number, intensity: number) {
   return m;
 }
 
-export const FixtureMesh = memo(function FixtureMesh({ f }: { f: Fixture }) {
+export const FixtureMesh = memo(function FixtureMesh({ f, live = false }: { f: Fixture; live?: boolean }) {
+  const pop = useRef<THREE.Group>(null);
+  const addedAt = useRef(live && settled() && motionOn() ? performance.now() : -1);
+  useFrame(() => {
+    if (addedAt.current < 0 || !pop.current) return;
+    const t = (performance.now() - addedAt.current) / 380;
+    if (t >= 1) { pop.current.scale.setScalar(1); addedAt.current = -1; return; }
+    pop.current.scale.setScalar(Math.max(0.001, 0.35 + 0.65 * easeOutBack(Math.max(0, t), 2.2)));
+  });
   const g = glow(f.kelvin, f.intensity);
   let body: ReactElement;
   switch (f.kind) {
@@ -115,8 +124,9 @@ export const FixtureMesh = memo(function FixtureMesh({ f }: { f: Fixture }) {
     }
   }
   return (
-    <group position={f.pos} rotation={faceRotation(f.face)}>
-      {body}
+    // Fittings share geometry and materials: never dispose them with one light.
+    <group position={f.pos} rotation={faceRotation(f.face)} dispose={null}>
+      <group ref={pop} scale={addedAt.current >= 0 ? 0.001 : 1}>{body}</group>
     </group>
   );
 });
@@ -126,7 +136,7 @@ export function Fixtures() {
   return (
     <group>
       {fixtures.map((f) => (
-        <FixtureMesh key={f.id} f={f} />
+        <FixtureMesh key={f.id} f={f} live />
       ))}
     </group>
   );

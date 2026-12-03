@@ -30,14 +30,38 @@ export const player = {
   grounded: false,
   /** Set to teleport on the next frame. */
   pending: null as null | { pos: Vec3; yaw: number; pitch: number; walk?: boolean },
+  /** An eased camera move in progress (input is ignored until it ends). */
+  glide: null as null | { from: THREE.Vector3; to: THREE.Vector3; yaw0: number; yaw1: number; pitch0: number; pitch1: number; t: number; dur: number },
 };
 
 /** Walking bob state: phase along the stride and how much bob to apply. */
 const bob = { phase: 0, amount: 0 };
 
 export function teleport(pos: Vec3, yaw: number, pitch: number, walk = false) {
+  player.glide = null;
   player.pending = { pos, yaw, pitch, walk };
 }
+
+const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Ease the camera to a new place and direction instead of jumping there. */
+export function glideTo(pos: Vec3, yaw: number, pitch: number, seconds = 1.1) {
+  if (reducedMotion) { teleport(pos, yaw, pitch); return; }
+  player.pending = null;
+  // Turn the short way round.
+  let dy = (yaw - player.yaw) % (Math.PI * 2);
+  if (dy > Math.PI) dy -= Math.PI * 2;
+  if (dy < -Math.PI) dy += Math.PI * 2;
+  const to = new THREE.Vector3(...pos);
+  const dist = player.pos.distanceTo(to);
+  player.glide = {
+    from: player.pos.clone(), to, yaw0: player.yaw, yaw1: player.yaw + dy, pitch0: player.pitch, pitch1: pitch, t: 0,
+    // Short hops are quick; long flights take a little longer.
+    dur: Math.min(seconds * 1.6, Math.max(0.35, seconds * Math.min(1, 0.35 + dist / 60))),
+  };
+}
+
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 const _q: Part[] = [];
 const _min: Vec3 = [0, 0, 0];
@@ -109,10 +133,12 @@ export function PlayerController() {
   // Entering walk mode: drop to the floor under the camera.
   useEffect(() => {
     if (mode === 'walk') {
+      // A jump to the visitor start is already on its way: let it land.
+      if (player.pending) return;
+      // Settle down to eye height on the floor below, rather than dropping there.
       const feet = groundAt(player.pos.x, player.pos.z, player.pos.y - EYE + 0.5);
-      player.pos.y = feet + EYE;
       player.vy = 0;
-      player.pitch = Math.max(-0.6, Math.min(0.4, player.pitch));
+      glideTo([player.pos.x, feet + EYE, player.pos.z], player.yaw, Math.max(-0.6, Math.min(0.4, player.pitch)), 0.55);
     } else if (document.pointerLockElement) {
       document.exitPointerLock();
     }
@@ -139,6 +165,19 @@ export function PlayerController() {
       player.pitch = p.pitch;
       player.vy = 0;
       player.pending = null;
+    }
+    if (player.glide) {
+      const g = player.glide;
+      g.t = Math.min(1, g.t + dt / g.dur);
+      const k = easeInOut(g.t);
+      player.pos.lerpVectors(g.from, g.to, k);
+      player.yaw = g.yaw0 + (g.yaw1 - g.yaw0) * k;
+      player.pitch = g.pitch0 + (g.pitch1 - g.pitch0) * k;
+      player.vy = 0;
+      if (g.t >= 1) player.glide = null;
+      camera.position.copy(player.pos);
+      camera.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
+      return;
     }
     const panelOpen = ui.panel !== 'none' && ui.panel !== 'art';
     if (!panelOpen) {

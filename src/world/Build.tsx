@@ -1,4 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
+import { motionOn } from './fx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { PIECES, partsFor } from '../core/catalog';
@@ -296,6 +297,8 @@ function GhostParts({ pieces, mat }: { pieces: Piece[]; mat: THREE.Material }) {
         <instancedMesh
           key={shape + parts.length}
           args={[unitGeometry(shape as 'box'), mat, parts.length]}
+          // Shared geometry and ghost materials: keep them alive when the ghost changes.
+          dispose={null}
           ref={(m) => {
             if (!m) return;
             parts.forEach((p, i) => m.setMatrixAt(i, partMatrix(p, _m)));
@@ -310,6 +313,21 @@ function GhostParts({ pieces, mat }: { pieces: Piece[]; mat: THREE.Material }) {
 }
 
 function Ghost({ preview }: { preview: Preview }) {
+  // The ghost breathes gently, and brightens for a moment each time it snaps
+  // to a new spot, so the grid feels like it clicks into place.
+  const key = preview ? previewKey(preview) : '';
+  const lastKey = useRef('');
+  const flash = useRef(0);
+  if (key !== lastKey.current) {
+    if (lastKey.current && key && motionOn()) flash.current = 1;
+    lastKey.current = key;
+  }
+  useFrame((state, dt) => {
+    flash.current *= Math.exp(-dt * 11);
+    const pulse = motionOn() ? 0.5 + 0.5 * Math.sin(state.clock.elapsedTime * 4.2) : 0.5;
+    ghostOk.opacity = 0.3 + 0.12 * pulse + 0.3 * flash.current;
+    ghostBad.opacity = 0.34 + 0.1 * pulse + 0.2 * flash.current;
+  });
   if (!preview) return null;
   if (preview.k === 'pieces') {
     const ok = preview.list.filter((_, i) => preview.valid[i]);
