@@ -5,6 +5,7 @@ import { faceYaw } from '../core/grid';
 import { FRAME_WIDTH } from '../core/placement';
 import type { FrameStyle, Painting } from '../core/types';
 import { useArtTexture } from '../render/artTextures';
+import { markArtMaterial } from '../render/looks';
 import { partMaterial } from '../render/materials';
 import { useGallery } from '../state/gallery';
 
@@ -50,7 +51,7 @@ export const PaintingMesh = memo(function PaintingMesh({ p }: { p: Painting }) {
   const thumb = useArtTexture(p.thumb);
   const full = useArtTexture(near && p.full !== p.thumb ? p.full : null);
   const tex = full ?? thumb;
-  const mat = useMemo(() => (tex ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62 }) : null), [tex]);
+  const mat = useMemo(() => (tex ? markArtMaterial(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62 })) : null), [tex]);
   useEffect(() => () => mat?.dispose(), [mat]);
   const pos = useMemo(() => new THREE.Vector3(...p.pos), [p.pos]);
 

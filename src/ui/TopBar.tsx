@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { ENV_IDS, docFromJSON, downloadJSON, ImportError } from '../core/serialize';
+import { ENV_IDS, LOOK_IDS, docFromJSON, downloadJSON, ImportError } from '../core/serialize';
+import { LOOK_META } from '../render/looks';
+import { chooseLook, useLook } from '../state/look';
 import { useGallery } from '../state/gallery';
 import { onSaveState, openDoc, saveNow, saveState } from '../state/persist';
 import { useUI, type Quality } from '../state/ui';
@@ -76,15 +78,20 @@ function SceneMenu() {
   const env = useGallery((s) => s.doc.environment);
   const time = useGallery((s) => s.doc.time);
   const timeFlow = useUI((s) => s.timeFlow);
+  const look = useLook();
+  const docLook = useGallery((s) => s.doc.look ?? 'realistic');
+  const override = useUI((s) => s.lookOverride);
+  const viewOnly = useUI((s) => s.viewOnly);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  usePopover(open, setOpen, root, '.scene-pop .env-opt');
+  usePopover(open, setOpen, root, '.scene-pop .env-opt, .scene-pop .look-opt');
   const night = time < 6.3 || time > 18.7;
   return (
     <div className="brand-menu scene-menu" ref={root}>
       <button className={`btn scene-btn ${open ? 'open' : ''}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(!open)} title="Setting and time of day">
         <Icon name={night ? 'moon' : 'sun'} size={16} />
         <span className="scene-env">{ENVIRONMENTS[env].label}</span>
+        {look !== 'realistic' ? <span className="scene-look" style={{ background: LOOK_META[look].swatch }} title={LOOK_META[look].label} /> : null}
         <span className="scene-time">{fmtTime(time)}</span>
         {timeFlow ? <span className="scene-live" title="The clock is running" /> : null}
         <svg className="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
@@ -112,6 +119,31 @@ function SceneMenu() {
               </button>
             ))}
           </div>
+          <div className="pop-label">
+            Look {!viewOnly && <span className="pop-note">Saved with the gallery</span>}
+          </div>
+          <div className="look-grid">
+            {LOOK_IDS.map((id) => (
+              <button
+                key={id}
+                className={`look-opt ${id === look ? 'on' : ''}`}
+                aria-pressed={id === look}
+                title={LOOK_META[id].hint}
+                onClick={() => chooseLook(id)}
+              >
+                <span className="look-swatch" style={{ background: LOOK_META[id].swatch }} />
+                <span>{LOOK_META[id].label}</span>
+              </button>
+            ))}
+          </div>
+          {override && override !== docLook ? (
+            <div className="look-override">
+              Just for you. The gallery's look is {LOOK_META[docLook].label}.
+              <button className="btn mini" onClick={() => useUI.getState().set({ lookOverride: null })}>Use it</button>
+            </div>
+          ) : (
+            <p className="pop-hint">Paintings always keep their true colours.</p>
+          )}
         </div>
       )}
     </div>

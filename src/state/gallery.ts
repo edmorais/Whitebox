@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { emptyDoc } from '../core/serialize';
 import { newId } from '../core/grid';
-import type { EnvId, Fixture, GalleryDoc, ItemRef, Painting, Piece } from '../core/types';
+import type { EnvId, Fixture, GalleryDoc, ItemRef, LookId, Painting, Piece } from '../core/types';
 
 type Snap = Pick<GalleryDoc, 'pieces' | 'paintings' | 'fixtures'>;
 
@@ -23,6 +23,7 @@ interface GalleryState {
   updatePainting(id: string, patch: Partial<Painting>, key?: string): void;
   updateFixture(id: string, patch: Partial<Fixture>, key?: string): void;
   setEnvironment(env: EnvId): void;
+  setLook(look: LookId): void;
   /** `persist: false` for continuous changes (the running clock) that should not trigger a save each frame. */
   setTime(t: number, persist?: boolean): void;
   setName(name: string): void;
@@ -94,6 +95,9 @@ export const useGallery = create<GalleryState>((set, get) => {
     },
     setEnvironment(environment) {
       set((s) => ({ doc: { ...s.doc, environment }, revision: s.revision + 1 }));
+    },
+    setLook(look) {
+      set((s) => ({ doc: { ...s.doc, look }, revision: s.revision + 1 }));
     },
     setTime(time, persist = true) {
       set((s) => ({ doc: { ...s.doc, time }, revision: persist ? s.revision + 1 : s.revision }));

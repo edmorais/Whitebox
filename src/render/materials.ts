@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { PartMat } from '../core/catalog';
 import type { MaterialId } from '../core/types';
 import { texture, type TexId } from './textures';
+import { lookMaterialUniforms } from './looks';
 
 /**
  * Patch a standard material so its map is projected in world space (triplanar).
@@ -12,6 +13,7 @@ export function triplanar<T extends THREE.Material>(mat: T, metresPerTile: numbe
   const scale = { value: 1 / metresPerTile };
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTriScale = scale;
+    shader.uniforms.uFlatten = lookMaterialUniforms.uFlatten;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriNrm;')
       .replace(
@@ -29,7 +31,7 @@ export function triplanar<T extends THREE.Material>(mat: T, metresPerTile: numbe
         }`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriNrm;\nuniform float uTriScale;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriNrm;\nuniform float uTriScale;\nuniform float uFlatten;')
       .replace(
         '#include <map_fragment>',
         `#ifdef USE_MAP
@@ -38,7 +40,8 @@ export function triplanar<T extends THREE.Material>(mat: T, metresPerTile: numbe
           vec4 tX = texture2D(map, vTriPos.zy * uTriScale);
           vec4 tY = texture2D(map, vTriPos.xz * uTriScale);
           vec4 tZ = texture2D(map, vTriPos.xy * uTriScale);
-          diffuseColor *= tX * bw.x + tY * bw.y + tZ * bw.z;
+          // The model look fades textures to plain surfaces (uFlatten = 1).
+          diffuseColor *= mix(tX * bw.x + tY * bw.y + tZ * bw.z, vec4(1.0), uFlatten);
         #endif`,
       );
   };

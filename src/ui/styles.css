@@ -482,3 +482,24 @@ select.sel:hover { background-color: var(--bg-3); }
   .preset { padding: 12px; }
   .dialog .row .btn, .dialog .body > label.btn { flex: 1 1 100%; justify-content: center; }
 }
+
+/* Looks, in the setting and time menu. */
+.scene-btn .scene-look { width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,0.25); flex: none; }
+.pop-note { float: right; text-transform: none; letter-spacing: 0; font-size: 11px; color: var(--text-3); }
+.look-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.menu .look-opt {
+  display: flex; flex-direction: column; align-items: stretch; gap: 5px; padding: 5px 5px 6px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--text-2); font-size: 11.5px; text-align: center;
+  transition: border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.menu .look-opt:hover, .menu .look-opt:focus-visible { background: var(--bg-3); color: var(--text); border-color: var(--line-2); outline: none; transform: translateY(-1px); }
+.menu .look-opt.on { color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 1px rgba(232,194,106,0.35) inset; }
+.look-swatch { display: block; height: 26px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+.pop-hint { margin: 8px 2px 0; font-size: 11.5px; color: var(--text-3); }
+.look-override { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 11.5px; color: var(--text-2); }
+.menu .look-override .btn { display: inline-flex; flex: none; margin-left: auto; padding: 0 10px; height: 26px; border: 1px solid var(--line-2); background: var(--bg-2); border-radius: 6px; font-size: 12px; }
+.menu .look-opt > span:last-child { line-height: 1.15; min-height: 2.3em; display: flex; align-items: center; justify-content: center; }
+.btn.mini { height: 26px; padding: 0 9px; font-size: 12px; }
+/* Menus open from the top bar stay above hints and toasts in the scene. */
+.topbar { z-index: 10; }
+.scrim { z-index: 30; }

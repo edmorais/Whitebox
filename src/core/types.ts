@@ -120,6 +120,9 @@ export interface Fixture {
 
 export type EnvId = 'meadow' | 'coast' | 'desert' | 'smallCity' | 'bigCity';
 
+/** Artistic rendering style for the building and landscape. Paintings are never stylised. */
+export type LookId = 'realistic' | 'cinematic' | 'painterly' | 'model' | 'ink';
+
 export interface GalleryDoc {
   format: 'whitebox-gallery';
   version: 1;
@@ -127,6 +130,8 @@ export interface GalleryDoc {
   environment: EnvId;
   /** Hour of the day, 0 to 24. */
   time: number;
+  /** The curator's chosen look. Missing means realistic. */
+  look?: LookId;
   pieces: Piece[];
   paintings: Painting[];
   fixtures: Fixture[];

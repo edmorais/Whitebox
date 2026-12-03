@@ -1,10 +1,11 @@
 import { PIECES } from './catalog';
 import { MAX_X, MAX_Y, MAX_Z, MIN_X, MIN_Z, clamp, newId } from './grid';
 import type {
-  EnvId, Face, Fixture, FixtureKind, FrameStyle, GalleryDoc, MaterialId, Painting, Piece, PieceKind, Rot, Vec3,
+  EnvId, Face, LookId, Fixture, FixtureKind, FrameStyle, GalleryDoc, MaterialId, Painting, Piece, PieceKind, Rot, Vec3,
 } from './types';
 
 export const ENV_IDS: EnvId[] = ['meadow', 'coast', 'desert', 'smallCity', 'bigCity'];
+export const LOOK_IDS: LookId[] = ['realistic', 'cinematic', 'painterly', 'model', 'ink'];
 const FACES: Face[] = ['px', 'nx', 'py', 'ny', 'pz', 'nz'];
 const MATS: MaterialId[] = ['plaster', 'concrete', 'oak', 'walnut', 'marble', 'brick', 'terrazzo', 'metal'];
 const FRAMES: FrameStyle[] = ['none', 'black', 'white', 'gilded', 'oak', 'walnut'];
@@ -135,6 +136,7 @@ export function docFromJSON(text: string): { doc: GalleryDoc; skipped: number } 
     name: str(raw.name, 'Imported gallery').slice(0, 80) || 'Imported gallery',
     environment: oneOf(raw.environment, ENV_IDS, 'meadow'),
     time: clamp(num(raw.time, 14), 0, 24),
+    look: raw.look === undefined ? undefined : oneOf(raw.look, LOOK_IDS, 'realistic'),
     pieces,
     paintings,
     fixtures,

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { PIECES } from '../core/catalog';
-import type { ArtRecord, FixtureKind, FrameStyle, ItemRef, MaterialId, PieceKind, Rot } from '../core/types';
+import type { ArtRecord, FixtureKind, FrameStyle, ItemRef, LookId, MaterialId, PieceKind, Rot } from '../core/types';
 
 export type Tool =
   | { t: 'select' }
@@ -64,6 +64,8 @@ interface UIState {
   hover: ItemRef | null;
   panel: Panel;
   quality: Quality;
+  /** This viewer's own look, overriding the gallery's; null follows the gallery. */
+  lookOverride: LookId | null;
   timeFlow: number;
   recentArt: ArtRecord[];
   toasts: Toast[];
@@ -112,6 +114,7 @@ export const useUI = create<UIState>((set, get) => ({
   hover: null,
   panel: 'none',
   quality: loadPref<Quality>('quality', IS_TOUCH ? 'low' : 'high'),
+  lookOverride: loadPref<LookId | null>('lookOverride', null),
   timeFlow: 0,
   recentArt: loadPref<ArtRecord[]>('recentArt', []),
   toasts: [],
@@ -131,6 +134,7 @@ export const useUI = create<UIState>((set, get) => ({
   set(p) {
     set(p);
     if (p.quality) savePref('quality', p.quality);
+    if (p.lookOverride !== undefined) savePref('lookOverride', p.lookOverride);
     if (p.frame) savePref('frame', p.frame);
   },
   setPieceStyle(kind, mat, color) {

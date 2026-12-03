@@ -1,13 +1,17 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { Bloom, BrightnessContrast, EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing';
-import { ToneMappingMode } from 'postprocessing';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing';
+import { EffectPass, ToneMappingMode } from 'postprocessing';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Input, bindCanvas } from '../controls/input';
 import { PlayerController } from '../controls/Player';
 import { setMaxAnisotropy } from '../render/artTextures';
 import { useGallery } from '../state/gallery';
-import { useUI } from '../state/ui';
+import { useUI, type Quality } from '../state/ui';
+import { useLook } from '../state/look';
+import { ArtMaskPass, LOOK_INDEX, LookEffect, lookMaterialUniforms } from '../render/looks';
+import type { LookId } from '../core/types';
+import { dayFactor, sunColor, sunDirection } from './env/sun';
 import { BuildController } from './Build';
 import { Environment } from './Environment';
 import { Fixtures, LightPool } from './Fixtures';
@@ -55,29 +59,94 @@ function WalkHelpers() {
   return null;
 }
 
+/** Per-frame inputs of the look shader: sun, grade, focus and kernel scale. */
+function useLookUniforms(effect: LookEffect, look: LookId, quality: Quality) {
+  const { camera, gl } = useThree();
+  const st = useMemo(() => ({ focus: 8, n: 0, size: new THREE.Vector2(), fwd: new THREE.Vector3(), p: new THREE.Vector3() }), []);
+  useFrame(() => {
+    const ui = useUI.getState();
+    const time = useGallery.getState().doc.time;
+    const sun = sunDirection(time);
+    const day = dayFactor(sun);
+    effect.u<number>('uLook').value = LOOK_INDEX[look];
+    effect.u<number>('uLite').value = quality === 'low' ? 1 : 0;
+    effect.u<number>('uDay').value = day;
+    gl.getDrawingBufferSize(st.size);
+    effect.u<number>('uScale').value = THREE.MathUtils.clamp(st.size.y / 900, 0.6, 2.5);
+    effect.u<number>('uVignette').value = { realistic: quality === 'high' ? 0.35 : 0, cinematic: 0.55, painterly: 0.3, model: 0, ink: 0 }[look];
+    lookMaterialUniforms.uFlatten.value = look === 'model' ? 1 : look === 'ink' ? 0.85 : 0;
+    if (look !== 'cinematic') return;
+
+    // The sun's place on screen, for light shafts. Fades out as it leaves the frame or sets.
+    camera.getWorldDirection(st.fwd);
+    const p = st.p.copy(camera.position).addScaledVector(sun, 1000).project(camera);
+    const off = Math.max(0, Math.max(Math.abs(p.x), Math.abs(p.y)) - 1);
+    const strength = (st.fwd.dot(sun) > 0 ? 1 : 0) * smooth(-0.02, 0.08, sun.y) * (1 - smooth(0, 0.8, off)) * day;
+    effect.u<THREE.Vector3>('uSun').value.set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5, strength);
+    effect.u<THREE.Color>('uSunColor').value.copy(sunColor(sun));
+
+    // Grade: neutral at noon, teal and amber near sunrise and sunset, blue at night.
+    const golden = smooth(-0.08, 0.04, sun.y) * (1 - smooth(0.12, 0.38, sun.y));
+    const night = 1 - day;
+    const mix3 = (a: number[], b: number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
+    const sh = mix3(mix3([0.94, 1.0, 1.07], [0.88, 0.98, 1.12], golden), [0.86, 0.94, 1.14], night);
+    const hi = mix3(mix3([1.06, 1.01, 0.93], [1.12, 0.97, 0.8], golden), [1.08, 0.98, 0.88], night);
+    effect.u<THREE.Vector3>('uShadowTint').value.set(sh[0], sh[1], sh[2]);
+    effect.u<THREE.Vector3>('uHighTint').value.set(hi[0], hi[1], hi[2]);
+    effect.u<number>('uSat').value = 1.06 + 0.08 * golden - 0.12 * night;
+    effect.u<number>('uContrast').value = 1.1 + 0.04 * golden;
+
+    // Walking: focus on what is straight ahead, and soften what lies well beyond it.
+    const walking = ui.mode === 'walk' && quality !== 'low';
+    if (walking && ++st.n % 6 === 0) {
+      const hits = raycastScene([camera.position.x, camera.position.y, camera.position.z], [st.fwd.x, st.fwd.y, st.fwd.z], -1, 80);
+      const d = Math.min(hits.part?.dist ?? 80, hits.painting?.dist ?? 80);
+      st.focus += (d - st.focus) * 0.5;
+    }
+    effect.u<number>('uFocus').value = st.focus;
+    const dof = effect.u<number>('uDof');
+    dof.value += ((walking ? 1 : 0) - dof.value) * 0.1;
+  });
+}
+
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * The post-processing chain. The painting mask is taken straight after the
+ * scene render; the look runs after tone mapping, in its own pass, so it reads
+ * the finished image.
+ */
+function EffectStack({ quality, look }: { quality: Quality; look: LookId }) {
+  const { camera } = useThree();
+  const mask = useMemo(() => new ArtMaskPass(), []);
+  const effect = useMemo(() => new LookEffect(mask.target.texture), [mask]);
+  const lookPass = useMemo(() => new EffectPass(camera, effect), [camera, effect]);
+  useEffect(() => () => { mask.dispose(); lookPass.dispose(); }, [mask, lookPass]);
+  useLookUniforms(effect, look, quality);
+  const model = look === 'model';
+  return (
+    <>
+      <primitive object={mask} />
+      {quality === 'high' ? <N8AO aoRadius={model ? 1.3 : 0.9} distanceFalloff={0.6} intensity={model ? 3.6 : 2.2} halfRes quality="medium" /> : null}
+      {quality !== 'low' ? <Bloom mipmapBlur luminanceThreshold={1.9} luminanceSmoothing={0.3} intensity={look === 'cinematic' ? 0.85 : 0.6} radius={0.55} /> : null}
+      <ToneMapping mode={ToneMappingMode.AGX} />
+      <primitive object={lookPass} />
+      {quality !== 'low' ? <SMAA /> : null}
+    </>
+  );
+}
+
 function Effects() {
   const quality = useUI((s) => s.quality);
-  if (quality === 'low') return null;
-  if (quality === 'medium') {
-    return (
-      <EffectComposer multisampling={0} enableNormalPass={false}>
-        <Bloom mipmapBlur luminanceThreshold={1.9} luminanceSmoothing={0.3} intensity={0.6} radius={0.55} />
-        <ToneMapping mode={ToneMappingMode.AGX} />
-        <HueSaturation saturation={0.12} />
-        <BrightnessContrast contrast={0.06} />
-        <SMAA />
-      </EffectComposer>
-    );
-  }
+  const look = useLook();
+  // The fastest setting draws straight to the screen unless a look needs the chain.
+  if (quality === 'low' && look === 'realistic') return null;
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>
-      <N8AO aoRadius={0.9} distanceFalloff={0.6} intensity={2.2} halfRes quality="medium" />
-      <Bloom mipmapBlur luminanceThreshold={1.9} luminanceSmoothing={0.3} intensity={0.6} radius={0.55} />
-      <ToneMapping mode={ToneMappingMode.AGX} />
-      <HueSaturation saturation={0.12} />
-      <BrightnessContrast contrast={0.06} />
-      <Vignette offset={0.32} darkness={0.42} />
-      <SMAA />
+      <EffectStack quality={quality} look={look} />
     </EffectComposer>
   );
 }

@@ -73,7 +73,7 @@ export default function App() {
         frameloop={preparing ? 'never' : 'always'}
         shadows
         camera={{ fov: 65, near: 0.05, far: 6000, position: [0, 14, 36] }}
-        gl={{ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
+        gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.AgXToneMapping;
           gl.outputColorSpace = THREE.SRGBColorSpace;
