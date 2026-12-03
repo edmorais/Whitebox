@@ -100,9 +100,11 @@ export function SlotsDialog() {
           </p>
           <div className="presets">
             {PRESETS.map((p) => (
-              <button key={p.id} className="preset" onClick={() => void openPreset(p.id)}>
+              <button key={p.id} className="preset" onClick={() => void openPreset(p.id)} title={p.blurb} aria-label={`${p.title}. ${p.blurb}`}>
+                <span className="preset-img">
+                  <img src={`${import.meta.env.BASE_URL}presets/${p.id}.jpg`} alt="" loading="lazy" decoding="async" />
+                </span>
                 <b>{p.title}</b>
-                <span>{p.blurb}</span>
               </button>
             ))}
           </div>

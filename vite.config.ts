@@ -33,7 +33,7 @@ export default defineConfig({
       },
       workbox: {
         // The app shell: scripts (three.js is ~1.6 MB), styles, fonts and icons.
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg,ico}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,jpg,svg,ico}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
