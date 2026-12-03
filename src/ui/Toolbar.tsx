@@ -17,6 +17,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'openings', label: 'Openings' },
   { id: 'levels', label: 'Levels' },
   { id: 'furniture', label: 'Furniture' },
+  { id: 'plants', label: 'Plants' },
   { id: 'lights', label: 'Lights' },
   { id: 'art', label: 'Art' },
 ];

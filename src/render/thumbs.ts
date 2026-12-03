@@ -13,6 +13,7 @@ import { partMatrix, unitGeometry } from './geometry';
 const COLORS: Record<PartMat, string> = {
   plaster: '#ece8e0', concrete: '#b9b5ad', oak: '#c79a68', walnut: '#7d573b', marble: '#efede9',
   brick: '#b5654b', terrazzo: '#ddd7cb', metal: '#9aa1a8', glass: '#bcd9ee', trim: '#d9d5cd',
+  fabric: '#ffffff', leaf: '#ffffff', bark: '#ffffff',
 };
 
 const thumbs = new Map<PieceKind, string>();
@@ -60,6 +61,7 @@ export function renderThumbs() {
     if (!x) {
       const c = new THREE.Color(COLORS[m]);
       if (tint.toLowerCase() !== '#ffffff') c.multiply(new THREE.Color(tint));
+      if (m === 'leaf' || m === 'bark' || m === 'fabric') c.set(tint);
       x = m === 'glass'
         ? new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0 })
         : new THREE.MeshStandardMaterial({ color: c, roughness: m === 'metal' ? 0.4 : 0.75, metalness: m === 'metal' ? 0.6 : 0 });

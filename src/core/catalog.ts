@@ -10,7 +10,7 @@ import { SLAB_T, THIN_T, WALL_T } from './grid';
  */
 export type Placement = 'cell' | 'edge';
 export type PieceClass = 'slab' | 'edge' | 'object';
-export type Category = 'structure' | 'openings' | 'levels' | 'furniture';
+export type Category = 'structure' | 'openings' | 'levels' | 'furniture' | 'plants';
 
 export interface PieceDef {
   kind: PieceKind;
@@ -67,13 +67,20 @@ export const PIECES: Record<PieceKind, PieceDef> = {
   plinth: { kind: 'plinth', label: 'Plinth', hint: '1 × 1 m display stand', category: 'furniture', placement: 'cell', cls: 'object', w: 1, d: 1, h: 1, defaultMat: 'plaster', defaultColor: '#ffffff' },
   bench: { kind: 'bench', label: 'Bench', hint: '2 m gallery bench', category: 'furniture', placement: 'cell', cls: 'object', w: 2, d: 1, h: 0.45, defaultMat: 'oak', defaultColor: '#ffffff' },
   column: { kind: 'column', label: 'Column', hint: '2 m round column', category: 'furniture', placement: 'cell', cls: 'object', w: 1, d: 1, h: 2, defaultMat: 'marble', defaultColor: '#ffffff', stackable: true },
+  sofa: { kind: 'sofa', label: 'Sofa', hint: '2 m upholstered gallery sofa; its colour is the upholstery', category: 'furniture', placement: 'cell', cls: 'object', w: 2, d: 1, h: 0.8, defaultMat: 'walnut', defaultColor: '#6e2f2a' },
+  vitrine: { kind: 'vitrine', label: 'Vitrine', hint: '2 × 1 m glass display case on a cabinet', category: 'furniture', placement: 'cell', cls: 'object', w: 2, d: 1, h: 1.45, defaultMat: 'walnut', defaultColor: '#ffffff' },
+  desk: { kind: 'desk', label: 'Desk', hint: '2 × 1 m reception desk', category: 'furniture', placement: 'cell', cls: 'object', w: 2, d: 1, h: 1.1, defaultMat: 'oak', defaultColor: '#ffffff' },
+  plant: { kind: 'plant', label: 'Potted plant', hint: '1 × 1 m pot with a leafy plant; its colour is the foliage', category: 'plants', placement: 'cell', cls: 'object', w: 1, d: 1, h: 1.5, defaultMat: 'terrazzo', defaultColor: '#5d8a45' },
+  hedge: { kind: 'hedge', label: 'Hedge', hint: '2 × 1 m planter with a clipped hedge', category: 'plants', placement: 'cell', cls: 'object', w: 2, d: 1, h: 1.2, defaultMat: 'concrete', defaultColor: '#4f7a3c' },
+  tree: { kind: 'tree', label: 'Tree', hint: '2 × 2 m broadleaf tree, 5 m tall; you can walk under its crown', category: 'plants', placement: 'cell', cls: 'object', w: 2, d: 2, h: 5, defaultMat: 'concrete', defaultColor: '#5f8f45' },
+  pine: { kind: 'pine', label: 'Pine', hint: '2 × 2 m conifer, 6 m tall', category: 'plants', placement: 'cell', cls: 'object', w: 2, d: 2, h: 6, defaultMat: 'concrete', defaultColor: '#3e6b3f' },
 };
 
 export const PIECE_ORDER: PieceKind[] = [
   'floorSmall', 'floor', 'floor3', 'floor4', 'ceiling', 'ceiling3', 'ceiling4', 'wall', 'wall3', 'wall4', 'wallHalf', 'wallNarrow',
   'door', 'door3', 'door4', 'window', 'window3', 'window4', 'glass',
   'stairs', 'stairs3', 'stairs4', 'ramp', 'ramp3', 'ramp4', 'railing',
-  'plinth', 'bench', 'column',
+  'plinth', 'bench', 'column', 'sofa', 'vitrine', 'desk', 'plant', 'hedge', 'tree', 'pine',
 ];
 
 // ---------------------------------------------------------------------------
@@ -81,8 +88,10 @@ export const PIECE_ORDER: PieceKind[] = [
 // cylinders). Parts are used for rendering (instancing), ray picking and
 // collision, so the three always agree.
 
-export type Shape = 'box' | 'wedge' | 'cyl';
-export type PartMat = MaterialId | 'glass' | 'trim';
+/** 'ball' (a soft, lumpy sphere for foliage) and 'cone' collide as their boxes, like 'cyl'. */
+export type Shape = 'box' | 'wedge' | 'cyl' | 'ball' | 'cone';
+/** Besides the paintable materials: glass, metal trim, upholstery, foliage and bark (tinted by the part colour). */
+export type PartMat = MaterialId | 'glass' | 'trim' | 'fabric' | 'leaf' | 'bark';
 
 export interface Part {
   shape: Shape;
@@ -270,6 +279,52 @@ export function partsFor(p: Piece, trim: EdgeTrim = { start: 0, end: 0 }): Part[
     }
     case 'column':
       add(cellBox(p, def, 0.2, 0.8, -sink, def.h, 0.2, 0.8), p.mat, p.color, 'cyl');
+      break;
+    case 'sofa': {
+      // A wooden frame (the piece's material) carrying upholstery in the piece's colour.
+      add(cellBox(p, def, 0.04, 1.96, 0.08, 0.2, 0.06, 0.94), p.mat, '#ffffff');
+      for (const lx of [0.08, 1.86]) for (const lz of [0.1, 0.84]) add(cellBox(p, def, lx, lx + 0.06, -sink, 0.08, lz, lz + 0.06), p.mat, '#ffffff');
+      add(cellBox(p, def, 0.16, 1.84, 0.2, 0.44, 0.08, 0.9), 'fabric', p.color);
+      add(cellBox(p, def, 0.16, 1.84, 0.2, 0.8, 0.72, 0.94), 'fabric', p.color);
+      add(cellBox(p, def, 0.02, 0.18, 0.2, 0.62, 0.06, 0.94), 'fabric', p.color);
+      add(cellBox(p, def, 1.82, 1.98, 0.2, 0.62, 0.06, 0.94), 'fabric', p.color);
+      break;
+    }
+    case 'vitrine':
+      add(cellBox(p, def, 0.05, 1.95, -sink, 0.85, 0.05, 0.95), p.mat, p.color);
+      add(cellBox(p, def, 0.08, 1.92, 0.85, 0.87, 0.08, 0.92), 'trim', '#c9a75d');
+      add(cellBox(p, def, 0.1, 1.9, 0.87, 1.45, 0.1, 0.9), 'glass', '#ffffff');
+      break;
+    case 'desk':
+      add(cellBox(p, def, 0.05, 1.95, -sink, 1.02, 0.08, 0.92), p.mat, p.color);
+      add(cellBox(p, def, 0.0, 2.0, 1.02, 1.1, 0.0, 0.7), 'trim', '#e8e4dc');
+      add(cellBox(p, def, 0.1, 1.9, 0.72, 0.76, 0.5, 0.92), 'trim', '#e8e4dc');
+      break;
+    case 'plant': {
+      // Pot in the piece's material; foliage in the piece's colour.
+      add(cellBox(p, def, 0.25, 0.75, -sink, 0.45, 0.25, 0.75), p.mat, '#ffffff', 'cyl');
+      add(cellBox(p, def, 0.46, 0.54, 0.45, 0.85, 0.46, 0.54), 'bark', '#6b5038', 'cyl');
+      add(cellBox(p, def, 0.12, 0.88, 0.62, 1.38, 0.12, 0.88), 'leaf', p.color, 'ball', false);
+      add(cellBox(p, def, 0.05, 0.55, 0.55, 1.05, 0.3, 0.8), 'leaf', p.color, 'ball', false);
+      add(cellBox(p, def, 0.42, 0.92, 0.95, 1.5, 0.22, 0.72), 'leaf', p.color, 'ball', false);
+      break;
+    }
+    case 'hedge':
+      add(cellBox(p, def, 0.02, 1.98, -sink, 0.5, 0.05, 0.95), p.mat, '#ffffff');
+      add(cellBox(p, def, 0.08, 1.92, 0.5, 1.2, 0.1, 0.9), 'leaf', p.color, 'box', false);
+      break;
+    case 'tree': {
+      // Only the trunk is solid: visitors can walk under the crown.
+      add(cellBox(p, def, 0.85, 1.15, -sink, 2.9, 0.85, 1.15), 'bark', '#6b5038', 'cyl');
+      add(cellBox(p, def, -0.35, 2.35, 2.2, 4.9, -0.35, 2.35), 'leaf', p.color, 'ball', false);
+      add(cellBox(p, def, -0.55, 1.15, 2.0, 3.6, 0.35, 2.05), 'leaf', p.color, 'ball', false);
+      add(cellBox(p, def, 0.95, 2.45, 2.5, 4.1, -0.25, 1.35), 'leaf', p.color, 'ball', false);
+      break;
+    }
+    case 'pine':
+      add(cellBox(p, def, 0.88, 1.12, -sink, 1.4, 0.88, 1.12), 'bark', '#5a4232', 'cyl');
+      add(cellBox(p, def, -0.1, 2.1, 0.8, 4.0, -0.1, 2.1), 'leaf', p.color, 'cone', false);
+      add(cellBox(p, def, 0.25, 1.75, 2.7, 6.0, 0.25, 1.75), 'leaf', p.color, 'cone', false);
       break;
   }
   return out;

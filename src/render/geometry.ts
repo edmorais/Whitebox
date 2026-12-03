@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Part, Shape } from '../core/catalog';
 
 /** Unit shapes centred on the origin, scaled per instance. */
@@ -39,6 +40,27 @@ function unitWedge(): THREE.BufferGeometry {
   return g;
 }
 
+/** A soft, slightly lumpy sphere of diameter 1, for foliage. */
+function unitBall(): THREE.BufferGeometry {
+  // Weld the icosphere's corners so the normals are smooth, not faceted.
+  const ico = new THREE.IcosahedronGeometry(0.5, 3);
+  ico.deleteAttribute('normal');
+  ico.deleteAttribute('uv');
+  const g = mergeVertices(ico);
+  ico.dispose();
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    // Deterministic bumps from the direction, so shared corners move together.
+    const n = v.clone().normalize();
+    const k = 1 + 0.09 * Math.sin(n.x * 9.1 + n.y * 4.3) * Math.cos(n.z * 7.7 - n.y * 3.1);
+    p.setXYZ(i, v.x * k, v.y * k * 0.94, v.z * k);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 const geos: Partial<Record<Shape, THREE.BufferGeometry>> = {};
 
 export function unitGeometry(shape: Shape): THREE.BufferGeometry {
@@ -46,6 +68,8 @@ export function unitGeometry(shape: Shape): THREE.BufferGeometry {
   if (g) return g;
   if (shape === 'box') g = new THREE.BoxGeometry(1, 1, 1);
   else if (shape === 'cyl') g = new THREE.CylinderGeometry(0.5, 0.5, 1, 28, 1);
+  else if (shape === 'ball') g = unitBall();
+  else if (shape === 'cone') g = new THREE.ConeGeometry(0.5, 1, 12, 1);
   else g = unitWedge();
   geos[shape] = g;
   return g;

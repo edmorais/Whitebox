@@ -46,7 +46,14 @@ export type PieceKind =
   | 'ramp4'
   | 'plinth'
   | 'bench'
-  | 'column';
+  | 'column'
+  | 'sofa'
+  | 'vitrine'
+  | 'desk'
+  | 'plant'
+  | 'hedge'
+  | 'tree'
+  | 'pine';
 
 export interface Piece {
   id: string;

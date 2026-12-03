@@ -54,7 +54,7 @@ export function snapTick() {
 type Family = 'wood' | 'stone' | 'soft' | 'glass' | 'metal' | 'brick';
 const FAMILY: Record<PartMat, Family> = {
   oak: 'wood', walnut: 'wood', plaster: 'soft', concrete: 'stone', marble: 'stone', terrazzo: 'stone',
-  brick: 'brick', metal: 'metal', glass: 'glass', trim: 'metal',
+  brick: 'brick', metal: 'metal', glass: 'glass', trim: 'metal', fabric: 'soft', leaf: 'soft', bark: 'wood',
 };
 
 /** A piece of this material landing in place. */

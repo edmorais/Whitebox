@@ -119,6 +119,9 @@ export function partMaterial(m: PartMat): THREE.Material {
     addReflective(mat as THREE.MeshPhysicalMaterial);
   } else if (m === 'trim') {
     mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.45, metalness: 0.4 });
+  } else if (m === 'fabric' || m === 'leaf' || m === 'bark') {
+    // Plain surfaces tinted per part: upholstery, foliage and bark.
+    mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: m === 'fabric' ? 0.95 : 0.9, metalness: 0 });
   } else {
     const s = MATERIALS[m];
     mat = triplanar(
