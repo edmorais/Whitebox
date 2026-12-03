@@ -101,10 +101,10 @@ The workflow in `.github/workflows/deploy.yml` builds the site and publishes it 
 
 Whitebox also builds as a Windows desktop app with [Tauri 2](https://tauri.app) (the `src-tauri` folder). It is the same page in a native window: it needs no service worker, and web links open in your browser.
 
-- **On GitHub:** the workflow in `.github/workflows/desktop.yml` builds an NSIS installer (`.exe`) and an `.msi`. Run *Windows desktop build* from the **Actions** tab and download the `whitebox-windows` artifact, or push a version tag (`git tag v0.2.0`, then `git push --tags`) to attach the installers to a draft release.
-- **Locally:** install [Rust](https://rustup.rs) and the [Tauri prerequisites](https://tauri.app/start/prerequisites/), then run `npm run tauri dev` for a window on the dev server, or `npm run desktop` to build the installers into `src-tauri/target/release/bundle/`.
+- **On GitHub:** the workflow in `.github/workflows/desktop.yml` builds an NSIS setup and a portable `.exe` that runs without installing. Run *Windows desktop build* from the **Actions** tab and download the `whitebox-windows` artifact, or push a version tag (`git tag v0.2.0`, then `git push --tags`) to attach both to a draft release.
+- **Locally:** install [Rust](https://rustup.rs) and the [Tauri prerequisites](https://tauri.app/start/prerequisites/), then run `npm run tauri dev` for a window on the dev server, or `npm run desktop` to build the setup into `src-tauri/target/release/bundle/nsis/` (the portable app is `src-tauri/target/release/whitebox.exe`).
 
-The installers are not code-signed, so Windows SmartScreen warns on first run (*More info → Run anyway*).
+The portable version needs the Microsoft Edge WebView2 runtime, which Windows 11 and up-to-date Windows 10 already have (the setup installs it if it is missing). Both keep your galleries in `%LOCALAPPDATA%\io.github.edmorais.whitebox`, not next to the program. Neither is code-signed, so Windows SmartScreen warns on first run (*More info → Run anyway*).
 
 ## Credits
 

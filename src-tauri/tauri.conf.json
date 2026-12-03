@@ -29,7 +29,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": ["nsis"],
     "category": "Game",
     "shortDescription": "Build an art gallery and walk through it",
     "longDescription": "Build an art gallery on a 3D grid, hang real paintings from Wikimedia Commons, and walk through it.",
