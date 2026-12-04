@@ -11,7 +11,7 @@ import { setMaxAnisotropy } from '../render/artTextures';
 import { useGallery } from '../state/gallery';
 import { useUI, type Quality } from '../state/ui';
 import { useLook } from '../state/look';
-import { ArtMaskPass, LOOK_INDEX, LookEffect, PhotoDofEffect, lookMaterialUniforms } from '../render/looks';
+import { ArtMaskPass, LookEffect, PhotoDofEffect, lookMaterialUniforms } from '../render/looks';
 import { captureHooks } from '../render/capture';
 import { PhotoController } from './PhotoController';
 import type { LookId } from '../core/types';
@@ -64,7 +64,7 @@ function WalkHelpers() {
 }
 
 /** Per-frame inputs of the look shader: sun, grade, focus and kernel scale. */
-function useLookUniforms(effect: LookEffect, look: LookId, quality: Quality) {
+function useLookUniforms(effect: LookEffect, pass: EffectPass, look: LookId, quality: Quality) {
   const { camera, gl } = useThree();
   const st = useMemo(() => ({ focus: 8, n: 0, size: new THREE.Vector2(), fwd: new THREE.Vector3(), p: new THREE.Vector3() }), []);
   useFrame(() => {
@@ -72,7 +72,9 @@ function useLookUniforms(effect: LookEffect, look: LookId, quality: Quality) {
     const time = useGallery.getState().doc.time;
     const sun = sunDirection(time);
     const day = dayFactor(sun);
-    effect.u<number>('uLook').value = LOOK_INDEX[look];
+    // Rebuild the pass directly rather than through the effect's change event,
+    // which a disposed-and-reused pass (React's strict mode) no longer hears.
+    if (effect.setLook(look)) pass.recompile();
     effect.u<number>('uLite').value = quality === 'low' ? 1 : 0;
     effect.u<number>('uDay').value = day;
     gl.getDrawingBufferSize(st.size);
@@ -126,16 +128,25 @@ const smooth = (a: number, b: number, x: number) => {
 function EffectStack({ quality, look }: { quality: Quality; look: LookId }) {
   const { camera } = useThree();
   const mask = useMemo(() => new ArtMaskPass(), []);
-  const effect = useMemo(() => new LookEffect(mask.target.texture), [mask]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the look after this is set per frame
+  const effect = useMemo(() => new LookEffect(mask.target.texture, look), [mask]);
   const lookPass = useMemo(() => new EffectPass(camera, effect), [camera, effect]);
   const dof = useMemo(() => new PhotoDofEffect(), []);
   const dofPass = useMemo(() => { const p = new EffectPass(camera, dof); p.enabled = false; return p; }, [camera, dof]);
   useEffect(() => () => { mask.dispose(); lookPass.dispose(); dofPass.dispose(); }, [mask, lookPass, dofPass]);
-  useLookUniforms(effect, look, quality);
+  useLookUniforms(effect, lookPass, look, quality);
   // Photo mode: depth of field once the player has chosen a focus.
   useFrame(() => {
     const ui = useUI.getState();
     dofPass.enabled = ui.photo && ui.photoFocus !== null && ui.photoAperture > 0.01;
+    // Only the last pass draws to the screen, and a disabled pass draws nothing.
+    // Without SMAA (low quality), the depth-of-field pass is last but usually
+    // off, so the look pass must draw to the screen itself; otherwise the
+    // picture freezes on the last frame drawn without the chain.
+    const low = quality === 'low';
+    const lookOut = low && !dofPass.enabled;
+    if (lookPass.renderToScreen !== lookOut) lookPass.renderToScreen = lookOut;
+    if (dofPass.renderToScreen !== low) dofPass.renderToScreen = low;
     if (!dofPass.enabled) return;
     dof.u<number>('uFocus').value = ui.photoFocus!;
     dof.u<number>('uAperture').value = ui.photoAperture * (ui.photoMm / 35);
@@ -169,12 +180,25 @@ function EffectStack({ quality, look }: { quality: Quality; look: LookId }) {
   );
 }
 
-function Effects() {
+/**
+ * Whether the post-processing chain is on. The fastest setting draws straight
+ * to the screen until a look (or photo mode) needs the chain, and then keeps it.
+ * Switching between the two changes the shader of every material in the scene
+ * (rendering into a texture instead of the screen), which takes phones seconds;
+ * doing it once, behind the "Preparing" card, keeps later look changes quick.
+ */
+function useChain() {
   const quality = useUI((s) => s.quality);
   const look = useLook();
   const photo = useUI((s) => s.photo);
-  // The fastest setting draws straight to the screen unless a look (or photo mode) needs the chain.
-  if (quality === 'low' && look === 'realistic' && !photo) return null;
+  const kept = useRef(false);
+  if (quality !== 'low' || look !== 'realistic' || photo) kept.current = true;
+  return kept.current;
+}
+
+function Effects() {
+  const quality = useUI((s) => s.quality);
+  const look = useLook();
   return (
     <EffectComposer
       multisampling={0}
@@ -209,7 +233,7 @@ function RendererSetup() {
  * the main thread, so the page stays responsive and shows a progress note.
  * It runs again when the environment or the quality level changes.
  */
-function ShaderWarmup() {
+function ShaderWarmup({ chain }: { chain: boolean }) {
   const { gl, scene, camera } = useThree();
   const quality = useUI((s) => s.quality);
   const env = useGallery((s) => s.doc.environment);
@@ -222,7 +246,15 @@ function ShaderWarmup() {
     const t = setTimeout(async () => {
       const t0 = performance.now();
       try {
-        await gl.compileAsync(scene, camera);
+        // With the chain on, the scene is drawn into the composer's buffer, not
+        // the screen, and materials compile differently for it (no tone mapping,
+        // linear colour). Compile the variant that will actually be used.
+        const target = chain ? captureHooks.composer?.inputBuffer ?? null : null;
+        const prev = gl.getRenderTarget();
+        gl.setRenderTarget(target);
+        const done = gl.compileAsync(scene, camera);
+        gl.setRenderTarget(prev);
+        await done;
       } catch {
         /* fall back to compiling on the first frame */
       }
@@ -234,11 +266,12 @@ function ShaderWarmup() {
       live = false;
       clearTimeout(t);
     };
-  }, [gl, scene, camera, quality, env]);
+  }, [gl, scene, camera, quality, env, chain]);
   return null;
 }
 
 export function Scene() {
+  const chain = useChain();
   const mode = useUI((s) => s.mode);
   const viewOnly = useUI((s) => s.viewOnly);
   const photo = useUI((s) => s.photo);
@@ -255,8 +288,8 @@ export function Scene() {
       {mode === 'build' && !viewOnly && !photo ? <BuildController /> : <WalkHelpers />}
       <PhotoController />
       <TourController />
-      <Effects />
-      <ShaderWarmup />
+      {chain && <Effects />}
+      <ShaderWarmup chain={chain} />
     </>
   );
 }

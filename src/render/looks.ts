@@ -3,8 +3,10 @@ import * as THREE from 'three';
 import type { LookId } from '../core/types';
 
 /**
- * Artistic looks. Every look is one branch of a single post-processing
- * shader, chosen by a uniform, so switching looks never compiles anything.
+ * Artistic looks. Each look is one variant of a single post-processing
+ * shader, chosen by the LOOK define, so the GPU only compiles and runs the
+ * code of the look on screen. (One shader with every look behind a uniform
+ * was far too big for phones: compiling it froze them for seconds.)
  *
  * Paintings are protected: their canvas material writes a marker value into
  * the alpha channel of the scene render (ART_ALPHA). ArtMaskPass copies that
@@ -83,7 +85,6 @@ export class ArtMaskPass extends Pass {
 }
 
 const fragment = /* glsl */ `
-uniform int uLook;
 uniform sampler2D uArt;
 uniform float uLite;
 uniform vec3 uSun;        // screen uv of the sun, strength
@@ -165,10 +166,13 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   float sky = isSky(depth);
   vec3 col = base;
 
-  if (uLook == 0) {
+#if LOOK == 0
+  {
     // Realistic: the mild grade the app always had, now kept off the paintings.
     col = contrast3(saturate3(base, 1.12), 1.06);
-  } else if (uLook == 1) {
+  }
+#elif LOOK == 1
+  {
     // Cinematic: far depth of field (walk mode), sun shafts, time-of-day grade, grain.
     if (uDof > 0.0 && sky < 0.5) {
       float z = -getViewZ(depth);
@@ -208,7 +212,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     col *= mix(uShadowTint, uHighTint, smoothstep(0.02, 0.6, l));
     col = contrast3(saturate3(col, uSat), uContrast);
     col = col * 0.97 + vec3(0.012, 0.014, 0.02);
-  } else if (uLook == 2) {
+  }
+#elif LOOK == 2
+  {
     // Painterly: Kuwahara brushwork, a richer palette and canvas grain. The sky gets broader strokes.
     float ang = vnoise(px / (110.0 * uScale)) * 6.2832 + (sky > 0.5 ? 0.0 : 1.2);
     vec2 dir = vec2(cos(ang), sin(ang));
@@ -226,7 +232,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     float canvasTex = 0.94 + 0.05 * weave + 0.05 * fbm(px / 3.0);
     col *= canvasTex;
     col *= 1.0 - 0.28 * edgeAt(uv, 1.5 * uScale);
-  } else if (uLook == 3) {
+  }
+#elif LOOK == 3
+  {
     // Architect's model: clay tones from the light alone, paper sky, fine ink edges.
     vec3 clay = vec3(0.95, 0.925, 0.885);
     float l = luma(base);
@@ -236,7 +244,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     col = mix(c, skyCol, sky);
     float e = sky > 0.5 ? 0.0 : edgeAt(uv, uScale);
     col = mix(col, vec3(0.24, 0.23, 0.22) * mix(0.5, 1.0, uDay), e * 0.85);
-  } else if (uLook == 4) {
+  }
+#elif LOOK == 4
+  {
     // Ink and wash: wobbling pen lines, banded watercolour, pooled edges, paper.
     vec2 wob = (vec2(vnoise(px / 38.0), vnoise(px / 38.0 + 17.0)) - 0.5) * texelSize * 3.0 * uScale;
     vec2 uw = uv + wob;
@@ -261,7 +271,9 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     float hatch = (1.0 - smoothstep(0.18, 0.4, lp)) * step(0.5, fract((px.x + px.y) / (5.0 * uScale))) * 0.22;
     col *= 1.0 - hatch * (1.0 - sky);
     col = mix(col, vec3(0.15, 0.13, 0.12), clamp(e * 0.9, 0.0, 0.9));
-  } else {
+  }
+#else
+  {
     // Woodblock (ukiyo-e): calm areas of flat colour from a small set of
     // traditional pigments, bold key lines, the grain of the carved block,
     // and a sky graded from Prussian blue (bokashi).
@@ -329,10 +341,13 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
     wc = mix(wc, vec3(0.13, 0.12, 0.13), clamp(e * 1.1, 0.0, 0.92));
     col = wc * wc;   // back to linear light for the rest of the chain
   }
+#endif
 
   // Paintings keep their own colour; frames, walls and sky take the look.
   col = mix(col, base, art);
-  if (uLook == 1) col += (hash(px + fract(time * 13.7) * 91.0) - 0.5) * 0.035 * (1.0 - art);
+#if LOOK == 1
+  col += (hash(px + fract(time * 13.7) * 91.0) - 0.5) * 0.035 * (1.0 - art);
+#endif
   vec2 vc = (uv - 0.5) * vec2(1.0, 1.0 / max(aspect, 0.5));
   col *= mix(1.0, 1.0 - smoothstep(0.3, 0.85, length(vc) * 1.2), uVignette);
   outputColor = vec4(max(col, 0.0), 1.0);
@@ -340,12 +355,12 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
 `;
 
 export class LookEffect extends Effect {
-  constructor(mask: THREE.Texture) {
+  constructor(mask: THREE.Texture, look: LookId = 'realistic') {
     super('LookEffect', fragment, {
       attributes: EffectAttribute.CONVOLUTION | EffectAttribute.DEPTH,
       blendFunction: BlendFunction.SRC,
+      defines: new Map([['LOOK', String(LOOK_INDEX[look])]]),
       uniforms: new Map<string, THREE.Uniform>([
-        ['uLook', new THREE.Uniform(0)],
         ['uArt', new THREE.Uniform(mask)],
         ['uLite', new THREE.Uniform(0)],
         ['uSun', new THREE.Uniform(new THREE.Vector3())],
@@ -361,6 +376,13 @@ export class LookEffect extends Effect {
         ['uVignette', new THREE.Uniform(0.3)],
       ]),
     });
+  }
+  /** Switch to another look's variant. Returns true if the pass must rebuild its shader. */
+  setLook(look: LookId) {
+    const v = String(LOOK_INDEX[look]);
+    if (this.defines.get('LOOK') === v) return false;
+    this.defines.set('LOOK', v);
+    return true;
   }
   u<T>(name: string) {
     return this.uniforms.get(name) as THREE.Uniform<T>;
