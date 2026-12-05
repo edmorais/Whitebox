@@ -1,6 +1,6 @@
 [package]
 name = "whitebox"
-version = "0.9.0"
+version = "0.9.1"
 description = "Build an art gallery on a 3D grid and walk through it"
 edition = "2021"
 
